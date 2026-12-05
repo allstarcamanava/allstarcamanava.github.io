@@ -144,6 +144,29 @@ function showLoginPage(url, error = "") {
     }
 
     /* ========================================
+       Back To Homepage
+       ======================================== */
+
+    .home-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: -18px 0 18px -6px;
+      padding: 6px;
+      border-radius: 6px;
+      color: #049393;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .home-link:hover,
+    .home-link:focus-visible {
+      color: #037878;
+      text-decoration: underline;
+    }
+
+    /* ========================================
        Brand
        ======================================== */
 
@@ -304,6 +327,11 @@ function showLoginPage(url, error = "") {
 
 <body>
   <main class="login-card">
+
+    <a href="/" class="home-link">
+      <span aria-hidden="true">←</span>
+      Back to homepage
+    </a>
 
     <div class="brand">
       <div class="brand-mark">R</div>
