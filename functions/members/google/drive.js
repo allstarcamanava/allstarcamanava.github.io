@@ -218,6 +218,7 @@ export async function onRequest(context) {
    */
 
   const assignedFolders = [];
+  const folderProblems = [];
 
   for (
     const configuredFolder of assignedMember.folders
@@ -245,23 +246,79 @@ export async function onRequest(context) {
         configured: configuredFolder,
         folder: folderResult.file,
       });
+    } else {
+      folderProblems.push({
+        name:
+          configuredFolder.name ||
+          "Member folder",
+        status: folderResult.status,
+        reason:
+          folderResult.ok
+            ? "notAFolder"
+            : folderResult.reason || "",
+      });
     }
   }
 
   if (!assignedFolders.length) {
+    /*
+     * Show Google's reason for each folder so the cause
+     * (sign-in expired, Drive permission not granted,
+     * folder not shared, Drive API switched off) is clear.
+     */
+    const expired =
+      folderProblems.some(
+        (problem) => problem.status === 401
+      );
+
+    const missingDrivePermission =
+      folderProblems.some(
+        (problem) =>
+          problem.reason === "insufficientPermissions" ||
+          problem.reason === "ACCESS_TOKEN_SCOPE_INSUFFICIENT" ||
+          problem.reason === "PERMISSION_DENIED_SCOPE"
+      );
+
+    const problemRows =
+      folderProblems
+        .map(
+          (problem) => `
+            <li>
+              <strong>${escapeHtml(problem.name)}</strong>:
+              ${escapeHtml(explainDriveProblem(problem))}
+              <span class="drive-code">(Google: ${escapeHtml(String(problem.status || ""))}${problem.reason ? ` ${escapeHtml(problem.reason)}` : ""})</span>
+            </li>
+          `
+        )
+        .join("");
+
     return htmlResponse(
       "Drive Access Not Found",
       `
         <h1>Drive Access Not Found</h1>
 
         <p>
-          Your Google account does not currently have
-          access to any of your assigned member folders.
+          Google Drive did not allow access to your assigned member folders.
         </p>
 
+        <ul class="drive-problems">
+          ${problemRows}
+        </ul>
+
+        ${
+          expired || missingDrivePermission
+            ? `
+              <p>
+                <a class="button" href="/members/google/login">
+                  Reconnect Google Drive
+                </a>
+              </p>
+            `
+            : ""
+        }
+
         <p>
-          Please make sure your Google account has been
-          granted access to your assigned folders.
+          If this continues, send this message to the club administrator.
         </p>
 
         <p>
@@ -270,7 +327,7 @@ export async function onRequest(context) {
           </a>
         </p>
       `,
-      403
+      expired ? 401 : 403
     );
   }
 
@@ -825,6 +882,64 @@ async function loadMembers(
 
 /*
  * ========================================
+ * Explain A Drive Error In Plain Words
+ * ========================================
+ */
+
+function explainDriveProblem(
+  problem
+) {
+  const reason =
+    String(problem.reason || "");
+
+  if (problem.status === 401) {
+    return "Your Google sign-in has expired. Reconnect Google Drive.";
+  }
+
+  if (
+    reason === "insufficientPermissions" ||
+    reason === "ACCESS_TOKEN_SCOPE_INSUFFICIENT" ||
+    reason === "PERMISSION_DENIED_SCOPE"
+  ) {
+    return "Google Drive permission was not granted at sign-in. Reconnect and tick the Google Drive box on Google's screen.";
+  }
+
+  if (
+    reason === "accessNotConfigured" ||
+    reason === "SERVICE_DISABLED"
+  ) {
+    return "The Google Drive API is switched off in the club's Google Cloud project.";
+  }
+
+  if (
+    reason === "dailyLimitExceeded" ||
+    reason === "userRateLimitExceeded" ||
+    reason === "rateLimitExceeded" ||
+    problem.status === 429
+  ) {
+    return "Google Drive is busy right now. Try again in a few minutes.";
+  }
+
+  if (reason === "notAFolder") {
+    return "The configured ID points to a file, not a folder.";
+  }
+
+  if (
+    problem.status === 404 ||
+    reason === "notFound"
+  ) {
+    return "This folder is not shared with the Google account you signed in with, or it was moved or deleted.";
+  }
+
+  if (problem.status === 403) {
+    return "Google refused access to this folder.";
+  }
+
+  return "Google Drive could not be reached.";
+}
+
+/*
+ * ========================================
  * Get Drive File
  * ========================================
  */
@@ -854,9 +969,30 @@ async function getDriveFile(
     );
 
   if (!response.ok) {
+    let reason = "";
+
+    try {
+      const body =
+        await response.json();
+
+      reason =
+        (body &&
+          body.error &&
+          Array.isArray(body.error.errors) &&
+          body.error.errors[0] &&
+          body.error.errors[0].reason) ||
+        (body &&
+          body.error &&
+          body.error.status) ||
+        "";
+    } catch {
+      reason = "";
+    }
+
     return {
       ok: false,
       status: response.status,
+      reason,
       file: null,
     };
   }
@@ -1579,6 +1715,21 @@ function htmlResponse(
      * Drive Page Specific Styles
      * ========================================
      */
+
+    .drive-problems {
+      margin: 0 0 20px;
+      padding-left: 20px;
+      line-height: 1.6;
+    }
+
+    .drive-problems li {
+      margin-bottom: 8px;
+    }
+
+    .drive-code {
+      color: #607577;
+      font-size: 13px;
+    }
 
     .drive-page {
       width: min(
