@@ -72,8 +72,8 @@ Interested participants are encouraged to register early so RECASC can record th
     <figcaption><strong>HIP Dominic Benedict Santos-Viola Faustino</strong><span>Teaching Assistant</span><em>Manages a multilingual team at JP Morgan Chase</em></figcaption>
   </figure>
   <figure>
-    <img src="/assets/images/bulletins/spanish-team/rolan-fernandez.webp" alt="Rolan Fernandez" loading="lazy">
-    <figcaption><strong>Rtn. Rolan Fernandez</strong><span>Teaching Assistant</span><em>Spanish-language tour guide and Online English instructor</em></figcaption>
+    <img src="/assets/images/bulletins/spanish-team/rolan-fernandez.webp" alt="Rolan Fernández" loading="lazy">
+    <figcaption><strong>Rtn. Rolan Fernández</strong><span>Teaching Assistant</span><em>Spanish-language tour guide and Online English instructor</em></figcaption>
   </figure>
   <figure>
     <img src="/assets/images/bulletins/spanish-team/jemuel-pilapil.webp" alt="Jemuel Pilapil" loading="lazy">
