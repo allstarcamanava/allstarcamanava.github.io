@@ -49,6 +49,38 @@ Registration is now open.
 
 Interested participants are encouraged to register early so RECASC can record their participation and provide updates and notifications regarding the upcoming classes.
 
+## ¡Hola! Meet Your Spanish Teaching Team
+
+<style>
+  .spanish-team { display:grid; grid-template-columns:repeat(4, 1fr); gap:24px; margin:24px 0 36px; }
+  .spanish-team figure { margin:0; text-align:center; }
+  .spanish-team img { width:140px; height:140px; max-width:100%; object-fit:cover; border-radius:50%; margin:0 auto 12px; display:block; border:4px solid #CFEAEA; }
+  .spanish-team .lead img { border-color:#E8A93B; }
+  .spanish-team figcaption strong { display:block; font-size:1rem; line-height:1.3; }
+  .spanish-team figcaption span { display:block; font-size:.9rem; color:#049393; font-weight:600; margin-top:4px; }
+  .spanish-team figcaption em { display:block; font-style:normal; font-size:.85rem; line-height:1.45; color:#4A6466; margin-top:6px; }
+  @media (max-width:720px) { .spanish-team { grid-template-columns:repeat(2, 1fr); } .spanish-team img { width:120px; height:120px; } }
+</style>
+
+<div class="spanish-team">
+  <figure class="lead">
+    <img src="/assets/images/bulletins/spanish-team/gladys-tomas.webp" alt="Maria Gladys Tomas" loading="lazy">
+    <figcaption><strong>Rtn. Maria Gladys Tomas</strong><span>Lead Instructor</span><em>Foreign Language Lecturer at San Beda College Alabang and Manila Tytana Colleges</em></figcaption>
+  </figure>
+  <figure>
+    <img src="/assets/images/bulletins/spanish-team/dominic-faustino.webp" alt="Dominic Benedict Santos-Viola Faustino" loading="lazy">
+    <figcaption><strong>HIP Dominic Benedict Santos-Viola Faustino</strong><span>Teaching Assistant</span><em>Manages a multilingual team at JP Morgan Chase</em></figcaption>
+  </figure>
+  <figure>
+    <img src="/assets/images/bulletins/spanish-team/rolan-fernandez.webp" alt="Rolan Fernandez" loading="lazy">
+    <figcaption><strong>Rtn. Rolan Fernandez</strong><span>Teaching Assistant</span><em>Spanish-language tour guide and Online English instructor</em></figcaption>
+  </figure>
+  <figure>
+    <img src="/assets/images/bulletins/spanish-team/jemuel-pilapil.webp" alt="Jemuel Pilapil" loading="lazy">
+    <figcaption><strong>PP Jemuel Pilapil</strong><span>Teaching Assistant</span><em>Over a decade in multilingual IT technical support (2009–2020)</em></figcaption>
+  </figure>
+</div>
+
 ## Learn Spanish. Connect. Make a Lasting Impact.
 
 Learning Spanish is more than simply preparing for a trip to Barcelona. It is an opportunity to develop a skill that can stay with you long after the Convention ends.
