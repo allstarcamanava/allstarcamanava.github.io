@@ -1,0 +1,82 @@
+section_label: Our Team
+section_title: Club Officers, Directors & Members
+rotary_year: Rotary Year 2026–2027
+section_description: The Rotarians who lead and serve the Rotary E-Club of All
+  Star CAMANAVA this Rotary year.
+
+officers:
+  - name: HIP Dominic Benedict Santos-Viola Faustino
+    role: Club President
+    classification: Finance Quality / Chef
+    photo: /assets/images/bulletins/spanish-team/dominic-faustino.webp
+  - name: PND Sherryl A. Rodriga
+    role: Vice President
+    classification: Material Planning
+    photo: /assets/images/bulletins/team/sherryl-rodriga.webp
+  - name: CP Jacil Maris A. Luma-as
+    role: Executive Secretary
+    classification: Education Management
+    photo: /assets/images/bulletins/team/jacil-luma-as.webp
+  - name: PE Michael T. Bola
+    role: Assistant Secretary
+    classification: TESDA Management
+    photo: /assets/images/bulletins/team/michael-bola.webp
+  - name: IPP Maria Cristina C. Chua
+    role: Treasurer / Ex-Officio
+    classification: Information Technology / Insurance
+    photo: /assets/images/bulletins/team/cristina-chua.webp
+  - name: PN Rhoda O. Dasalla
+    role: Auditor
+    classification: Accounting, Tax & Finance
+    photo: /assets/images/bulletins/team/rhoda-dasalla.webp
+  - name: Rtn. Charles Winton Y. Ang
+    role: Sergeant-at-Arms
+    classification: Entrepreneurship (Poultry)
+    photo: /assets/images/bulletins/team/charles-ang.webp
+
+directors:
+  - name: PP Jemuel A. Pilapil
+    role: Club Administration / Membership
+    classification: Freelance App Support
+    photo: /assets/images/bulletins/spanish-team/jemuel-pilapil.webp
+  - name: PN Rhoda O. Dasalla
+    role: Public Image
+    classification: Accounting, Tax & Finance
+    photo: /assets/images/bulletins/team/rhoda-dasalla.webp
+  - name: PE Michael T. Bola
+    role: Service Projects
+    classification: TESDA Management
+    photo: /assets/images/bulletins/team/michael-bola.webp
+  - name: CP Jacil Maris A. Luma-as
+    role: The Rotary Foundation
+    classification: Education Management
+    photo: /assets/images/bulletins/team/jacil-luma-as.webp
+  - name: PND Sherryl A. Rodriga
+    role: Youth Service
+    classification: Material Planning
+    photo: /assets/images/bulletins/team/sherryl-rodriga.webp
+  - name: Rtn. Riza Joyce A. Luma-as
+    role: International Service
+    classification: Hotel Services
+    photo: /assets/images/bulletins/team/riza-joyce-luma-as.webp
+  - name: Rtn. Louella Marie F. Zarcilla
+    role: Club Learning
+    classification: Information Technology / Cybersecurity
+    photo: /assets/images/bulletins/team/louella-zarcilla.webp
+
+members:
+  - name: Rtn. Maria Racquel S. Acbo
+    classification: Elementary Education
+    photo: /assets/images/bulletins/team/racquel-acbo.webp
+  - name: Rtn. Syvel A. Calimbo
+    classification: Elementary Education
+    photo: /assets/images/bulletins/team/syvel-calimbo.webp
+  - name: Rtn. Maria Gladys Galinato-Tomas
+    classification: Language Education
+    photo: /assets/images/bulletins/spanish-team/gladys-tomas.webp
+  - name: Rtn. Rolan Fernández
+    classification: Language Education
+    photo: /assets/images/bulletins/spanish-team/rolan-fernandez.webp
+  - name: Rtn. Clemente Uy
+    classification: Banking & Finance
+    photo: /assets/images/bulletins/team/clemente-uy.webp
