@@ -346,6 +346,43 @@ collections:
             widget: "markdown"
             required: false
 
+          - label: "Club Meeting Card"
+            name: "meeting"
+            widget: "object"
+            required: false
+            hint: "The card beside the club introduction on the About page."
+            fields:
+
+              - label: "Small Label"
+                name: "label"
+                widget: "string"
+                required: false
+
+              - label: "Card Title"
+                name: "title"
+                widget: "string"
+                required: false
+
+              - label: "When"
+                name: "schedule"
+                widget: "string"
+                required: false
+
+              - label: "Time"
+                name: "time"
+                widget: "string"
+                required: false
+
+              - label: "Where / How"
+                name: "format"
+                widget: "string"
+                required: false
+
+              - label: "Note"
+                name: "note"
+                widget: "text"
+                required: false
+
           - label: "Club History"
             name: "history"
             widget: "object"
