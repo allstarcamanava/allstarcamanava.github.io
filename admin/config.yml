@@ -322,6 +322,45 @@ collections:
             widget: "markdown"
             required: false
 
+      - name: "club_team"
+        label: "Club Team (About Page)"
+        file: "_data/club_team.yml"
+        fields:
+          - { label: "Small Label", name: "section_label", widget: "string", required: false }
+          - { label: "Section Title", name: "section_title", widget: "string", required: false }
+          - { label: "Rotary Year", name: "rotary_year", widget: "string", required: false }
+          - { label: "Description", name: "section_description", widget: "text", required: false }
+          - label: "Club Officers"
+            name: "officers"
+            widget: "list"
+            required: false
+            hint: "The first officer in the list is shown as the featured Club President card."
+            summary: "{{fields.role}}: {{fields.name}}"
+            fields:
+              - { label: "Name (with title, e.g. Rtn. / PP)", name: "name", widget: "string" }
+              - { label: "Role", name: "role", widget: "string", required: false }
+              - { label: "Classification", name: "classification", widget: "string", required: false }
+              - { label: "Photo (square)", name: "photo", widget: "image", required: false }
+          - label: "Board of Directors"
+            name: "directors"
+            widget: "list"
+            required: false
+            summary: "{{fields.role}}: {{fields.name}}"
+            fields:
+              - { label: "Name (with title, e.g. Rtn. / PP)", name: "name", widget: "string" }
+              - { label: "Role", name: "role", widget: "string", required: false }
+              - { label: "Classification", name: "classification", widget: "string", required: false }
+              - { label: "Photo (square)", name: "photo", widget: "image", required: false }
+          - label: "Club Members"
+            name: "members"
+            widget: "list"
+            required: false
+            summary: "{{fields.name}}"
+            fields:
+              - { label: "Name (with title, e.g. Rtn. / PP)", name: "name", widget: "string" }
+              - { label: "Classification", name: "classification", widget: "string", required: false }
+              - { label: "Photo (square)", name: "photo", widget: "image", required: false }
+
       - name: "about"
         label: "About Page"
         file: "_data/about.yml"
