@@ -73,7 +73,7 @@ Interested participants are encouraged to register early so RECASC can record th
   </figure>
   <figure>
     <img src="/assets/images/bulletins/spanish-team/rolan-fernandez.webp" alt="Rolan Fernández" loading="lazy">
-    <figcaption><strong>Rtn. Rolan Fernández</strong><span>Teaching Assistant</span><em>Spanish-language tour guide and Online English instructor</em></figcaption>
+    <figcaption><strong>Rtn. Rolan Fernández</strong><span>Teaching Assistant</span><em>ESL teacher</em></figcaption>
   </figure>
   <figure>
     <img src="/assets/images/bulletins/spanish-team/jemuel-pilapil.webp" alt="Jemuel Pilapil" loading="lazy">
