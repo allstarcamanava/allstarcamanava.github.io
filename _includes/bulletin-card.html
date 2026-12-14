@@ -173,6 +173,7 @@
   <style>
     /* Scrolling list: kept here so it applies right away, even with an older saved style.css. */
     .bulletin-list.is-scrollable {
+      min-height: 240px; /* never collapse to an empty-looking list */
       overflow-y: auto;
       overscroll-behavior: contain;
       padding-right: 8px;
@@ -210,6 +211,7 @@
       if (!list) return;
 
       var visible = parseInt(list.getAttribute("data-visible-posts"), 10) || 5;
+      var retries = 0;
 
       function fit() {
         var items = list.children;
@@ -222,6 +224,16 @@
         // measured without disturbing where the visitor has scrolled to.
         var last = items[visible - 1];
         var height = last.getBoundingClientRect().bottom - list.getBoundingClientRect().top + list.scrollTop;
+        var first = items[0].getBoundingClientRect().height;
+        // If the page wasn't laid out yet (e.g. still loading in the background),
+        // the measurement comes out too small and the list would look empty.
+        // In that case don't limit the height now; measure again shortly.
+        if (!(height > first * 2) || height < 120) {
+          list.classList.remove("is-scrollable");
+          list.style.maxHeight = "";
+          if (retries < 20) { retries++; setTimeout(fit, 250); }
+          return;
+        }
         list.style.maxHeight = Math.ceil(height) + "px";
         list.classList.add("is-scrollable");
         markEnd();
@@ -247,6 +259,11 @@
         });
       });
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+      window.addEventListener("load", fit);
+      window.addEventListener("pageshow", fit);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) fit();
+      });
 
       fit();
     })();
