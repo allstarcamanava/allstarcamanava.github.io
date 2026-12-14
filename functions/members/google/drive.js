@@ -2012,8 +2012,8 @@ function htmlResponse(
           </li>
 
           <li>
-            <a href="/services/">
-              Services
+            <a href="/explore/">
+              Explore
             </a>
           </li>
 
