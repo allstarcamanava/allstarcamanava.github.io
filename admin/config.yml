@@ -422,6 +422,30 @@ collections:
                 widget: "text"
                 required: false
 
+              - label: "Video Heading"
+                name: "video_heading"
+                widget: "string"
+                required: false
+                hint: "Small heading above the video, e.g. Featured Video. Leave empty to hide."
+
+              - label: "Video (YouTube link)"
+                name: "video_url"
+                widget: "string"
+                required: false
+                hint: "Shown below the meeting card, with the video's own YouTube thumbnail. Paste a YouTube link, or leave empty to hide the video."
+
+              - label: "Video Title"
+                name: "video_title"
+                widget: "string"
+                required: false
+                hint: "Optional title shown under the video."
+
+              - label: "Button Text"
+                name: "video_button_text"
+                widget: "string"
+                required: false
+                hint: "Defaults to Watch on YouTube →"
+
           - label: "Club History"
             name: "history"
             widget: "object"
