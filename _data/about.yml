@@ -41,38 +41,114 @@ history:
   section_description: A running record of the club's journey. Every entry here
     also lives in our archive of past bulletins and posts.
   milestones:
-    - number: "01"
-      description: On November 26, 2022, the club held its first community project
-        even before it was officially chartered.
-      title: First Community Projects
-    - number: "02"
-      title: " Club Chartered"
-      description: The Rotary E-Club of All Star CAMANAVA was chartered on April 5,
-        2023, during the Rotary Year 2022–2023, themed *Imagine Rotary*. At the
-        time, the District Governor was PDG Arturo “Bobby” Tanyag, who had
-        previously served as an All Star President during the 2016–2017 All Star
-        year.
-    - number: "03"
-      title: First Sister Club
-      description: On September 16, 2026, the club signed its first sister club
-        agreement with the Rotary Club of Manila Midtown of District 3810, during
-        the latter's Handover and Induction Ceremony at Viridian, Greenhills, San
-        Juan City. HIP Dominic Benedict Santos-Viola Faustino and CP Jacil Maris
-        Luma-as signed for the club, building friendship, mutual learning and
-        collaborative service between Districts 3800 and 3810.
-    - number: "04"
-      title: Chartering Rotaract Club of All Star CAMANAVA
-      description: >-
-        On October 7, 2026, the Rotaract E-Club of All Star CAMANAVA was
-        officially admitted as a member of Rotary International. This charter
-        recognizes our club as a full part of the global Rotary family.
+  - number: '01'
+    title: First Community Projects
+    description: On November 26, 2022, the club held its first community project even
+      before it was officially chartered.
+  - number: '02'
+    title: Club Chartered
+    description: The Rotary E-Club of All Star CAMANAVA was chartered on April 5,
+      2023, during the Rotary Year 2022–2023, themed *Imagine Rotary*. At the time,
+      the District Governor was PDG Arturo “Bobby” Tanyag, who had previously served
+      as an All Star President during the 2016–2017 All Star year.
+  - number: '03'
+    title: First General Assembly & Strategic Planning
+    description: In June 2023, only a month after its first induction, the club held
+      its first face-to-face general assembly and strategic planning "with a cause"
+      at the Animal Kingdom Foundation's Animal Rescue & Rehabilitation Center (Bed,
+      Bark and Breakfast) in Tarlac.
+  - number: '04'
+    title: Charter President Inducted as League Zone 1 Coordinator
+    description: On June 17, 2023, Charter President Jacil Maris "Jaja" Luma-as was
+      inducted as Zone 1 Coordinator of the League of Transforming Presidents.
+  - number: '05'
+    title: First E-Bulletin and First Honorary Member
+    description: On July 1, 2023, the club published its first e-bulletin, *All Star
+      Gaze* (Volume 1, No. 1). That same day, at its first regular meeting of Rotary
+      Year 2023–2024, the club inducted its charter honorary member, PDRR Lovely Vargas.
+  - number: '06'
+    title: First Fund-Raising Tour
+    description: In its first year, the club held its first fund-raising tour project
+      in Intramuros, Manila.
+  - number: '07'
+    title: First District Awards
+    description: 'At the Rotary District 3800 Awards Night on June 15, 2024, at EDSA
+      Shangri-La, the club received ten awards for Rotary Year 2023–2024, including
+      **Outstanding Club**. Hope Creating President Jemuel A. Pilapil was named **Outstanding
+      President** and received a Leadership Award. The club also won 3rd place in
+      Public Image (Media Broadcast) for *Soap of Hope*, and was recognized for 100%
+      Membership Retention, being the #2 club with the most goals entered in Rotary
+      Club Central, EREY & Foundation Club, and Club Improving to Charter Strength.
+      CP Jacil Maris Luma-as (District Vice Interact Chair) and PDRR Lovely Vargas
+      (Zone 1 Coordinator, Rotaract Committee) received individual awards.'
+  - number: 08
+    title: Partnership with TESDA CaMaNaVa
+    description: On August 3, 2024, the club formally signed a Memorandum of Agreement
+      with the TESDA CaMaNaVa (Navotas) Training Center, its partner for livelihood
+      projects such as *Soap of Hope*.
+  - number: 09
+    title: Rotaract E-Club of All Star CAMANAVA Formed
+    description: In August 2024, the Rotaract E-Club of All Star CAMANAVA was formed,
+      and its first elected officers and members met the club online on September
+      3, 2024.
+  - number: '10'
+    title: Three Special Awards at the District Breakfast Meeting
+    description: On August 17, 2024, the club received three special awards at the
+      district's 1st Breakfast Meeting of Rotary Year 2024–2025.
+  - number: '11'
+    title: Plaque of Appreciation from Malabon
+    description: On October 1, 2024, the club received a Plaque of Appreciation at
+      the Malabon Business Week Awarding Ceremony for its help to victims of Typhoon
+      Carina.
+  - number: '12'
+    title: Pira-pirasong Pangarap Launched
+    description: On October 13, 2024, the club launched *Pira-pirasong Pangarap*,
+      a doormat-weaving livelihood project that trained 10 women in Barangay Wawa,
+      Navotas.
+  - number: '13'
+    title: 3rd Induction and 2nd Handover
+    description: On November 4, 2024, the club held its 3rd Induction and 2nd Handover
+      Ceremony at PMCI and welcomed three new members.
+  - number: '14'
+    title: Grand Winner, Service Project Video Competition
+    description: In December 2024, the club's video on *Pira-pirasong Pangarap* was
+      named Grand Winner of the District 3800 Service Project Video Competition, chosen
+      from 35 club entries, with a PHP 40,000 prize.
+  - number: '15'
+    title: 2nd Charter Anniversary
+    description: On April 26, 2025, the club celebrated its 2nd Charter Anniversary
+      at PMCI.
+  - number: '16'
+    title: Most Outstanding Club
+    description: 'At the Symphony of Good: Rotary District 3800 Awards Night on July
+      19, 2026, at Solaire Resort North, the club was named **Most Outstanding Club**
+      for Rotary Year 2025–2026. It also received a Rotary Public Image Citation,
+      awards for EREY & Foundation Giving Club, All Polio Giving Club, Giving Tuesday
+      and 100% Membership Retention, a Service Project Award for the Rotary Peace
+      Pole, and a Certificate of Diligence for E-Bulletin Submission. Good President
+      Maria Cristina C. Chua was named **Most Outstanding President**.'
+  - number: '17'
+    title: First Sister Club
+    description: On September 16, 2026, the club signed its first sister club agreement
+      with the Rotary Club of Manila Midtown of District 3810, during the latter's
+      Handover and Induction Ceremony at Viridian, Greenhills, San Juan City. HIP
+      Dominic Benedict Santos-Viola Faustino and CP Jacil Maris Luma-as signed for
+      the club, building friendship, mutual learning and collaborative service between
+      Districts 3800 and 3810.
+  - number: '18'
+    title: Chartering Rotaract Club of All Star CAMANAVA
+    description: 'On October 7, 2026, the Rotaract E-Club of All Star CAMANAVA was
+      officially admitted as a member of Rotary International. This charter recognizes
+      our club as a full part of the global Rotary family.
 
 
-        It’s the result of the hard work of our founding officers and members, and it’s only the beginning!
-    - number: "05"
-      title: Growing the Archive
-      description: >+
-        Years of postings, trivia nights, and celebrations are preserved as a
-        living record of the club's story.
+      It’s the result of the hard work of our founding officers and members, and it’s
+      only the beginning!'
+  - number: '19'
+    title: Growing the Archive
+    description: 'Years of postings, trivia nights, and celebrations are preserved
+      as a living record of the club''s story.
 
+
+      '
 feature_cards: []
