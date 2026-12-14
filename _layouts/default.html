@@ -92,6 +92,45 @@
 
 
     /* =========================
+       JUMP TO #SECTION ON ARRIVAL
+       Links like /about/#team sometimes left the page at the top,
+       because the browser's smooth scroll was interrupted while the
+       page was still loading. Once the page has loaded, jump to the
+       section directly, unless the visitor has already scrolled.
+       ========================= */
+
+    (function(){
+      if (!location.hash || location.hash.length < 2) return;
+
+      var userMoved = false;
+      ["wheel", "touchstart", "keydown", "mousedown"].forEach(function(evt){
+        window.addEventListener(evt, function(){ userMoved = true; }, { once: true, passive: true });
+      });
+
+      function jumpToHash(){
+        if (userMoved) return;
+        var id;
+        try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+        var target = document.getElementById(id);
+        if (!target) return;
+        var root = document.documentElement;
+        var previous = root.style.scrollBehavior;
+        root.style.scrollBehavior = "auto";
+        target.scrollIntoView({ block: "start" });
+        root.style.scrollBehavior = previous;
+      }
+
+      if (document.readyState === "complete") {
+        jumpToHash();
+      } else {
+        window.addEventListener("load", jumpToHash);
+      }
+      setTimeout(jumpToHash, 600);
+      setTimeout(jumpToHash, 1500);
+    })();
+
+
+    /* =========================
        FOOTER YEAR
        ========================= */
 
