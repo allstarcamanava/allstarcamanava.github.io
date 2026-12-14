@@ -1,0 +1,46 @@
+tagline: Discover stories, projects, publications and more
+groups:
+  - title: Club News
+    icon: 📰
+    description: News, updates and announcements from the club.
+    link: /bulletins/
+    items:
+      - label: Announcements
+        link: /bulletins/?category=announcement
+      - label: Club Activities & Events
+        link: /bulletins/?category=event
+      - label: Service Project Updates
+        link: /bulletins/?category=service-projects
+      - label: Club Bulletins
+        link: /bulletins/?category=club-bulletin
+  - title: Publications
+    icon: 📖
+    description: Official publications and creative works.
+    link: /files/
+    items:
+      - label: SINAGTALA (Digital Magazine)
+        link: /files/
+      - label: PAMANA (The All Star Annual)
+        post: pamana
+  - title: Projects
+    icon: 🌱
+    description: Ongoing and completed community initiatives.
+    link: /service-projects/
+    items:
+      - label: All Projects
+        link: /service-projects/
+      - label: Ongoing Projects
+        link: /service-projects/?status=ongoing
+      - label: Completed Projects
+        link: /service-projects/?status=completed
+  - title: Club History
+    icon: 🏛️
+    description: Our milestones, people and journey so far.
+    link: /about/#milestones
+    items:
+      - label: Our Story
+        link: /about/#club-history
+      - label: Officers & Members
+        link: /about/#team
+      - label: Milestones
+        link: /about/#milestones

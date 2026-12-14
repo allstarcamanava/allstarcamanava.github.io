@@ -496,6 +496,31 @@ collections:
                 widget: "markdown"
                 required: false
 
+      - name: "explore_menu"
+        label: "Explore Menu (top navigation)"
+        file: "_data/explore_menu.yml"
+        fields:
+          - { label: "Tagline", name: "tagline", widget: "string", required: false }
+          - label: "Groups"
+            name: "groups"
+            widget: "list"
+            required: false
+            summary: "{{fields.title}}"
+            fields:
+              - { label: "Title", name: "title", widget: "string" }
+              - { label: "Icon (emoji)", name: "icon", widget: "string", required: false }
+              - { label: "Description", name: "description", widget: "string", required: false }
+              - { label: "Link", name: "link", widget: "string", required: false, hint: "e.g. /bulletins/ or /about/#milestones" }
+              - label: "Links"
+                name: "items"
+                widget: "list"
+                required: false
+                summary: "{{fields.label}}"
+                fields:
+                  - { label: "Label", name: "label", widget: "string" }
+                  - { label: "Link", name: "link", widget: "string", required: false }
+                  - { label: "Or a post's slug", name: "post", widget: "string", required: false, hint: "Optional. Links to the post with this slug (e.g. pamana) instead of a fixed address." }
+
       - name: "services"
         label: "Explore Page"
         file: "_data/services.yml"
