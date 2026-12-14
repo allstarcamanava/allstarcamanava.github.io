@@ -520,7 +520,7 @@ collections:
                 fields:
                   - { label: "Label", name: "label", widget: "string" }
                   - { label: "Link", name: "link", widget: "string", required: false }
-                  - { label: "Or a post's slug", name: "post", widget: "string", required: false, hint: "Optional. Links to the post with this slug (e.g. pamana) instead of a fixed address." }
+                  - { label: "Or a post's slug", name: "post", widget: "string", required: false, hint: "Optional. Links to the post with this slug (e.g. pamana) instead of a fixed address. Leave both Link and slug empty to show the link as Coming soon." }
 
       - name: "services"
         label: "Explore Page"

@@ -19,7 +19,13 @@
     content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px;
   }
   .mega-about { width: 340px; }
-  .mega-explore { width: 760px; padding: 18px 18px 12px; }
+  .mega-explore { width: min(980px, calc(100vw - 32px)); padding: 18px 18px 12px; }
+  @media (min-width: 721px) {
+    .nav-inner { position: relative; }
+    .nav-links .has-mega.mega-wide { position: static; }
+    .mega-wide > .mega-panel { top: calc(100% + 14px); }
+    .mega-wide > .mega-panel::before { top: -20px; height: 20px; }
+  }
   .mega-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   .mega-explore-head {
     display: flex; align-items: baseline; gap: 14px; padding: 2px 14px 14px;
@@ -29,7 +35,8 @@
   .mega-explore-head span {
     font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; color: var(--tiffany-dark); font-weight: 600;
   }
-  .mega-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+  .mega-groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 14px; }
+  @media (min-width: 721px) and (max-width: 960px) { .mega-groups { grid-template-columns: 1fr 1fr; } }
   .mega-group { padding-bottom: 8px; }
   .mega-sublist { list-style: none; margin: 2px 0 0; padding: 0 0 0 64px; display: grid; gap: 1px; }
   .nav-links .mega-panel a.mega-sublink {
@@ -39,6 +46,15 @@
   .nav-links .mega-panel a.mega-sublink::after { display: none; }
   .nav-links .mega-panel a.mega-sublink::before {
     content: "›"; color: var(--tiffany-dark); margin-right: 8px; font-weight: 700;
+  }
+  .mega-panel span.mega-group-head { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; }
+  .mega-sublink.is-soon {
+    display: block; padding: 5px 10px; margin-left: -10px; font-size: .88rem; font-weight: 500; color: #8AA3A4; cursor: default;
+  }
+  .mega-sublink.is-soon::before { content: "›"; margin-right: 8px; font-weight: 700; color: #B9CFCF; }
+  .mega-sublink.is-soon em {
+    font-style: normal; font-size: .66rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    background: var(--paper-alt); color: var(--tiffany-dark); padding: 2px 7px; border-radius: 999px; margin-left: 4px; vertical-align: 1px; white-space: nowrap;
   }
   .nav-links .mega-panel a.mega-sublink:hover,
   .nav-links .mega-panel a.mega-sublink:focus-visible { background: var(--paper-alt); color: var(--tiffany-dark); }
@@ -129,7 +145,7 @@
         </ul>
       </div>
     </li>
-    <li class="has-mega">
+    <li class="has-mega mega-wide">
       <a href="{{ '/explore/' | relative_url }}" aria-haspopup="true">Explore<span class="mega-caret" aria-hidden="true"></span></a>
       <div class="mega-panel mega-explore">
         {% assign xm = site.data.explore_menu %}
@@ -140,10 +156,10 @@
         <div class="mega-groups">
           {% for group in xm.groups %}
             <div class="mega-group">
-              <a href="{{ group.link | default: '/explore/' | relative_url }}" class="mega-item mega-group-head">
+              {% if group.link %}<a href="{{ group.link | relative_url }}" class="mega-item mega-group-head">{% else %}<span class="mega-item mega-group-head">{% endif %}
                 {% if group.icon %}<span class="mega-icon" aria-hidden="true">{{ group.icon }}</span>{% endif %}
                 <span class="mega-text"><strong>{{ group.title }}</strong>{% if group.description %}<small>{{ group.description }}</small>{% endif %}</span>
-              </a>
+              {% if group.link %}</a>{% else %}</span>{% endif %}
               {% if group.items and group.items.size > 0 %}
                 <ul class="mega-sublist">
                   {% for item in group.items %}
@@ -154,6 +170,8 @@
                     {% endif %}
                     {% if item_url %}
                       <li><a href="{{ item_url | relative_url }}" class="mega-sublink">{{ item.label }}</a></li>
+                    {% else %}
+                      <li><span class="mega-sublink is-soon">{{ item.label }} <em>Soon</em></span></li>
                     {% endif %}
                   {% endfor %}
                 </ul>

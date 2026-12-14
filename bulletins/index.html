@@ -54,7 +54,7 @@ permalink: /bulletins/
     </style>
     <nav class="bulletin-filter" aria-label="Filter by category">
       <a href="{{ '/bulletins/' | relative_url }}" data-filter="">All</a>
-      {% assign labels = "announcement:Announcements,event:Club Activities & Events,service-projects:Service Project Updates,club-bulletin:Club Bulletins" | split: "," %}
+      {% assign labels = "announcement:Announcements,event:Club Activities & Events,service-projects:Service Project Updates,club-bulletin:Club Bulletins,district-rotary-news:District & Rotary News" | split: "," %}
       {% for pair in labels %}
         {% assign key = pair | split: ":" | first %}
         {% assign label = pair | split: ":" | last %}
