@@ -465,6 +465,12 @@ collections:
                     widget: "markdown"
                     required: false
 
+                  - label: "Source (internal note)"
+                    name: "source"
+                    widget: "string"
+                    required: false
+                    hint: "Where this info came from, e.g. \"SINAGTALA Jul 2026, p. 12\". Page = PDF page. Not shown on the website."
+
           - label: "Feature Cards"
             name: "feature_cards"
             widget: "list"
