@@ -35,17 +35,30 @@ permalink: /about/
       {% if meeting %}
         <style>
           .about-hero { align-items: start; }
+          .meeting-side {
+            margin-top: 56px;
+            display: grid;
+            gap: 20px;
+          }
           .meeting-card {
-            position: sticky;
-            top: calc(var(--nav-h, 76px) + 24px);
             background: #fff;
             border: 1px solid var(--line);
             border-top: 4px solid var(--tiffany-dark);
             border-radius: var(--radius);
             box-shadow: var(--shadow);
             padding: 32px;
-            margin-top: 56px;
           }
+          .meeting-video-block .featured-youtube-thumbnail { aspect-ratio: 16 / 9; margin: 0; }
+          .meeting-video-block .featured-youtube-thumbnail img { width: 100%; height: 100%; object-fit: cover; }
+          /* stay in view while scrolling only on screens tall enough to show the card and video */
+          @media (min-width: 901px) and (min-height: 1020px) {
+            .meeting-side { position: sticky; top: calc(var(--nav-h, 76px) + 24px); }
+          }
+          .meeting-video-block { display: grid; gap: 0; }
+          .meeting-video-block .explore-title { margin: 4px 0 14px; }
+          .meeting-video-block .featured-youtube-title { margin: 16px 0 14px; }
+          .meeting-video-block .featured-youtube-button { margin-top: 0; }
+          .meeting-video-block .featured-youtube-thumbnail + .featured-youtube-button { margin-top: 16px; }
           .meeting-card h3 {
             font-family: 'Fraunces', serif;
             font-size: 1.6rem;
@@ -71,10 +84,11 @@ permalink: /about/
             font-size: .95rem; line-height: 1.6; color: #4A6466;
           }
           @media (max-width: 900px) {
-            .meeting-card { position: static; margin-top: 0; }
+            .meeting-side { position: static; margin-top: 0; }
           }
         </style>
 
+        <div class="meeting-side">
         <aside class="meeting-card" aria-label="Club meeting information">
           {% if meeting.label %}
             <span class="eyebrow"><span class="dot"></span>{{ meeting.label }}</span>
@@ -102,6 +116,28 @@ permalink: /about/
           </ul>
           {% if meeting.note %}<p class="meeting-note">{{ meeting.note }}</p>{% endif %}
         </aside>
+
+        {% if meeting.video_url %}
+          <div class="meeting-video-block">
+          {% if meeting.video_heading %}<h4 class="explore-title">{{ meeting.video_heading }}</h4>{% endif %}
+          {% assign vid = meeting.video_url | split: "v=" | last | split: "&" | first | split: "youtu.be/" | last | split: "?" | first | split: "/shorts/" | last %}
+          {% assign vtitle = meeting.video_title | default: meeting.video_heading | default: "Club video" %}
+          {% comment %} The ?rev= part changes on every site update (don't rename it to ?v=, which YouTube treats specially and answers with a grey placeholder), so browsers and YouTube's servers fetch the current thumbnail instead of an old saved copy. {% endcomment %}
+          {% assign vstamp = site.time | date: "%Y%m%d%H%M" %}
+          {% assign vthumb = "https://i.ytimg.com/vi/" | append: vid | append: "/hqdefault.jpg?rev=" | append: vstamp %}
+          <button type="button" class="featured-youtube-thumbnail" data-youtube-url="{{ meeting.video_url | escape }}" aria-label="Play {{ vtitle | escape }}">
+            <img src="{{ vthumb }}" alt="{{ vtitle | escape }}" loading="lazy" decoding="async">
+            <span class="featured-youtube-play">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M8 5v14l11-7L8 5z" fill="currentColor"></path>
+              </svg>
+            </span>
+          </button>
+          {% if meeting.video_title %}<h5 class="featured-youtube-title">{{ meeting.video_title }}</h5>{% endif %}
+          <a href="{{ meeting.video_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-solid featured-youtube-button">{{ meeting.video_button_text | default: "Watch on YouTube →" }}</a>
+          </div>
+        {% endif %}
+        </div>
       {% endif %}
 
       <!--
@@ -126,6 +162,19 @@ permalink: /about/
     </div>
   </div>
 </section>
+
+{% if site.data.about.meeting.video_url %}
+<div class="youtube-lightbox" id="youtube-lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="YouTube video">
+  <div class="youtube-lightbox-backdrop" data-youtube-close></div>
+  <div class="youtube-lightbox-content">
+    <button type="button" class="youtube-lightbox-close" data-youtube-close aria-label="Close video">&times;</button>
+    <div class="youtube-lightbox-video">
+      <iframe id="youtube-lightbox-iframe" src="" title="YouTube video" frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+    </div>
+  </div>
+</div>
+{% endif %}
 
 {% assign team = site.data.club_team %}
 {% if team %}
