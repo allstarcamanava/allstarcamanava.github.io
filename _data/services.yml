@@ -17,6 +17,7 @@ services:
   - icon: 🌱
     title: Projects
     description: A look at ongoing and completed community service projects across CAMANAVA.
+    url: /service-projects/
   - icon: 🧩
     title: Trivia
     description: Fun, member-friendly trivia to test your Rotary and community knowledge.
