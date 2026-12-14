@@ -496,9 +496,36 @@ collections:
                 widget: "markdown"
                 required: false
 
+      - name: "explore_menu"
+        label: "Explore Menu and Cards"
+        file: "_data/explore_menu.yml"
+        description: "Used for both the Explore menu at the top of every page and the cards on the Explore page."
+        fields:
+          - { label: "Tagline", name: "tagline", widget: "string", required: false }
+          - label: "Groups"
+            name: "groups"
+            widget: "list"
+            required: false
+            summary: "{{fields.title}}"
+            fields:
+              - { label: "Title", name: "title", widget: "string" }
+              - { label: "Icon (emoji)", name: "icon", widget: "string", required: false }
+              - { label: "Description", name: "description", widget: "string", required: false }
+              - { label: "Link", name: "link", widget: "string", required: false, hint: "e.g. /bulletins/ or /about/#milestones" }
+              - label: "Links"
+                name: "items"
+                widget: "list"
+                required: false
+                summary: "{{fields.label}}"
+                fields:
+                  - { label: "Label", name: "label", widget: "string" }
+                  - { label: "Link", name: "link", widget: "string", required: false }
+                  - { label: "Or a post's slug", name: "post", widget: "string", required: false, hint: "Optional. Links to the post with this slug (e.g. pamana) instead of a fixed address. Leave both Link and slug empty to show the link as Coming soon." }
+
       - name: "services"
         label: "Explore Page"
         file: "_data/services.yml"
+        description: "The heading and intro of the Explore page. The cards on the page come from Explore Menu (top navigation), so the menu and the page always match."
         fields:
           - label: "Eyebrow"
             name: "eyebrow"
@@ -514,34 +541,6 @@ collections:
             name: "intro"
             widget: "markdown"
             required: false
-
-          - label: "Services"
-            name: "services"
-            widget: "list"
-            required: false
-            allow_add: true
-            allow_remove: true
-            fields:
-              - label: "Icon"
-                name: "icon"
-                widget: "string"
-                required: false
-
-              - label: "Title"
-                name: "title"
-                widget: "string"
-                required: false
-
-              - label: "Description"
-                name: "description"
-                widget: "markdown"
-                required: false
-
-              - label: "Post URL"
-                name: "url"
-                widget: "string"
-                required: false
-                hint: "Optional. Enter the page URL this service card should open."
 
       - name: "featured_youtube"
         label: "Featured YouTube Video"

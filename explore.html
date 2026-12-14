@@ -29,47 +29,57 @@ permalink: /explore/
     </div>
 
 
-    {% if site.data.services.services %}
-      <div class="services-grid">
+    {% assign groups = site.data.explore_menu.groups %}
+    {% if groups and groups.size > 0 %}
+      <style>
+        .explore-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+        @media (max-width: 960px) { .explore-grid { grid-template-columns: repeat(2, 1fr); } }
+        .explore-grid .service-card { cursor: default; }
+        .explore-grid .service-card h3 a { color: inherit; }
+        .explore-grid .service-card h3 a:hover { color: var(--tiffany-dark); }
+        .explore-card-links {
+          position: relative; z-index: 1; list-style: none; margin: 18px 0 0; padding: 16px 0 0;
+          border-top: 1px solid var(--line); display: grid; gap: 4px;
+        }
+        .explore-card-links a {
+          display: inline-flex; align-items: baseline; gap: 10px; padding: 4px 0;
+          font-weight: 500; color: var(--ink);
+        }
+        .explore-card-links a::before { content: "›"; color: var(--tiffany-dark); font-weight: 700; }
+        .explore-card-links a:hover { color: var(--tiffany-dark); }
+        .explore-card-links .is-soon { display: inline-block; padding: 4px 0; font-weight: 500; color: #8AA3A4; }
+        .explore-card-links .is-soon::before { content: "›"; color: #B9CFCF; font-weight: 700; margin-right: 10px; }
+        .explore-card-links .is-soon em {
+          font-style: normal; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+          background: var(--paper-alt); color: var(--tiffany-dark); padding: 2px 8px; border-radius: 999px; white-space: nowrap; margin-left: 4px;
+        }
+        .explore-card-desc { position: relative; z-index: 1; }
+        @media (max-width: 720px) { .explore-grid { grid-template-columns: 1fr; } }
+      </style>
 
-        {% for service in site.data.services.services %}
-
-          {% if service.url %}
-            <a href="{{ service.url }}" class="service-card" id="{{ service.title | slugify }}">
-          {% else %}
-            <div class="service-card" id="{{ service.title | slugify }}">
-          {% endif %}
-
-            <span class="service-num">
-              {{ forloop.index | prepend: "00" | slice: -2, 2 }}
-            </span>
-
-            {% if service.icon %}
-              <span class="service-emoji">
-                {{ service.icon }}
-              </span>
+      <div class="explore-grid">
+        {% for group in groups %}
+          <div class="service-card" id="{{ group.title | slugify }}">
+            <span class="service-num">{{ forloop.index | prepend: "00" | slice: -2, 2 }}</span>
+            {% if group.icon %}<span class="service-emoji">{{ group.icon }}</span>{% endif %}
+            <h3>
+              {% if group.link %}<a href="{{ group.link | relative_url }}">{{ group.title }}</a>{% else %}{{ group.title }}{% endif %}
+            </h3>
+            {% if group.description %}<div class="explore-card-desc">{{ group.description | markdownify }}</div>{% endif %}
+            {% if group.items and group.items.size > 0 %}
+              <ul class="explore-card-links">
+                {% for item in group.items %}
+                  {% assign item_url = item.link %}
+                  {% if item.post %}
+                    {% assign found = site.posts | where: "slug", item.post | first %}
+                    {% if found %}{% assign item_url = found.url %}{% endif %}
+                  {% endif %}
+                  {% if item_url %}<li><a href="{{ item_url | relative_url }}">{{ item.label }}</a></li>{% else %}<li><span class="is-soon">{{ item.label }} <em>Soon</em></span></li>{% endif %}
+                {% endfor %}
+              </ul>
             {% endif %}
-
-            {% if service.title %}
-              <h3>
-                {{ service.title }}
-              </h3>
-            {% endif %}
-
-            {% if service.description %}
-              <div>
-                {{ service.description | markdownify }}
-              </div>
-            {% endif %}
-
-          {% if service.url %}
-            </a>
-          {% else %}
-            </div>
-          {% endif %}
-
+          </div>
         {% endfor %}
-
       </div>
     {% endif %}
 

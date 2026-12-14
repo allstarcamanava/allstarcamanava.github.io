@@ -37,11 +37,38 @@ permalink: /bulletins/
     </div>
 
 
+    {% assign cat_list = "" | split: "" %}
+    {% for post in site.posts %}
+      {% assign cs = post.categories | join: " " | slugify %}{% unless cat_list contains cs %}{% assign cat_list = cat_list | push: cs %}{% endunless %}
+    {% endfor %}
+    <style>
+      .bulletin-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
+      .bulletin-filter a {
+        padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line);
+        background: #fff; font-size: .9rem; font-weight: 500; color: var(--ink);
+      }
+      .bulletin-filter a:hover { border-color: var(--tiffany-dark); color: var(--tiffany-dark); }
+      .bulletin-filter a.is-active { background: var(--tiffany-dark); border-color: var(--tiffany-dark); color: #fff; }
+      .bulletin-archive-item[hidden] { display: none !important; }
+      .bulletin-filter-empty[hidden] { display: none; }
+    </style>
+    <nav class="bulletin-filter" aria-label="Filter by category">
+      <a href="{{ '/bulletins/' | relative_url }}" data-filter="">All</a>
+      {% assign labels = "announcement:Announcements,event:Club Activities & Events,service-projects:Service Project Updates,club-bulletin:Club Bulletins,district-rotary-news:District & Rotary News" | split: "," %}
+      {% for pair in labels %}
+        {% assign key = pair | split: ":" | first %}
+        {% assign label = pair | split: ":" | last %}
+        {% if cat_list contains key %}
+          <a href="{{ '/bulletins/' | relative_url }}?category={{ key }}" data-filter="{{ key }}">{{ label }}</a>
+        {% endif %}
+      {% endfor %}
+    </nav>
+
     <div class="bulletin-archive-grid">
 
       {% for post in site.posts %}
 
-        <article class="card bulletin-archive-item">
+        <article class="card bulletin-archive-item" data-categories="{{ post.categories | join: ' ' | slugify }} {% for c in post.categories %}{{ c | slugify }} {% endfor %}">
 
           {% if post.image %}
             <a
@@ -102,5 +129,28 @@ permalink: /bulletins/
 
     </div>
 
+    <p class="card bulletin-filter-empty" hidden>
+      No posts in this category yet. <a href="{{ '/bulletins/' | relative_url }}">See all posts</a>.
+    </p>
+
   </div>
 </section>
+
+<script>
+(function () {
+  var wanted = (new URLSearchParams(location.search).get("category") || "").toLowerCase();
+  var items = document.querySelectorAll(".bulletin-archive-item");
+  var shown = 0;
+  items.forEach(function (item) {
+    var cats = (item.getAttribute("data-categories") || "").split(" ");
+    var match = !wanted || cats.indexOf(wanted) !== -1;
+    item.hidden = !match;
+    if (match) shown++;
+  });
+  document.querySelectorAll(".bulletin-filter a").forEach(function (link) {
+    link.classList.toggle("is-active", link.getAttribute("data-filter") === wanted);
+  });
+  var empty = document.querySelector(".bulletin-filter-empty");
+  if (empty) empty.hidden = shown > 0;
+})();
+</script>

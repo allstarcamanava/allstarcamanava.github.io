@@ -1,0 +1,63 @@
+tagline: Discover stories, projects, publications, and more
+groups:
+  - title: Club News
+    icon: 📰
+    description: News, updates, and announcements from the club.
+    link: /bulletins/
+    items:
+      - label: Announcements
+        link: /bulletins/?category=announcement
+      - label: Club Activities & Events
+        link: /bulletins/?category=event
+      - label: Service Project Updates
+        link: /bulletins/?category=service-projects
+      - label: District & Rotary News
+        link: /bulletins/?category=district-rotary-news
+  - title: Publications
+    icon: 📖
+    description: Official publications and creative works.
+    link: /files/
+    items:
+      - label: Sinagtala (Digital Magazine)
+        link: /files/
+      - label: Ang Pamana
+        post: pamana
+      - label: Literary Works
+      - label: Artworks & Illustrations
+  - title: Blogs
+    icon: ✍️
+    description: Stories, reflections, and perspectives from members.
+    items:
+      - label: Member Stories
+      - label: Rotary Perspectives
+      - label: Personal Reflections
+  - title: Projects
+    icon: 🌱
+    description: An overview of ongoing and completed community initiatives.
+    link: /service-projects/
+    items:
+      - label: Ongoing Projects
+        link: /service-projects/?status=ongoing
+      - label: Completed Projects
+        link: /service-projects/?status=completed
+      - label: Project Documentation
+        link: /service-projects/
+      - label: Beneficiaries & Impact
+  - title: Trivia
+    icon: 🧩
+    description: Fun, interactive content about Rotary and the community.
+    items:
+      - label: Rotary Trivia
+      - label: Test Your Rotary Knowledge
+      - label: Interactive Features
+  - title: Club History
+    icon: 🏛️
+    description: An archive of milestones and the club's journey.
+    link: /about/#milestones
+    items:
+      - label: Milestones
+        link: /about/#milestones
+      - label: Past Presidents
+      - label: Club Anniversaries
+      - label: Historical Archives
+        link: /bulletins/

@@ -2,26 +2,3 @@ eyebrow: Welcome
 title: "## Explore our club"
 intro: Come on in. Here's everything our club shares, from bulletins to our
   story so far.
-services:
-  - icon: 📋
-    title: Bulletins
-    description: Regular club bulletins covering meeting recaps, updates and what's
-      coming next.
-    url: /bulletins/
-  - icon: 📣
-    title: Announcements
-    description: Timely announcements about events, deadlines and club-wide news.
-  - icon: ✍️
-    title: Blog Posting
-    description: Stories, reflections and updates from members, published to the club blog.
-  - icon: 🌱
-    title: Projects
-    description: A look at ongoing and completed community service projects across CAMANAVA.
-    url: /service-projects/
-  - icon: 🧩
-    title: Trivia
-    description: Fun, member-friendly trivia to test your Rotary and community knowledge.
-  - icon: 🏛️
-    title: Club History
-    description: An archive of milestones and postings from previous years of service.
-    url: /about/
