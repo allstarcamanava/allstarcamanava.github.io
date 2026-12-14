@@ -497,7 +497,7 @@ collections:
                 required: false
 
       - name: "services"
-        label: "Services Page"
+        label: "Explore Page (/services/)"
         file: "_data/services.yml"
         fields:
           - label: "Eyebrow"
