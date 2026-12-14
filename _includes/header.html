@@ -1,3 +1,73 @@
+
+<style>
+  /* ===== Mega menus (About, Explore) ===== */
+  .nav-links .has-mega { position: relative; }
+  .nav-links .mega-caret {
+    display: inline-block; width: 7px; height: 7px; margin-left: 7px; vertical-align: 2px;
+    border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor;
+    transform: rotate(45deg); transition: transform .2s ease;
+  }
+  .mega-panel {
+    position: absolute; top: calc(100% + 10px); left: 50%;
+    transform: translate(-50%, 6px); opacity: 0; visibility: hidden;
+    background: #fff; border: 1px solid var(--line); border-radius: 18px;
+    box-shadow: 0 24px 48px -24px rgba(0, 60, 60, .35);
+    padding: 14px; z-index: 120;
+    transition: opacity .18s ease, transform .18s ease, visibility .18s;
+  }
+  .mega-panel::before { /* hover bridge so the panel doesn't close in the gap */
+    content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px;
+  }
+  .mega-about { width: 340px; }
+  .mega-explore { width: 640px; }
+  .mega-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .mega-explore .mega-list { grid-template-columns: 1fr 1fr; }
+  .nav-links .mega-panel a.mega-item {
+    display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px;
+    border-radius: 12px; width: 100%; white-space: normal;
+  }
+  .nav-links .mega-panel a.mega-item::after,
+  .nav-links .mega-panel a.mega-all::after { display: none; }
+  .nav-links .mega-panel a.mega-item:hover,
+  .nav-links .mega-panel a.mega-item:focus-visible { background: var(--paper-alt); }
+  .mega-icon {
+    flex: 0 0 38px; height: 38px; border-radius: 10px; display: flex;
+    align-items: center; justify-content: center; font-size: 1.15rem; background: var(--paper-alt);
+  }
+  .mega-text strong { display: block; font-weight: 600; color: var(--ink); font-size: .95rem; line-height: 1.3; }
+  .mega-text small {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    color: #4A6466; font-size: .82rem; line-height: 1.4; margin-top: 3px; font-weight: 400;
+  }
+  .nav-links .mega-panel a.mega-all {
+    display: block; margin: 8px 6px 2px; padding: 10px 12px 4px; border-top: 1px solid var(--line);
+    border-radius: 0; font-size: .88rem; font-weight: 600; color: var(--tiffany-dark);
+  }
+  .nav-links .mega-panel a.mega-all:hover { background: none; text-decoration: underline; }
+  @media (min-width: 721px) {
+    .has-mega:hover > .mega-panel,
+    .has-mega:focus-within > .mega-panel {
+      opacity: 1; visibility: visible; transform: translate(-50%, 0);
+    }
+    .has-mega:hover > a .mega-caret,
+    .has-mega:focus-within > a .mega-caret { transform: rotate(225deg); vertical-align: -1px; }
+  }
+  /* sections reached from the menu shouldn't hide under the sticky header */
+  #club-history, #team, #milestones, .service-card[id] { scroll-margin-top: calc(var(--nav-h, 76px) + 16px); }
+  @media (max-width: 720px) {
+    .nav-links { max-height: calc(100vh - var(--nav-h, 76px)); overflow-y: auto; }
+    .nav-links .mega-caret { display: none; }
+    .mega-panel {
+      position: static; transform: none; opacity: 1; visibility: visible; width: auto;
+      border: 0; box-shadow: none; padding: 0 0 6px 14px; background: transparent; border-radius: 0;
+    }
+    .mega-panel::before { display: none; }
+    .mega-explore .mega-list { grid-template-columns: 1fr; }
+    .nav-links .mega-panel a.mega-item { padding: 8px 12px; }
+    .mega-icon { flex-basis: 30px; height: 30px; font-size: 1rem; }
+    .mega-text small, .nav-links .mega-panel a.mega-all { display: none; }
+  }
+</style>
 <header class="site-nav">
   <div class="nav-inner">
 <a href="{{ '/' | relative_url }}" class="brand">
@@ -11,11 +81,48 @@
     <li>
       <a href="{{ '/' | relative_url }}">Home</a>
     </li>
-    <li>
-      <a href="{{ '/about/' | relative_url }}">About</a>
+    <li class="has-mega">
+      <a href="{{ '/about/' | relative_url }}" aria-haspopup="true">About<span class="mega-caret" aria-hidden="true"></span></a>
+      <div class="mega-panel mega-about">
+        <ul class="mega-list">
+          <li>
+            <a href="{{ '/about/#club-history' | relative_url }}" class="mega-item">
+              <span class="mega-icon" aria-hidden="true">📜</span>
+              <span class="mega-text"><strong>Club History</strong><small>How our club began and keeps growing</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="{{ '/about/#team' | relative_url }}" class="mega-item">
+              <span class="mega-icon" aria-hidden="true">🤝</span>
+              <span class="mega-text"><strong>Officers &amp; Members</strong><small>Meet the people who lead and serve</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="{{ '/about/#milestones' | relative_url }}" class="mega-item">
+              <span class="mega-icon" aria-hidden="true">⭐</span>
+              <span class="mega-text"><strong>Milestones</strong><small>Key moments from 2022 to today</small></span>
+            </a>
+          </li>
+        </ul>
+      </div>
     </li>
-    <li>
-      <a href="{{ '/services/' | relative_url }}">Explore</a>
+    <li class="has-mega">
+      <a href="{{ '/explore/' | relative_url }}" aria-haspopup="true">Explore<span class="mega-caret" aria-hidden="true"></span></a>
+      <div class="mega-panel mega-explore">
+        <ul class="mega-list">
+          {% for card in site.data.services.services %}
+            {% if card.title %}
+              <li>
+                <a href="{% if card.url %}{{ card.url | relative_url }}{% else %}{{ '/explore/' | relative_url }}#{{ card.title | slugify }}{% endif %}" class="mega-item">
+                  {% if card.icon %}<span class="mega-icon" aria-hidden="true">{{ card.icon }}</span>{% endif %}
+                  <span class="mega-text"><strong>{{ card.title }}</strong>{% if card.description %}<small>{{ card.description | strip_html | strip_newlines }}</small>{% endif %}</span>
+                </a>
+              </li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+        <a href="{{ '/explore/' | relative_url }}" class="mega-all">See everything on Explore →</a>
+      </div>
     </li>
     <li>
       <a href="{{ '/partners/' | relative_url }}">Partners</a>
