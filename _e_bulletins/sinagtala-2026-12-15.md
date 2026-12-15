@@ -1,5 +1,5 @@
 ---
-issue_month: 2026-11-15
+issue_month: 2026-11-01
 volume: "01"
 issue_number: "05"
 date: 2026-12-15
