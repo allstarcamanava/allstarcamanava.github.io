@@ -16,6 +16,26 @@ permalink: /partners/
   </div>
 </section>
 
+<style>
+  /* Bigger partner images: the image touches the edges of its box on the
+     side that limits it (top and bottom for tall ads, left and right for
+     wide ones). Nothing is cropped. Kept here so it applies right away. */
+  .partners-grid .partner-logo {
+    min-height: 0;
+    height: 300px;
+    padding: 0;
+  }
+  .partners-grid .partner-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  @media (max-width: 640px) {
+    .partners-grid .partner-logo { height: 100%; min-height: 120px; }
+    .partners-grid .partner-logo img { height: 100%; }
+  }
+</style>
+
 <section class="partners-section">
   <div class="container">
 
