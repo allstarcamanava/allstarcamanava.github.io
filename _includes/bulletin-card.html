@@ -159,6 +159,11 @@
 
   </ul>
 
+  <button type="button" class="bulletin-more" aria-label="Scroll down for more posts">
+    <span class="bulletin-more-label">Scroll for more posts</span>
+    <span class="bulletin-more-arrow" aria-hidden="true">↓</span>
+  </button>
+
   <div style="margin-top:24px;">
 
     <a
@@ -176,9 +181,7 @@
       min-height: 240px; /* never collapse to an empty-looking list */
       overflow-y: auto;
       overscroll-behavior: contain;
-      padding-right: 8px;
-      scrollbar-width: thin;
-      scrollbar-color: var(--tiffany-dark) transparent;
+      padding-right: 16px;
       -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
       mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
     }
@@ -194,14 +197,77 @@
       border-radius: 6px;
     }
 
+    /* Always-visible scrollbar with a track, so it's clear the list scrolls
+       (macOS otherwise hides scrollbars until you start scrolling). */
     .bulletin-list.is-scrollable::-webkit-scrollbar {
-      width: 6px;
+      width: 14px;
+    }
+
+    .bulletin-list.is-scrollable::-webkit-scrollbar-track {
+      background: var(--paper-alt);
+      border-radius: 999px;
     }
 
     .bulletin-list.is-scrollable::-webkit-scrollbar-thumb {
       background: var(--tiffany-dark);
       border-radius: 999px;
+      border: 3px solid var(--paper-alt);
+      min-height: 48px;
     }
+
+    .bulletin-list.is-scrollable::-webkit-scrollbar-thumb:hover {
+      background: var(--tiffany);
+    }
+
+    /* Firefox */
+    @supports not selector(::-webkit-scrollbar) {
+      .bulletin-list.is-scrollable {
+        scrollbar-width: auto;
+        scrollbar-color: var(--tiffany-dark) var(--paper-alt);
+      }
+    }
+
+    .bulletin-more {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border: 1px dashed var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--tiffany-dark);
+      font: inherit;
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s ease, border-color .2s ease;
+    }
+
+    .bulletin-more:hover,
+    .bulletin-more:focus-visible {
+      background: var(--paper-alt);
+      border-color: var(--tiffany-dark);
+    }
+
+    .bulletin-more .bulletin-more-arrow {
+      display: inline-block;
+      animation: bulletin-nudge 1.6s ease-in-out infinite;
+    }
+
+    @keyframes bulletin-nudge {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(3px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bulletin-more .bulletin-more-arrow { animation: none; }
+    }
+
+    .bulletin-list.is-scrollable + .bulletin-more { display: flex; }
+    .bulletin-list.is-scrollable.is-at-end + .bulletin-more { display: none; }
   </style>
 
   <script>
@@ -245,6 +311,20 @@
       }
 
       list.addEventListener("scroll", markEnd, { passive: true });
+
+      var more = list.parentNode.querySelector(".bulletin-more");
+      if (more) {
+        var total = list.children.length;
+        var label = more.querySelector(".bulletin-more-label");
+        if (label && total > visible) label.textContent = "Scroll for more posts (" + (total - visible) + " more)";
+        more.addEventListener("click", function () {
+          var next = Array.prototype.find.call(list.children, function (li) {
+            return li.offsetTop - list.offsetTop >= list.scrollTop + list.clientHeight - 4;
+          });
+          var target = next ? next.offsetTop - list.offsetTop : list.scrollHeight;
+          list.scrollTo({ top: target, behavior: "smooth" });
+        });
+      }
 
       var timer;
       window.addEventListener("resize", function () {
