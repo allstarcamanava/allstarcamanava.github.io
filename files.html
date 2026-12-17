@@ -27,6 +27,56 @@ permalink: /files/
     background: var(--tiffany-dark);
     color: #fff;
   }
+
+  /* One collapsible section per Rotary Year (July to June) */
+  .bulletin-year {
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 14px;
+    background: #fff;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .bulletin-year > summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 22px;
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--tiffany-dark);
+    user-select: none;
+  }
+
+  .bulletin-year > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .bulletin-year > summary:hover {
+    background: rgba(0, 0, 0, 0.03);
+  }
+
+  .bulletin-year-count {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #666;
+  }
+
+  .bulletin-year-chevron {
+    margin-left: auto;
+    transition: transform 0.2s ease;
+    font-size: 1rem;
+  }
+
+  .bulletin-year[open] .bulletin-year-chevron {
+    transform: rotate(180deg);
+  }
+
+  .bulletin-year > .feature-grid {
+    padding: 4px 22px 22px;
+  }
 </style>
 
 <section class="block">
@@ -57,9 +107,45 @@ permalink: /files/
 
     {% if bulletins.size > 0 %}
 
-      <div class="feature-grid">
+      {%- comment -%}
+        Group issues by Rotary Year (July to June), based on each issue's month.
+        The current Rotary Year starts open (see the script at the bottom);
+        if it has no issues yet, the newest year starts open instead.
+      {%- endcomment -%}
+      {% assign current_ry = "" %}
 
         {% for bulletin in bulletins %}
+
+          {% assign b_year = bulletin.issue_month | date: "%Y" | plus: 0 %}
+          {% assign b_month = bulletin.issue_month | date: "%m" | plus: 0 %}
+          {% if b_month >= 7 %}{% assign ry_start = b_year %}{% else %}{% assign ry_start = b_year | minus: 1 %}{% endif %}
+          {% assign ry_end = ry_start | plus: 1 %}
+          {% capture ry_label %}RY {{ ry_start }}–{{ ry_end }}{% endcapture %}
+
+          {% if ry_label != current_ry %}
+            {% if current_ry != "" %}
+              </div>
+            </details>
+            {% endif %}
+
+            {% assign ry_count = 0 %}
+            {% for b in bulletins %}
+              {% assign y = b.issue_month | date: "%Y" | plus: 0 %}
+              {% assign m = b.issue_month | date: "%m" | plus: 0 %}
+              {% if m >= 7 %}{% assign s = y %}{% else %}{% assign s = y | minus: 1 %}{% endif %}
+              {% if s == ry_start %}{% assign ry_count = ry_count | plus: 1 %}{% endif %}
+            {% endfor %}
+
+            <details class="bulletin-year" id="ry-{{ ry_start }}-{{ ry_end }}"{% if current_ry == "" %} open{% endif %}>
+              <summary>
+                <span>{{ ry_label }}</span>
+                <span class="bulletin-year-count">{{ ry_count }} {% if ry_count == 1 %}issue{% else %}issues{% endif %}</span>
+                <span class="bulletin-year-chevron" aria-hidden="true">▼</span>
+              </summary>
+              <div class="feature-grid">
+
+            {% assign current_ry = ry_label %}
+          {% endif %}
 
           {% assign issue_label = bulletin.issue_month | date: "%B %Y" %}
           {% capture auto_title %}SINAGTALA: The All Star Connection {{ issue_label }}{% endcapture %}
@@ -133,7 +219,8 @@ permalink: /files/
 
         {% endfor %}
 
-      </div>
+              </div>
+            </details>
 
     {% else %}
 
@@ -223,6 +310,38 @@ function closeFlipbookModal() {
 
   document.body.style.overflow = '';
 }
+
+
+/*
+ * Open the current Rotary Year (July to June) based on today's date.
+ * Rotary Year 2026-2027 runs from July 1, 2026 to June 30, 2027.
+ * If the current year has no issues yet, the newest year stays open.
+ */
+(function openCurrentYear() {
+  const today = new Date();
+  const start = today.getMonth() >= 6 ? today.getFullYear() : today.getFullYear() - 1;
+  const current = document.getElementById('ry-' + start + '-' + (start + 1));
+  if (!current) return;
+  document.querySelectorAll('details.bulletin-year').forEach(function(year) {
+    year.open = (year === current);
+  });
+})();
+
+
+/*
+ * If the link points to a year (for example /files/#ry-2024-2025),
+ * open that year and scroll to it.
+ */
+function openYearFromHash() {
+  if (!location.hash) return;
+  const target = document.getElementById(location.hash.slice(1));
+  if (target && target.tagName === 'DETAILS') {
+    target.open = true;
+    target.scrollIntoView({ block: 'start' });
+  }
+}
+openYearFromHash();
+window.addEventListener('hashchange', openYearFromHash);
 
 
 /*
