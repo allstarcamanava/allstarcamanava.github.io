@@ -82,7 +82,7 @@ permalink: /tools/receipt-splitter/
       <div><label for="rs-taxmode">Tax is entered as</label>
         <select id="rs-taxmode"><option value="amt">An amount</option><option value="pct">A percentage</option></select></div>
       <div><label for="rs-tax" id="rs-taxlbl">Tax amount on receipt</label>
-        <input id="rs-tax" type="number" inputmode="decimal" min="0" step="0.01"></div>
+        <input id="rs-tax" type="number" inputmode="decimal" min="0" step="0.01"><div class="eq" id="rs-taxeq"></div></div>
       <div><label for="rs-cur">Currency symbol</label><input id="rs-cur" maxlength="4"></div>
     </div>
   </section>
@@ -94,7 +94,7 @@ permalink: /tools/receipt-splitter/
       <div><label for="rs-svcmode">Service charge is entered as</label>
         <select id="rs-svcmode"><option value="amt">An amount</option><option value="pct">A percentage</option></select></div>
       <div><label for="rs-svc" id="rs-svclbl">Service charge amount</label>
-        <input id="rs-svc" type="number" inputmode="decimal" min="0" step="0.01"></div>    </div>
+        <input id="rs-svc" type="number" inputmode="decimal" min="0" step="0.01"><div class="eq" id="rs-svceq"></div></div>    </div>
   </section>
 </div>
 
@@ -103,6 +103,8 @@ permalink: /tools/receipt-splitter/
 #receipt-split .tot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
 #receipt-split .tot div{background:var(--bg);border-radius:8px;padding:10px}
 #receipt-split .tot span{display:block;font-size:13px;color:var(--mute)}
+#receipt-split .tot small{display:block;font-size:13px;color:var(--mute)}
+#receipt-split .eq{font-size:14px;color:var(--mute);margin-top:4px;min-height:1.4em}
 #receipt-split .tot b{font:700 clamp(18px,2.4vw,24px)/1.2 "Red Hat Display",sans-serif}
 #receipt-split .p{border-top:1px solid var(--line);padding:12px 0}
 #receipt-split .p .head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
@@ -117,14 +119,15 @@ permalink: /tools/receipt-splitter/
 #receipt-split .math{font-size:14px;color:var(--mute)}
 #receipt-split details{font-size:14px;margin-top:4px}
 #receipt-split details ul{margin:6px 0 0;padding-left:18px}
+#receipt-split .credit{max-width:1240px;margin:0 auto;padding:0 16px 20px;font-size:12px;color:var(--mute);opacity:.75}
 #receipt-split .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 </style>
 <section class="card res" aria-live="polite">
   <h2>Who pays what</h2>
   <div class="tot">
     <div><span>Subtotal</span><b id="rs-sub">0</b></div>
-    <div><span>Tax</span><b id="rs-taxv">0</b></div>
-    <div><span>Service charge</span><b id="rs-svcv">0</b></div>
+    <div><span>Tax</span><b id="rs-taxv">0</b><small id="rs-taxp"></small></div>
+    <div><span>Service charge</span><b id="rs-svcv">0</b><small id="rs-svcp"></small></div>
     <div><span>Receipt total</span><b id="rs-grand">0</b></div>
   </div>
   <div id="rs-out"></div>
@@ -136,6 +139,7 @@ permalink: /tools/receipt-splitter/
   <p class="hint">The sample receipt is made up — replace it with yours.</p>
 </section>
 </div>
+<p class="credit">App is maintained by Jemuel A. Pilapil</p>
 </div>
 
 <script>
@@ -145,23 +149,23 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let uid=100;
 const sample=()=>({
-  people:[{id:1,name:'Ana'},{id:2,name:'Ben'},{id:3,name:'Carla'}],
+  people:[{id:1,name:''},{id:2,name:''},{id:3,name:''}],
   items:[
     {id:11,name:'Steak',price:'650.00',who:[1]},
     {id:12,name:'Pasta',price:'420.00',who:[2]},
     {id:13,name:'Salad',price:'280.00',who:[3]},
     {id:14,name:'Nachos (shared)',price:'360.00',who:[1,2,3]},
     {id:15,name:'Bottle of wine',price:'1200.00',who:[1,2]}],
-  taxMode:'amt',tax:'349.20',cur:'₱',svcMode:'pct',svc:'10'});
-const fill=s=>Object.assign({svcMode:'pct',svc:'',cur:'₱'},s);
+  taxMode:'amt',tax:'349.20',cur:'₱',svcMode:'amt',svc:'291.00'});
+const fill=s=>Object.assign({svcMode:'amt',svc:'',cur:'₱'},s);
 let S=sample();
 
 const num=v=>{const n=parseFloat(v);return isFinite(n)&&n>0?n:0};
 const money=c=>{const n=Math.round(c)/100;return (c<0?'-':'')+S.cur+Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',')};
-const nameOf=p=>p.name.trim()||'Unnamed';
+const nameOf=p=>p.name.trim()||('Person '+(S.people.indexOf(p)+1));
 
 function drawPeople(){
-  $('rs-people').innerHTML=S.people.map(p=>`<div class="row"><input data-p="${p.id}" value="${esc(p.name)}" placeholder="Name" aria-label="Person name"><button class="x" data-delp="${p.id}" aria-label="Remove ${esc(nameOf(p))}">×</button></div>`).join('');
+  $('rs-people').innerHTML=S.people.map((p,i)=>`<div class="row"><input data-p="${p.id}" value="${esc(p.name)}" placeholder="Person ${i+1}" aria-label="Person name"><button class="x" data-delp="${p.id}" aria-label="Remove ${esc(nameOf(p))}">×</button></div>`).join('');
 }
 function drawItems(){
   $('rs-items').innerHTML=S.items.map(it=>`<div class="item">
@@ -206,7 +210,13 @@ function calc(){
 
 function drawResults(){
   const R=calc();
-  $('rs-sub').textContent=money(R.sub);$('rs-taxv').textContent=money(R.taxC);$('rs-svcv').textContent=money(R.svcC);$('rs-grand').textContent=money(R.sub+R.taxC+R.svcC);  const max=Math.max(1,...R.rows.map(r=>r.pct));
+  $('rs-sub').textContent=money(R.sub);$('rs-taxv').textContent=money(R.taxC);$('rs-svcv').textContent=money(R.svcC);$('rs-grand').textContent=money(R.sub+R.taxC+R.svcC);
+  const pctOf=c=>R.sub?(c/R.sub*100).toFixed(2)+'%':'—';
+  $('rs-taxp').textContent=R.taxC?pctOf(R.taxC)+' of subtotal':'';
+  $('rs-svcp').textContent=R.svcC?pctOf(R.svcC)+' of subtotal':'';
+  $('rs-taxeq').textContent=!R.taxC?'':(S.taxMode==='pct'?'= '+money(R.taxC)+' of '+money(R.sub):'= '+pctOf(R.taxC)+' of the '+money(R.sub)+' subtotal');
+  $('rs-svceq').textContent=!R.svcC?'':(S.svcMode==='pct'?'= '+money(R.svcC)+' of '+money(R.sub):'= '+pctOf(R.svcC)+' of the '+money(R.sub)+' subtotal');
+  const max=Math.max(1,...R.rows.map(r=>r.pct));
   $('rs-out').innerHTML=R.rows.map(r=>`<div class="p">
     <div class="head"><b>${esc(nameOf(r.p))}</b><strong>${money(r.total)}</strong></div>
     <div class="share"><em>${r.pct.toFixed(2)}%</em> of the order <span>(${money(r.sub)} of ${money(R.sub)})</span></div>
