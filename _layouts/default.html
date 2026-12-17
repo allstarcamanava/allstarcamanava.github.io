@@ -6,7 +6,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+  {%- if page.favicon -%}
+  <link rel="icon" type="image/svg+xml" href="{{ page.favicon | relative_url }}">
+  {%- if page.touch_icon %}
+  <link rel="apple-touch-icon" href="{{ page.touch_icon | relative_url }}">
+  {%- endif %}
+  {%- else %}
   <link rel="icon" type="image/png" href="{{ '/assets/Club_logo.png' | relative_url }}">
+  {%- endif %}
 
   {%- if page.collection == "projects" -%}
     {%- capture project_page_title -%}{{ page.seo.title | default: page.title }} — Service Projects | Rotary E-Club of All Star CAMANAVA{%- endcapture -%}

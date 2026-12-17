@@ -115,6 +115,17 @@
     <small>Service Above Self</small>
   </span>
 </a>
+<style>
+  .nav-links a.nav-tool { display: inline-flex; align-items: center; gap: 8px; }
+  .nav-links a.nav-tool::after { display: none; }
+  .nav-tool img { width: 26px; height: 26px; border-radius: 6px; display: block; transition: transform .15s ease; }
+  .nav-links a.nav-tool:hover img { transform: scale(1.08); }
+  @media (min-width: 721px) {
+    .nav-tool-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .nav-links > li > a.nav-tool { padding: 6px 8px; }
+  }
+  @media (min-width: 1081px) { .nav-links > li > a { white-space: nowrap; } }
+</style>
 <nav aria-label="Main navigation">
   <ul class="nav-links" id="navLinks">
     <li>
@@ -186,9 +197,6 @@
       <a href="{{ '/partners/' | relative_url }}">Partners</a>
     </li>    
     <li>
-      <a href="{{ '/contact/' | relative_url }}">Contact</a>
-    </li>
-    <li>
       <a
         href="{{ '/members/login' | relative_url }}"
         id="memberNavLink"
@@ -218,6 +226,18 @@
           <circle cx="11" cy="11" r="7"></circle>
           <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
         </svg>
+      </a>
+    </li>
+    <li>
+      {%- comment -%} Receipt Splitter: icon only on computers, icon + name in the phone menu {%- endcomment -%}
+      <a
+        href="{{ '/tools/receipt-splitter/' | relative_url }}"
+        class="nav-tool"
+        title="Receipt Splitter"
+        aria-label="Receipt Splitter"
+      >
+        <img src="{{ '/assets/images/tools/receipt-splitter-icon.svg' | relative_url }}" alt="" width="26" height="26">
+        <span class="nav-tool-label">Receipt Splitter</span>
       </a>
     </li>
 
