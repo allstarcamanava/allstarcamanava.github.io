@@ -40,10 +40,11 @@ permalink: /files/
   .bulletin-year > summary {
     list-style: none;
     cursor: pointer;
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 12px;
-    padding: 18px 22px;
+    padding: 14px 22px;
     font-weight: 700;
     font-size: 1.15rem;
     color: var(--tiffany-dark);
@@ -58,16 +59,54 @@ permalink: /files/
     background: rgba(0, 0, 0, 0.03);
   }
 
+  .bulletin-year-title {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    white-space: nowrap;
+  }
+
   .bulletin-year-count {
     font-size: 0.9rem;
     font-weight: 500;
     color: #666;
   }
 
+  /* Rotary theme logo, centered in the bar */
+  .bulletin-year-logo {
+    justify-self: center;
+    height: 48px;
+    width: auto;
+    object-fit: contain;
+  }
+
   .bulletin-year-chevron {
-    margin-left: auto;
+    justify-self: end;
     transition: transform 0.2s ease;
     font-size: 1rem;
+  }
+
+  /* Phones: logo moves next to the arrow so the year stays readable */
+  @media (max-width: 640px) {
+    .bulletin-year > summary {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 8px;
+      padding: 12px 14px;
+      font-size: 1rem;
+    }
+
+    .bulletin-year-title {
+      gap: 6px;
+    }
+
+    .bulletin-year-count {
+      font-size: 0.8rem;
+    }
+
+    .bulletin-year-logo {
+      height: 28px;
+      max-width: 80px;
+    }
   }
 
   .bulletin-year[open] .bulletin-year-chevron {
@@ -138,8 +177,21 @@ permalink: /files/
 
             <details class="bulletin-year" id="ry-{{ ry_start }}-{{ ry_end }}"{% if current_ry == "" %} open{% endif %}>
               <summary>
-                <span>{{ ry_label }}</span>
-                <span class="bulletin-year-count">{{ ry_count }} {% if ry_count == 1 %}issue{% else %}issues{% endif %}</span>
+                <span class="bulletin-year-title">
+                  <span>{{ ry_label }}</span>
+                  <span class="bulletin-year-count">{{ ry_count }} {% if ry_count == 1 %}issue{% else %}issues{% endif %}</span>
+                </span>
+                {%- comment -%}
+                  Rotary theme logo for the year, if one has been added as
+                  assets/images/rotary-year-logos/ry-START-END.webp
+                {%- endcomment -%}
+                {% capture ry_logo %}/assets/images/rotary-year-logos/ry-{{ ry_start }}-{{ ry_end }}.webp{% endcapture %}
+                {% assign ry_logo_file = site.static_files | where: "path", ry_logo | first %}
+                {% if ry_logo_file %}
+                  <img class="bulletin-year-logo" src="{{ ry_logo | relative_url }}" alt="Rotary theme logo for {{ ry_label }}" loading="lazy">
+                {% else %}
+                  <span class="bulletin-year-logo" aria-hidden="true"></span>
+                {% endif %}
                 <span class="bulletin-year-chevron" aria-hidden="true">▼</span>
               </summary>
               <div class="feature-grid">
