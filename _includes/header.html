@@ -118,7 +118,8 @@
 <style>
   .nav-links a.nav-tool { display: inline-flex; align-items: center; gap: 8px; }
   .nav-links a.nav-tool::after { display: none; }
-  .nav-tool img { width: 26px; height: 26px; border-radius: 6px; display: block; transition: transform .15s ease; }
+  .nav-tool img { width: 52px; height: 52px; border-radius: 12px; display: block; transition: transform .15s ease; box-shadow: 0 2px 8px rgba(0,80,80,.18); }
+  @media (max-width: 720px) { .nav-tool img { width: 40px; height: 40px; border-radius: 10px; } }
   .nav-links a.nav-tool:hover img { transform: scale(1.08); }
   .nav-links a.nav-tool { position: relative; }
   .nav-tool-tip { display: none; }
@@ -131,7 +132,7 @@
   }
   @media (min-width: 721px) {
     .nav-tool-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    .nav-links > li > a.nav-tool { padding: 6px 8px; }
+    .nav-links > li > a.nav-tool { padding: 2px 6px; }
   }
   @media (min-width: 1081px) { .nav-links > li > a { white-space: nowrap; } }
 </style>
@@ -245,9 +246,9 @@
         data-kkb-open
         aria-label="KKB Calculator app"
       >
-        <img src="{{ '/assets/images/tools/kkb-icon.png' | relative_url }}" alt="" width="26" height="26">
+        <img src="{{ '/assets/images/tools/kkb-icon.png' | relative_url }}" alt="" width="52" height="52">
         <span class="nav-tool-label">KKB Calculator</span>
-        <span class="nav-tool-tip" aria-hidden="true">KKB Calculator app</span>
+        <span class="nav-tool-tip" aria-hidden="true">KKB app</span>
       </a>
     </li>
 
@@ -341,7 +342,8 @@
   .kkb-modal iframe { flex: 1; width: 100%; border: 0; background: #f2f2f2; }
   body.kkb-modal-open { overflow: hidden; }
   /* Backup in case the chat script loads after the calculator opens */
-  body.kkb-modal-open iframe[title*="chat" i], body.kkb-modal-open .widget-visible iframe { visibility: hidden !important; }
+  body.kkb-modal-open iframe[title*="chat" i], body.kkb-modal-open .widget-visible iframe,
+  body.nav-menu-open iframe[title*="chat" i], body.nav-menu-open .widget-visible iframe { visibility: hidden !important; }
   @media (max-width: 720px) {
     .kkb-modal-box { width: 100vw; height: 100%; height: 100dvh; border-radius: 0; }
   }
@@ -417,6 +419,30 @@
     frame.addEventListener('load', function () {
       try { frame.contentWindow.document.addEventListener('keydown', onKey); } catch (err) {}
     });
+  })();
+</script>
+
+{%- comment -%} Hide the tawk.to chat bubble while the phone menu is open {%- endcomment -%}
+<script>
+  (function () {
+    var links = document.getElementById('navLinks');
+    if (!links || !window.MutationObserver) return;
+    function setChat(show) {
+      try {
+        if (window.Tawk_API && typeof Tawk_API.hideWidget === 'function') {
+          show ? Tawk_API.showWidget() : Tawk_API.hideWidget();
+        }
+      } catch (err) {}
+    }
+    var wasOpen = false;
+    new MutationObserver(function () {
+      var isOpen = links.classList.contains('open');
+      if (isOpen === wasOpen) return;
+      wasOpen = isOpen;
+      document.body.classList.toggle('nav-menu-open', isOpen);
+      if (isOpen) setChat(false);
+      else if (!document.body.classList.contains('kkb-modal-open')) setChat(true);
+    }).observe(links, { attributes: true, attributeFilter: ['class'] });
   })();
 </script>
 
