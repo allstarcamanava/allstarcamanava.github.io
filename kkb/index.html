@@ -551,20 +551,22 @@ shareMenu.querySelectorAll('a[data-share]').forEach(a=>a.href=shareLinks[a.datas
 shareMenu.querySelectorAll('.phone-only').forEach(li=>li.hidden=!isPhone);
 if(navigator.share)shareMenu.querySelector('.native-only').hidden=false;
 const shareItems=()=>[...shareMenu.querySelectorAll('li:not([hidden]) a, li:not([hidden]) > button')];
-function openShare(){shareMenu.hidden=false;shareBtn.setAttribute('aria-expanded','true');shareItems()[0].focus();}
+function openShare(byTap){shareMenu.hidden=false;shareBtn.setAttribute('aria-expanded','true');if(!byTap)shareItems()[0].focus();}
 function closeShare(focusBtn){if(shareMenu.hidden)return;shareMenu.hidden=true;shareBtn.setAttribute('aria-expanded','false');if(focusBtn)shareBtn.focus();}
-shareBtn.addEventListener('click',()=>shareMenu.hidden?openShare():closeShare(true));
+shareBtn.addEventListener('click',e=>shareMenu.hidden?openShare(e.detail>0&&shareTap):closeShare(true));
 shareMenu.addEventListener('keydown',e=>{const it=shareItems(),i=it.indexOf(document.activeElement);
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeShare(true);}
   else if(e.key==='ArrowDown'){e.preventDefault();it[(i+1)%it.length].focus();}
   else if(e.key==='ArrowUp'){e.preventDefault();it[(i-1+it.length)%it.length].focus();}});
-shareMenu.addEventListener('focusout',e=>{if(!shareMenu.parentNode.contains(e.relatedTarget))closeShare(false);});
+let shareTap=false; // phones: tapping an option moves focus away, which must not close the menu before the tap lands
+shareMenu.parentNode.addEventListener('pointerdown',()=>{shareTap=true;setTimeout(()=>{shareTap=false},800);});
+shareMenu.addEventListener('focusout',e=>{if(shareTap||shareMenu.parentNode.contains(e.relatedTarget))return;closeShare(false);});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.share-wrap'))closeShare(false);});
 function shareMsg(t){$('rs-msg').textContent=t;const old=shareBtn.lastChild.textContent;shareBtn.lastChild.textContent=' '+t.split('.')[0];setTimeout(()=>{shareBtn.lastChild.textContent=old},2200);}
 shareMenu.addEventListener('click',async e=>{const el=e.target.closest('[data-share]');if(!el)return;const k=el.dataset.share;
   if(k==='copy'){e.preventDefault();closeShare(true);
     try{await navigator.clipboard.writeText(SHARE_URL);shareMsg('Link copied! Paste it anywhere to share.');}
-    catch(err){try{const ta=document.createElement('textarea');ta.value=SHARE_URL;ta.style.position='absolute';ta.style.left='-9999px';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();shareMsg('Link copied! Paste it anywhere to share.');}catch(e2){$('rs-msg').textContent='Copy this link to share: '+SHARE_URL;}}}
+    catch(err){try{const ta=document.createElement('textarea');ta.value=SHARE_URL;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.top='0';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);const okc=document.execCommand('copy');ta.remove();if(!okc)throw 0;shareMsg('Link copied! Paste it anywhere to share.');}catch(e2){$('rs-msg').textContent='Copy this link to share: '+SHARE_URL;}}}
   else if(k==='more'){e.preventDefault();closeShare(true);try{await navigator.share({title:'KKB Calculator — The Rotary Way',text:SHARE_TEXT,url:SHARE_URL});}catch(err){}}
   else{closeShare(false);}
 });
