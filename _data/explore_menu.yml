@@ -23,13 +23,17 @@ groups:
       - label: Ang Pamana
         post: pamana
       - label: Literary Works
+        collection: literary_works
       - label: Artworks & Illustrations
+        collection: artworks
   - title: Blogs
     icon: ✍️
     description: Stories, reflections, and perspectives from members.
     items:
       - label: Member Stories
+        collection: member_stories
       - label: Rotary Perspectives
+        collection: rotary_perspectives
       - label: Personal Reflections
   - title: Projects
     icon: 🌱

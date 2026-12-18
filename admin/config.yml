@@ -214,6 +214,250 @@ collections:
         required: false
         hint: "Leave blank to use the standard description with the month, volume and issue number."
 
+  - name: "member_stories"
+    label: "Member Stories"
+    label_singular: "Member Story"
+    description: "Blogs › Member Stories. Personal stories from members. Each story gets its own page, listed at /member-stories/. The menu shows Member Stories as Soon until the first story is published."
+    folder: "_member_stories/"
+    create: true
+    delete: true
+    extension: "md"
+    format: "frontmatter"
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    summary: "{{title}} — {{author}} ({{date | date('MMM D, YYYY')}})"
+    sortable_fields: ["date", "title", "author"]
+    media_folder: "/assets/images/works"
+    public_folder: "/assets/images/works"
+
+    fields:
+      - label: "Title"
+        name: "title"
+        widget: "string"
+
+      - label: "Author"
+        name: "author"
+        widget: "string"
+        hint: "The member who wrote or made this, as it should appear on the site."
+
+      - label: "Publish Date"
+        name: "date"
+        widget: "datetime"
+        date_format: "YYYY-MM-DD"
+        time_format: false
+
+      - label: "Short Summary"
+        name: "summary"
+        widget: "text"
+        required: false
+        hint: "One or two sentences shown on the list page card."
+
+      - label: "Featured Image"
+        name: "image"
+        widget: "image"
+        required: false
+
+      - label: "Image Alt Text"
+        name: "image_alt"
+        widget: "string"
+        required: false
+        hint: "Describe the image for people using screen readers."
+
+      - label: "Story"
+        name: "body"
+        widget: "markdown"
+        required: true
+        hint: "The full story."
+
+  - name: "rotary_perspectives"
+    label: "Rotary Perspectives"
+    label_singular: "Rotary Perspective"
+    description: "Blogs › Rotary Perspectives. Members' views and opinion pieces. Listed at /rotary-perspectives/. The menu shows Soon until the first one is published."
+    folder: "_rotary_perspectives/"
+    create: true
+    delete: true
+    extension: "md"
+    format: "frontmatter"
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    summary: "{{title}} — {{author}} ({{date | date('MMM D, YYYY')}})"
+    sortable_fields: ["date", "title", "author"]
+    media_folder: "/assets/images/works"
+    public_folder: "/assets/images/works"
+
+    fields:
+      - label: "Title"
+        name: "title"
+        widget: "string"
+
+      - label: "Author"
+        name: "author"
+        widget: "string"
+        hint: "The member who wrote or made this, as it should appear on the site."
+
+      - label: "Publish Date"
+        name: "date"
+        widget: "datetime"
+        date_format: "YYYY-MM-DD"
+        time_format: false
+
+      - label: "Short Summary"
+        name: "summary"
+        widget: "text"
+        required: false
+        hint: "One or two sentences shown on the list page card."
+
+      - label: "Featured Image"
+        name: "image"
+        widget: "image"
+        required: false
+
+      - label: "Image Alt Text"
+        name: "image_alt"
+        widget: "string"
+        required: false
+        hint: "Describe the image for people using screen readers."
+
+      - label: "Article"
+        name: "body"
+        widget: "markdown"
+        required: true
+        hint: "The full article."
+
+  - name: "literary_works"
+    label: "Literary Works"
+    label_singular: "Literary Work"
+    description: "Publications › Literary Works. Poems, essays and short stories. Listed at /literary-works/. The menu shows Soon until the first one is published."
+    folder: "_literary_works/"
+    create: true
+    delete: true
+    extension: "md"
+    format: "frontmatter"
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    summary: "{{title}} — {{author}} ({{date | date('MMM D, YYYY')}})"
+    sortable_fields: ["date", "title", "author"]
+    media_folder: "/assets/images/works"
+    public_folder: "/assets/images/works"
+
+    fields:
+      - label: "Title"
+        name: "title"
+        widget: "string"
+
+      - label: "Author"
+        name: "author"
+        widget: "string"
+        hint: "The member who wrote or made this, as it should appear on the site."
+
+      - label: "Publish Date"
+        name: "date"
+        widget: "datetime"
+        date_format: "YYYY-MM-DD"
+        time_format: false
+
+      - label: "Short Summary"
+        name: "summary"
+        widget: "text"
+        required: false
+        hint: "One or two sentences shown on the list page card."
+
+      - label: "Featured Image"
+        name: "image"
+        widget: "image"
+        required: false
+
+      - label: "Image Alt Text"
+        name: "image_alt"
+        widget: "string"
+        required: false
+        hint: "Describe the image for people using screen readers."
+
+      - label: "Type of Writing"
+        name: "format"
+        widget: "select"
+        default: "prose"
+        options:
+          - label: "Prose (essay, story, article)"
+            value: "prose"
+          - label: "Poem (keeps every line break)"
+            value: "poem"
+
+      - label: "Text"
+        name: "body"
+        widget: "markdown"
+        required: true
+        hint: "For a poem, choose Poem above so every line break is kept."
+
+  - name: "artworks"
+    label: "Artworks & Illustrations"
+    label_singular: "Artwork"
+    description: "Publications › Artworks & Illustrations. Listed at /artworks/. The menu shows Soon until the first one is published."
+    folder: "_artworks/"
+    create: true
+    delete: true
+    extension: "md"
+    format: "frontmatter"
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    summary: "{{title}} — {{author}} ({{date | date('MMM D, YYYY')}})"
+    sortable_fields: ["date", "title", "author"]
+    media_folder: "/assets/images/works"
+    public_folder: "/assets/images/works"
+
+    fields:
+      - label: "Title"
+        name: "title"
+        widget: "string"
+
+      - label: "Author"
+        name: "author"
+        widget: "string"
+        hint: "The member who wrote or made this, as it should appear on the site."
+
+      - label: "Publish Date"
+        name: "date"
+        widget: "datetime"
+        date_format: "YYYY-MM-DD"
+        time_format: false
+
+      - label: "Short Summary"
+        name: "summary"
+        widget: "text"
+        required: false
+        hint: "One or two sentences shown on the list page card."
+
+      - label: "Artwork Image"
+        name: "image"
+        widget: "image"
+        required: true
+
+      - label: "Image Alt Text"
+        name: "image_alt"
+        widget: "string"
+        required: false
+        hint: "Describe the image for people using screen readers."
+
+      - label: "Caption"
+        name: "caption"
+        widget: "string"
+        required: false
+        hint: "Optional. Shown under the artwork, e.g. medium and size: Watercolor on paper, 12 x 16 in."
+
+      - label: "More Images"
+        name: "gallery"
+        widget: "list"
+        required: false
+        allow_add: true
+        allow_remove: true
+        hint: "Optional. Extra views, details or other pieces in a series."
+        field:
+          label: "Image"
+          name: "image"
+          widget: "image"
+
+      - label: "About This Artwork"
+        name: "body"
+        widget: "markdown"
+        required: false
+        hint: "Optional. The story behind the piece."
+
   - name: "site"
     label: "Site Settings"
     description: "Manage homepage content and other site settings."
