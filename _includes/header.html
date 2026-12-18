@@ -245,7 +245,7 @@
         data-kkb-open
         aria-label="KKB Calculator app"
       >
-        <img src="{{ '/assets/images/tools/kkb-icon.svg' | relative_url }}" alt="" width="26" height="26">
+        <img src="{{ '/assets/images/tools/kkb-icon.png' | relative_url }}" alt="" width="26" height="26">
         <span class="nav-tool-label">KKB Calculator</span>
         <span class="nav-tool-tip" aria-hidden="true">KKB Calculator app</span>
       </a>
@@ -340,6 +340,8 @@
   .kkb-modal-x:hover, .kkb-modal-x:focus-visible { background: rgba(255,255,255,.15); }
   .kkb-modal iframe { flex: 1; width: 100%; border: 0; background: #f2f2f2; }
   body.kkb-modal-open { overflow: hidden; }
+  /* Backup in case the chat script loads after the calculator opens */
+  body.kkb-modal-open iframe[title*="chat" i], body.kkb-modal-open .widget-visible iframe { visibility: hidden !important; }
   @media (max-width: 720px) {
     .kkb-modal-box { width: 100vw; height: 100%; height: 100dvh; border-radius: 0; }
   }
@@ -351,8 +353,30 @@
     if (!modal || !frame) return;
     var lastFocus = null;
 
+    /* Phones and small tablets open the full page: native dropdowns inside a
+       pop-up frame can appear in the wrong place on some phone browsers. */
+    function isSmall() { return window.matchMedia('(max-width: 720px)').matches; }
+    /* Hide the tawk.to chat bubble while the calculator is open */
+    function chat(show) {
+      window.Tawk_API = window.Tawk_API || {};
+      if (!Tawk_API.__kkbHook) {
+        Tawk_API.__kkbHook = true;
+        var prev = Tawk_API.onLoad;
+        Tawk_API.onLoad = function () {
+          if (typeof prev === 'function') prev();
+          if (document.body.classList.contains('kkb-modal-open')) Tawk_API.hideWidget();
+        };
+      }
+      try {
+        if (window.Tawk_API && typeof Tawk_API.hideWidget === 'function') {
+          show ? Tawk_API.showWidget() : Tawk_API.hideWidget();
+        }
+      } catch (err) {}
+    }
     function open() {
+      if (isSmall()) { window.location.href = '{{ "/kkb/" | relative_url }}'; return; }
       if (!frame.getAttribute('src')) frame.setAttribute('src', '{{ "/kkb/" | relative_url }}');
+      chat(false);
       lastFocus = document.activeElement;
       modal.hidden = false;
       document.body.classList.add('kkb-modal-open');
@@ -364,6 +388,10 @@
     function close() {
       modal.hidden = true;
       document.body.classList.remove('kkb-modal-open');
+      chat(true);
+      if (/[?&]app=kkb\b/.test(location.search) && history.replaceState) {
+        history.replaceState(null, '', location.pathname + location.hash);
+      }
       if (lastFocus && lastFocus.focus) lastFocus.focus();
     }
 
@@ -381,6 +409,10 @@
       if (e.key === 'Escape' && !modal.hidden) close();
     }
     document.addEventListener('keydown', onKey);
+    /* Shared link: allstarcamanava.org/?app=kkb opens the calculator */
+    if (/[?&]app=kkb\b/.test(location.search)) {
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', open); else open();
+    }
     /* Escape also works while typing inside the calculator (same site, so this is allowed) */
     frame.addEventListener('load', function () {
       try { frame.contentWindow.document.addEventListener('keydown', onKey); } catch (err) {}
