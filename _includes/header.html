@@ -120,6 +120,15 @@
   .nav-links a.nav-tool::after { display: none; }
   .nav-tool img { width: 26px; height: 26px; border-radius: 6px; display: block; transition: transform .15s ease; }
   .nav-links a.nav-tool:hover img { transform: scale(1.08); }
+  .nav-links a.nav-tool { position: relative; }
+  .nav-tool-tip { display: none; }
+  @media (min-width: 721px) {
+    .nav-tool-tip { display: block; position: absolute; top: calc(100% + 8px); left: 50%; transform: translate(-50%, -4px); white-space: nowrap;
+      padding: 6px 12px; border-radius: 999px; background: #2b2b2b; color: #c8e600; font-size: .82rem; font-weight: 600; letter-spacing: .01em;
+      box-shadow: 0 6px 16px rgba(0,0,0,.18); opacity: 0; pointer-events: none; transition: opacity .15s ease, transform .15s ease; z-index: 30; }
+    .nav-tool-tip::before { content: ""; position: absolute; top: -5px; left: 50%; margin-left: -5px; border: 5px solid transparent; border-top: 0; border-bottom-color: #2b2b2b; }
+    .nav-links a.nav-tool:hover .nav-tool-tip, .nav-links a.nav-tool:focus-visible .nav-tool-tip { opacity: 1; transform: translate(-50%, 0); }
+  }
   @media (min-width: 721px) {
     .nav-tool-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .nav-links > li > a.nav-tool { padding: 6px 8px; }
@@ -229,15 +238,16 @@
       </a>
     </li>
     <li>
-      {%- comment -%} Receipt Splitter: icon only on computers, icon + name in the phone menu {%- endcomment -%}
+      {%- comment -%} KKB Calculator: icon only on computers, icon + name in the phone menu. Opens in a pop-up (see kkb-modal below). {%- endcomment -%}
       <a
-        href="{{ '/tools/receipt-splitter/' | relative_url }}"
+        href="{{ '/kkb/' | relative_url }}"
         class="nav-tool"
-        title="Receipt Splitter"
-        aria-label="Receipt Splitter"
+        data-kkb-open
+        aria-label="KKB Calculator app"
       >
-        <img src="{{ '/assets/images/tools/receipt-splitter-icon.svg' | relative_url }}" alt="" width="26" height="26">
-        <span class="nav-tool-label">Receipt Splitter</span>
+        <img src="{{ '/assets/images/tools/kkb-icon.svg' | relative_url }}" alt="" width="26" height="26">
+        <span class="nav-tool-label">KKB Calculator</span>
+        <span class="nav-tool-tip" aria-hidden="true">KKB Calculator app</span>
       </a>
     </li>
 
@@ -303,3 +313,78 @@
 
 })();
 </script>
+
+{%- comment -%}
+  KKB Calculator pop-up. Links with data-kkb-open open /kkb/ here instead of
+  leaving the page. Ctrl/Cmd-click and middle-click still open the full page.
+{%- endcomment -%}
+<div class="kkb-modal" id="kkbModal" hidden>
+  <div class="kkb-modal-backdrop" data-kkb-close></div>
+  <div class="kkb-modal-box" role="dialog" aria-modal="true" aria-label="KKB Calculator">
+    <div class="kkb-modal-bar">
+      <a class="kkb-modal-full" href="{{ '/kkb/' | relative_url }}">Open full page ↗</a>
+      <button type="button" class="kkb-modal-x" data-kkb-close aria-label="Close KKB Calculator">×</button>
+    </div>
+    <iframe title="KKB Calculator" id="kkbFrame" loading="lazy"></iframe>
+  </div>
+</div>
+<style>
+  .kkb-modal[hidden] { display: none; }
+  .kkb-modal { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; }
+  .kkb-modal-backdrop { position: absolute; inset: 0; background: rgba(20, 20, 20, .6); }
+  .kkb-modal-box { position: relative; width: min(1180px, 94vw); height: min(92vh, 1000px); background: #f2f2f2; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  .kkb-modal-bar { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 6px 8px 6px 16px; background: #2b2b2b; }
+  .kkb-modal-full { color: #c8e600; font-size: .88rem; font-weight: 600; text-decoration: none; }
+  .kkb-modal-full:hover { text-decoration: underline; }
+  .kkb-modal-x { width: 38px; height: 38px; border: 0; border-radius: 50%; background: transparent; color: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
+  .kkb-modal-x:hover, .kkb-modal-x:focus-visible { background: rgba(255,255,255,.15); }
+  .kkb-modal iframe { flex: 1; width: 100%; border: 0; background: #f2f2f2; }
+  body.kkb-modal-open { overflow: hidden; }
+  @media (max-width: 720px) {
+    .kkb-modal-box { width: 100vw; height: 100%; height: 100dvh; border-radius: 0; }
+  }
+</style>
+<script>
+  (function () {
+    var modal = document.getElementById('kkbModal');
+    var frame = document.getElementById('kkbFrame');
+    if (!modal || !frame) return;
+    var lastFocus = null;
+
+    function open() {
+      if (!frame.getAttribute('src')) frame.setAttribute('src', '{{ "/kkb/" | relative_url }}');
+      lastFocus = document.activeElement;
+      modal.hidden = false;
+      document.body.classList.add('kkb-modal-open');
+      var navToggle = document.getElementById('navToggle');
+      var navLinks = document.getElementById('navLinks');
+      if (navLinks && navLinks.classList.contains('open') && navToggle) navToggle.click();
+      modal.querySelector('.kkb-modal-x').focus();
+    }
+    function close() {
+      modal.hidden = true;
+      document.body.classList.remove('kkb-modal-open');
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    document.addEventListener('click', function (e) {
+      var link = e.target.closest && e.target.closest('[data-kkb-open]');
+      if (link) {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;
+        e.preventDefault();
+        open();
+        return;
+      }
+      if (e.target.closest && e.target.closest('[data-kkb-close]')) close();
+    });
+    function onKey(e) {
+      if (e.key === 'Escape' && !modal.hidden) close();
+    }
+    document.addEventListener('keydown', onKey);
+    /* Escape also works while typing inside the calculator (same site, so this is allowed) */
+    frame.addEventListener('load', function () {
+      try { frame.contentWindow.document.addEventListener('keydown', onKey); } catch (err) {}
+    });
+  })();
+</script>
+

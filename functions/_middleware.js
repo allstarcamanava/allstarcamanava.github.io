@@ -1,6 +1,25 @@
 export async function onRequest(context) {
   const url = new URL(context.request.url);
 
+  /* ========================================
+     Short links: KKB Calculator and club links page
+     allstarcamanava.org/kkb in any capitals, and the old
+     /tools/receipt-splitter/ address, go to /kkb/
+     ======================================== */
+
+  const lowerPath = url.pathname.toLowerCase().replace(/\/+$/, "");
+  if (
+    (lowerPath === "/kkb" && url.pathname !== "/kkb/") ||
+    lowerPath === "/tools/receipt-splitter"
+  ) {
+    return Response.redirect(url.origin + "/kkb/" + url.search, 301);
+  }
+
+  /* allstarcamanava.org/links in any capitals goes to /links/ */
+  if (lowerPath === "/links" && url.pathname !== "/links/") {
+    return Response.redirect(url.origin + "/links/" + url.search, 301);
+  }
+
   if (!url.pathname.startsWith("/members")) {
     return context.next();
   }
