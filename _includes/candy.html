@@ -1,0 +1,49 @@
+{%- comment -%}
+  Site-wide finishing touches, kept inline so they apply right away
+  (style.css is cached by Cloudflare for a few hours).
+  1. Phone header fix: stops pages sliding sideways on phones.
+  2. Candy-style buttons in the club colors (same look as the KKB app).
+  3. Candy-style scrollbar.
+{%- endcomment -%}
+<style>
+  /* 1. Keep everything inside the screen on phones */
+  html, body { overflow-x: clip; }
+  @media (max-width: 720px) {
+    .nav-inner { gap: 10px; padding: 0 16px; }
+    .brand { min-width: 0; flex: 1 1 auto; white-space: normal; line-height: 1.15; }
+    .brand > span { min-width: 0; }
+    .nav-toggle { flex: none; }
+  }
+
+  /* 2. Candy buttons: glossy top, soft bottom edge, gentle press */
+  .btn { position: relative; isolation: isolate; border: 0;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.55), inset 0 -4px 0 rgba(0,0,0,.16), 0 8px 18px -6px rgba(0,80,80,.35); }
+  .btn::before { content: ""; position: absolute; left: 12%; right: 12%; top: 3px; height: 40%; border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,0)); pointer-events: none; z-index: -1; }
+  .btn:hover { transform: translateY(-2px); filter: brightness(1.04); }
+  .btn:active { transform: translateY(2px); box-shadow: inset 0 3px 6px rgba(0,0,0,.2), 0 2px 4px rgba(0,80,80,.2); }
+  .btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .btn.btn-solid { color: #fff;
+    background: radial-gradient(120% 90% at 50% 0%, #4fe3e3 0%, rgba(79,227,227,0) 55%), linear-gradient(180deg, #0fb9b9 0%, #049393 60%, #037a7a 100%); }
+  .btn.btn-solid:hover { background: radial-gradient(120% 90% at 50% 0%, #4fe3e3 0%, rgba(79,227,227,0) 55%), linear-gradient(180deg, #11c4c4 0%, #05a0a0 60%, #037a7a 100%); }
+  .btn.btn-primary { color: #22270a;
+    background: radial-gradient(120% 90% at 50% 0%, #ffe3a6 0%, rgba(255,227,166,0) 55%), linear-gradient(180deg, #f5c15f 0%, #e8a93b 60%, #cf8f22 100%);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.6), inset 0 -4px 0 rgba(140,90,0,.3), 0 10px 22px -8px rgba(232,169,59,.6); }
+  .btn.btn-outline { color: var(--tiffany-dark, #049393);
+    background: linear-gradient(180deg, #ffffff 0%, #f1fbfb 60%, #e3f4f4 100%);
+    box-shadow: inset 0 2px 0 #fff, inset 0 -3px 0 rgba(4,147,147,.15), 0 0 0 2px #9fdede, 0 6px 14px -6px rgba(0,80,80,.25); }
+  .btn.btn-outline:hover { color: #037a7a; box-shadow: inset 0 2px 0 #fff, inset 0 -3px 0 rgba(4,147,147,.15), 0 0 0 2px var(--tiffany, #00cccc), 0 8px 16px -6px rgba(0,80,80,.3); }
+  .btn.btn-ghost { color: #fff; background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,.08));
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.45), inset 0 -3px 0 rgba(0,0,0,.12), 0 0 0 2px rgba(255,255,255,.6), 0 8px 18px -8px rgba(0,0,0,.35); }
+  .btn.btn-ghost::before { background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0)); }
+  .btn:disabled::before, .btn.is-disabled::before { display: none; }
+  @media (prefers-reduced-motion: reduce) { .btn, .btn:hover, .btn:active { transition: none; transform: none; } }
+
+  /* 3. Candy scrollbar */
+  html { scrollbar-color: #0fb9b9 #e3f4f4; }
+  ::-webkit-scrollbar { width: 14px; height: 14px; }
+  ::-webkit-scrollbar-track { background: #e3f4f4; }
+  ::-webkit-scrollbar-thumb { border-radius: 999px; border: 3px solid #e3f4f4;
+    background: linear-gradient(90deg, #4fe3e3, #0fb9b9 45%, #049393); box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }
+  ::-webkit-scrollbar-thumb:hover { background: linear-gradient(90deg, #6aeaea, #11c4c4 45%, #037a7a); }
+</style>

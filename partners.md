@@ -30,8 +30,10 @@ permalink: /partners/
     height: 100%;
     object-fit: contain;
   }
+  /* Phones: picture on top, description below */
   @media (max-width: 640px) {
-    .partners-grid .partner-logo { height: 100%; min-height: 120px; }
+    .partners-grid .partner-card { display: flex; flex-direction: column; }
+    .partners-grid .partner-logo { height: 220px; min-height: 0; border-right: 0; border-bottom: 1px solid var(--line); }
     .partners-grid .partner-logo img { height: 100%; }
   }
 </style>
