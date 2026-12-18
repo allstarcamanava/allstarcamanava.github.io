@@ -185,6 +185,7 @@
                 <ul class="mega-sublist">
                   {% for item in group.items %}
                     {% assign item_url = item.link %}
+                    {% if item.collection and site[item.collection].size > 0 %}{% assign item_url = site[item.collection][0].section_url %}{% endif %}
                     {% if item.post %}
                       {% assign found = site.posts | where: "slug", item.post | first %}
                       {% if found %}{% assign item_url = found.url %}{% endif %}

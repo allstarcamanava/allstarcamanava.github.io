@@ -1,0 +1,51 @@
+{%- comment -%}
+  List page for one of the Blogs / Publications collections.
+  Usage: include works-list.html collection="member_stories" heading="..." group="Blogs" intro="..."
+{%- endcomment -%}
+{% assign items = site[include.collection] | sort: "date" | reverse %}
+<style>
+  .works-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  @media (max-width: 960px) { .works-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { .works-grid { grid-template-columns: 1fr; } }
+  .work-card { position: relative; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: transform .2s ease, box-shadow .2s ease; }
+  .work-card:hover { transform: translateY(-3px); box-shadow: 0 16px 36px -14px rgba(0,80,80,.35); }
+  .work-card-img { aspect-ratio: 4 / 3; background: var(--paper-alt); }
+  .work-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .work-card-body { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .work-card h2 { font-family: "Fraunces", Georgia, serif; font-size: 1.25rem; line-height: 1.25; margin: 0; }
+  .work-card h2 a { color: var(--ink); }
+  .work-card h2 a::after { content: ""; position: absolute; inset: 0; }
+  .work-card h2 a:focus-visible { outline: none; }
+  .work-card:focus-within { outline: 3px solid var(--tiffany-dark); outline-offset: 3px; }
+  .work-card-meta { font-size: .88rem; color: #4C6C6E; }
+  .work-card-summary { font-size: .95rem; color: var(--ink); margin: 0; }
+  .works-empty { text-align: center; padding: 48px 24px; background: #fff; border: 1px dashed var(--line); border-radius: var(--radius); color: #4C6C6E; }
+  .works-empty strong { display: block; font-family: "Fraunces", Georgia, serif; font-size: 1.3rem; color: var(--ink); margin-bottom: 6px; }
+</style>
+<section class="block">
+  <div class="container">
+    <div class="block-head">
+      <span class="eyebrow"><span class="dot" style="background:var(--gold);width:6px;height:6px;border-radius:50%;display:inline-block;"></span> {{ include.group }}</span>
+      <h1>{{ include.heading }}</h1>
+      <p>{{ include.intro }}</p>
+    </div>
+    {% if items.size > 0 %}
+      <div class="works-grid">
+        {% for w in items %}
+          <article class="work-card">
+            {% if w.image and w.image != "" %}
+              <div class="work-card-img"><img src="{% if w.image contains '://' %}{{ w.image }}{% else %}{{ w.image | relative_url }}{% endif %}" alt="" loading="lazy"></div>
+            {% endif %}
+            <div class="work-card-body">
+              <h2><a href="{{ w.url | relative_url }}">{{ w.title }}</a></h2>
+              <div class="work-card-meta">{% if w.author and w.author != "" %}{{ w.author }} · {% endif %}{{ w.date | date: "%B %-d, %Y" }}</div>
+              {% if w.summary and w.summary != "" %}<p class="work-card-summary">{{ w.summary }}</p>{% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="works-empty"><strong>Coming soon</strong>The first {{ include.heading | downcase }} will appear here once they're published.</div>
+    {% endif %}
+  </div>
+</section>

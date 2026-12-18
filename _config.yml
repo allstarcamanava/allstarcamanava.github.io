@@ -26,7 +26,52 @@ collections:
   e_bulletins:
     output: false
 
+  # Blogs & creative works, edited in Decap. Each has a list page at /<name>/.
+  member_stories:
+    output: true
+    permalink: /member-stories/:name/
+
+  rotary_perspectives:
+    output: true
+    permalink: /rotary-perspectives/:name/
+
+  literary_works:
+    output: true
+    permalink: /literary-works/:name/
+
+  artworks:
+    output: true
+    permalink: /artworks/:name/
+
 defaults:
+  - scope:
+      path: ""
+      type: "member_stories"
+    values:
+      layout: "work"
+      section_title: "Member Stories"
+      section_url: "/member-stories/"
+  - scope:
+      path: ""
+      type: "rotary_perspectives"
+    values:
+      layout: "work"
+      section_title: "Rotary Perspectives"
+      section_url: "/rotary-perspectives/"
+  - scope:
+      path: ""
+      type: "literary_works"
+    values:
+      layout: "work"
+      section_title: "Literary Works"
+      section_url: "/literary-works/"
+  - scope:
+      path: ""
+      type: "artworks"
+    values:
+      layout: "work"
+      section_title: "Artworks & Illustrations"
+      section_url: "/artworks/"
   - scope:
       path: ""
       type: "projects"

@@ -1,0 +1,52 @@
+---
+layout: default
+---
+{%- comment -%}
+  One entry from Member Stories, Rotary Perspectives, Literary Works or
+  Artworks & Illustrations. Edited in Decap; section_title and section_url
+  come from the defaults in _config.yml.
+{%- endcomment -%}
+<style>
+  .work-page { max-width: 760px; margin: 0 auto; }
+  .work-back { display: flex; width: fit-content; gap: 6px; align-items: center; font-weight: 600; color: #037a7a; margin-bottom: 18px; }
+  .work-back:hover { text-decoration: underline; }
+  .work-title { font-family: "Fraunces", Georgia, serif; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; margin: 10px 0 12px; color: var(--ink); }
+  .work-meta { color: #4C6C6E; font-size: .95rem; margin-bottom: 24px; }
+  .work-meta strong { color: var(--ink); }
+  .work-image { margin: 0 0 28px; }
+  .work-image img { width: 100%; height: auto; max-height: 70vh; object-fit: contain; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); display: block; }
+  .work-image figcaption { font-size: .9rem; color: #4C6C6E; margin-top: 10px; text-align: center; }
+  .work-body { font-size: 1.08rem; line-height: 1.75; color: var(--ink); }
+  .work-body img { max-width: 100%; height: auto; border-radius: 10px; }
+  .work-body--poem p { white-space: pre-line; margin: 0 0 1.4em; }
+  .work-body--poem { font-family: "Fraunces", Georgia, serif; font-size: 1.15rem; }
+  .work-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-top: 28px; }
+  .work-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; display: block; }
+</style>
+<section class="block">
+  <div class="container">
+    <article class="work-page">
+      <a class="work-back" href="{{ page.section_url | relative_url }}">← All {{ page.section_title }}</a>
+      <span class="eyebrow"><span class="dot" style="background:var(--gold);width:6px;height:6px;border-radius:50%;display:inline-block;"></span> {{ page.section_title }}</span>
+      <h1 class="work-title">{{ page.title }}</h1>
+      <p class="work-meta">
+        {% if page.author and page.author != "" %}By <strong>{{ page.author }}</strong>{% if page.date %} · {% endif %}{% endif %}
+        {% if page.date %}<time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>{% endif %}
+      </p>
+      {% if page.image and page.image != "" %}
+        <figure class="work-image">
+          <img src="{% if page.image contains '://' %}{{ page.image }}{% else %}{{ page.image | relative_url }}{% endif %}" alt="{{ page.image_alt | default: page.title }}">
+          {% if page.caption and page.caption != "" %}<figcaption>{{ page.caption }}</figcaption>{% endif %}
+        </figure>
+      {% endif %}
+      <div class="work-body{% if page.format == 'poem' %} work-body--poem{% endif %}">{{ content }}</div>
+      {% if page.gallery and page.gallery.size > 0 %}
+        <div class="work-gallery">
+          {% for g in page.gallery %}{% assign gsrc = g.image | default: g %}
+            <img src="{% if gsrc contains '://' %}{{ gsrc }}{% else %}{{ gsrc | relative_url }}{% endif %}" alt="{{ page.title }}, image {{ forloop.index }}" loading="lazy">
+          {% endfor %}
+        </div>
+      {% endif %}
+    </article>
+  </div>
+</section>
