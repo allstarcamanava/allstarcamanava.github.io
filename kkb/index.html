@@ -3,6 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Google Analytics: loads only on allstarcamanava.org (not in the offline copy or test sites).
+     Records visits and button taps only, never the names or amounts typed in. -->
+<script>
+(function(){
+  window.dataLayer=window.dataLayer||[];
+  window.gtag=function(){dataLayer.push(arguments);};
+  window.KKB_VIEW=(function(){try{return window.top!==window?'popup':'page';}catch(e){return 'popup';}})();
+  if(!/(^|\.)allstarcamanava\.org$/i.test(location.hostname))return;
+  var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-HPTE0Z5MEC';document.head.appendChild(s);
+  gtag('js',new Date());
+  gtag('config','G-HPTE0Z5MEC',{app_view:window.KKB_VIEW});
+})();
+</script>
 <meta name="description" content="KKB Calculator — The Rotary Way. Split one receipt fairly: shared dishes, tax, service charge and senior citizen / PWD discounts. From the Rotary E-Club of All Star CAMANAVA.">
 <link rel="apple-touch-icon" href="/assets/images/tools/kkb-icon-180.png">
 <meta name="theme-color" content="#4a4a4a">
@@ -457,7 +470,19 @@ function calc(){
   return {rows,sub,taxC,svcC,unassigned,discC,estC,recC,fromReceipt,holders:holders.length};
 }
 
+/* ---- Analytics events (counts and choices only; no names or amounts) ---- */
+function track(name,params){try{gtag('event',name,Object.assign({app_view:window.KKB_VIEW||'page'},params||{}));}catch(e){}}
+const tracked={};
+function trackOnce(name,params){if(tracked[name])return;tracked[name]=1;track(name,params);}
+let splitTimer=0;
+function watchSplit(){ // one "bill split" per visit, once the bill has 2+ people and a priced item, after 3s of no typing
+  if(tracked.kkb_bill_split)return;clearTimeout(splitTimer);
+  splitTimer=setTimeout(()=>{const R=calc();const priced=S.items.filter(i=>parseFloat(i.price)>0).length;
+    if(S.people.length>=2&&priced>=1&&R.sub>0)trackOnce('kkb_bill_split',{people_count:S.people.length,item_count:priced,
+      scpwd_used:S.people.some(p=>p.card)?'yes':'no',tax_mode:S.taxMode,service_mode:S.svcMode,currency:S.curCode});},3000);
+}
 function drawResults(){
+  watchSplit();
   const R=calc();
   $('rs-sub').textContent=money(R.sub);$('rs-taxv').textContent=money(R.taxC);$('rs-svcv').textContent=money(R.svcC);$('rs-grand').textContent=money(R.sub-R.discC+R.taxC+R.svcC);
   $('rs-disctile').hidden=!R.discC;$('rs-discv').textContent='−'+money(R.discC);
@@ -514,12 +539,12 @@ root.addEventListener('input',e=>{
 });
 root.addEventListener('change',e=>{
   const t=e.target;
-  if(t.dataset.card){const p=person(t.dataset.card);if(!p)return;p.card=t.checked;if(t.checked)$('rs-scfold').open=true;drawResults();save();return;}
+  if(t.dataset.card){const p=person(t.dataset.card);if(!p)return;p.card=t.checked;if(t.checked)trackOnce('kkb_scpwd_used');if(t.checked)$('rs-scfold').open=true;drawResults();save();return;}
   if(t.dataset.w){const it=item(t.dataset.w);if(!it)return;const id=+t.value;
     it.who=t.checked?[...new Set([...it.who,id])]:it.who.filter(x=>x!==id);refreshWarn(it);drawResults();save();}
-  else if(t.id==='rs-taxmode'){S.taxMode=t.value;syncFields();drawResults();save();}
-  else if(t.id==='rs-svcmode'){S.svcMode=t.value;syncFields();drawResults();save();}
-  else if(t.id==='rs-curcode'){S.curCode=t.value;if(t.value!=='other')S.cur=CURRENCIES[t.value];syncFields();drawItems();drawResults();save();if(t.value==='other')$('rs-cur').focus();}
+  else if(t.id==='rs-taxmode'){S.taxMode=t.value;track('kkb_entry_mode',{field:'tax',mode:t.value});syncFields();drawResults();save();}
+  else if(t.id==='rs-svcmode'){S.svcMode=t.value;track('kkb_entry_mode',{field:'service',mode:t.value});syncFields();drawResults();save();}
+  else if(t.id==='rs-curcode'){S.curCode=t.value;track('kkb_currency_change',{currency:t.value});if(t.value!=='other')S.cur=CURRENCIES[t.value];syncFields();drawItems();drawResults();save();if(t.value==='other')$('rs-cur').focus();}
 });
 root.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!root.contains(b))return;
@@ -529,8 +554,8 @@ root.addEventListener('click',e=>{
   else if(d.all){const it=item(d.all);if(!it)return;const all=S.people.length&&S.people.every(p=>it.who.includes(p.id));it.who=all?[]:S.people.map(p=>p.id);drawItems();drawResults();save();const nb=root.querySelector(`[data-all="${it.id}"]`);if(nb)nb.focus();}
   else if(b.id==='rs-addp'){S.people.push({id:++uid,name:''});drawAll();$('rs-people').querySelector('.row:last-child input').focus();}
   else if(b.id==='rs-addi'){S.items.push({id:++uid,name:'',price:'',who:[]});drawAll();$('rs-items').querySelector('.item:last-child input').focus();}
-  else if(b.id==='rs-reset'){const c=S.cur,k=S.curCode;S=blank(c);S.curCode=k;drawAll();$('rs-msg').textContent='';}
-  else if(b.id==='rs-copy')copySummary();
+  else if(b.id==='rs-reset'){track('kkb_start_over');const c=S.cur,k=S.curCode;S=blank(c);S.curCode=k;drawAll();$('rs-msg').textContent='';}
+  else if(b.id==='rs-copy'){track('kkb_copy_summary');copySummary();}
 });
 
 function copySummary(){
@@ -552,7 +577,7 @@ shareMenu.querySelectorAll('a[data-share]').forEach(a=>a.href=shareLinks[a.datas
 shareMenu.querySelectorAll('.phone-only').forEach(li=>li.hidden=!isPhone);
 if(navigator.share)shareMenu.querySelector('.native-only').hidden=false;
 const shareItems=()=>[...shareMenu.querySelectorAll('li:not([hidden]) a, li:not([hidden]) > button')];
-function openShare(byTap){shareMenu.hidden=false;shareBtn.setAttribute('aria-expanded','true');if(!byTap)shareItems()[0].focus();}
+function openShare(byTap){track('kkb_share_menu_open');shareMenu.hidden=false;shareBtn.setAttribute('aria-expanded','true');if(!byTap)shareItems()[0].focus();}
 function closeShare(focusBtn){if(shareMenu.hidden)return;shareMenu.hidden=true;shareBtn.setAttribute('aria-expanded','false');if(focusBtn)shareBtn.focus();}
 shareBtn.addEventListener('click',e=>shareMenu.hidden?openShare(e.detail>0&&shareTap):closeShare(true));
 shareMenu.addEventListener('keydown',e=>{const it=shareItems(),i=it.indexOf(document.activeElement);
@@ -565,6 +590,7 @@ shareMenu.addEventListener('focusout',e=>{if(shareTap||shareMenu.parentNode.cont
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.share-wrap'))closeShare(false);});
 function shareMsg(t){$('rs-msg').textContent=t;const old=shareBtn.lastChild.textContent;shareBtn.lastChild.textContent=' '+t.split('.')[0];setTimeout(()=>{shareBtn.lastChild.textContent=old},2200);}
 shareMenu.addEventListener('click',async e=>{const el=e.target.closest('[data-share]');if(!el)return;const k=el.dataset.share;
+  track('share',{method:k,content_type:'app',item_id:'kkb_calculator'});
   if(k==='copy'){e.preventDefault();closeShare(true);
     try{await navigator.clipboard.writeText(SHARE_URL);shareMsg('Link copied! Paste it anywhere to share.');}
     catch(err){try{const ta=document.createElement('textarea');ta.value=SHARE_URL;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.top='0';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);const okc=document.execCommand('copy');ta.remove();if(!okc)throw 0;shareMsg('Link copied! Paste it anywhere to share.');}catch(e2){$('rs-msg').textContent='Copy this link to share: '+SHARE_URL;}}}
@@ -573,10 +599,13 @@ shareMenu.addEventListener('click',async e=>{const el=e.target.closest('[data-sh
 });
 const mini=$('rs-mini'), miniFrame=$('rs-mini-frame');
 $('rs-follow').addEventListener('click',e=>{
+  track('kkb_follow_click');
   if(!mini.showModal||e.ctrlKey||e.metaKey||e.shiftKey)return;
   e.preventDefault(); if(!miniFrame.src)miniFrame.src=FOLLOW_URL; mini.showModal(); $('rs-mini-x').focus();
 });
 $('rs-mini-x').addEventListener('click',()=>mini.close());
+document.querySelector('a.fb.mail').addEventListener('click',()=>track('kkb_feedback_click'));
+document.querySelector('nav.topbar a.back').addEventListener('click',()=>track('kkb_back_home'));
 mini.addEventListener('click',e=>{if(e.target===mini)mini.close();});
 mini.addEventListener('close',()=>$('rs-follow').focus());
 

@@ -376,7 +376,8 @@
         }
       } catch (err) {}
     }
-    function open() {
+    function open(source) {
+      try { if (window.gtag) gtag('event', 'kkb_open', { source: typeof source === 'string' ? source : 'menu', app_view: isSmall() ? 'page' : 'popup' }); } catch (err) {}
       if (isSmall()) { window.location.href = '{{ "/kkb/" | relative_url }}'; return; }
       if (!frame.getAttribute('src')) frame.setAttribute('src', '{{ "/kkb/" | relative_url }}');
       chat(false);
@@ -403,7 +404,7 @@
       if (link) {
         if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;
         e.preventDefault();
-        open();
+        open('menu');
         return;
       }
       if (e.target.closest && e.target.closest('[data-kkb-close]')) close();
@@ -414,7 +415,7 @@
     document.addEventListener('keydown', onKey);
     /* Shared link: allstarcamanava.org/?app=kkb opens the calculator */
     if (/[?&]app=kkb\b/.test(location.search)) {
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', open); else open();
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { open('shared_link'); }); else open('shared_link');
     }
     /* Escape also works while typing inside the calculator (same site, so this is allowed) */
     frame.addEventListener('load', function () {
