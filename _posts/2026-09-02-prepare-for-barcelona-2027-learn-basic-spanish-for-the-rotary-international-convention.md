@@ -23,6 +23,8 @@ Beyond the Convention, learning Spanish can provide benefits that extend into ev
 
 The Basic Spanish Class is absolutely free for Rotarians and their spouses.
 
+Whether you plan to attend the Convention, simply want to upgrade your skills by learning a new language, or have any other purpose, you are welcome to register. Rotaractors are also welcome to join.
+
 The program is designed to accommodate participants with busy schedules while still providing opportunities for personal interaction and learning.
 
 ### Hybrid Learning Format
@@ -41,9 +43,9 @@ Participants who successfully complete the course will receive a Certificate of 
 
 This recognition reflects their commitment to learning basic Spanish in preparation for their upcoming Barcelona experience.
 
-## Classes Begin in January 2027
+## Classes Begin on January 30, 2027
 
-The classes are scheduled to commence in January 2027. The final class schedule and time slots, as well as the physical venue for the face-to-face sessions, will be announced once they are finalized.
+The first class will be held on Saturday, January 30, 2027, from 1:00 PM to 4:00 PM. The schedule of the succeeding sessions, as well as the physical venue for the face-to-face sessions, will be announced once they are finalized.
 
 Registration is now open.
 
@@ -93,9 +95,9 @@ Register now for the Free Basic Spanish Class and get ready for Barcelona 2027!
 
 Organizer: Rotary E-Club of All Star CAMANAVA (RECASC)  
 Course Provider: MGGT Language Tutorial Center  
-Who Can Join: Rotarians and their spouses  
+Who Can Join: Rotarians, their spouses and Rotaractors  
 Tuition: Free  
-Classes Commence: January 2027  
+Classes Commence: Saturday, January 30, 2027, 1:00 PM to 4:00 PM  
 Learning Format: Hybrid — In-person and Zoom  
 Total Course Hours: 30 hours  
 Number of Meetings: 10 sessions  
