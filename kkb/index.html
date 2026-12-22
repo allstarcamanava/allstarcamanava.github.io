@@ -251,24 +251,60 @@ body{margin:0;background:#fff;overflow-x:clip}
 #receipt-split .item .qty{flex:0 0 64px;text-align:center}
 #receipt-split .lt{font-size:14px;color:var(--mute);margin-top:6px}
 #receipt-split .lt:empty{display:none}
-#receipt-split #rs-taxtype{margin-bottom:6px}
-#receipt-split #rs-taxhelp{margin:6px 0 14px}
-#receipt-split .people .legend{margin:10px 0 0}
+#receipt-split .fields2{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-top:4px}
+#receipt-split .fields2 label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
+#receipt-split .fields2 .cur{margin-top:0;flex-wrap:nowrap}
+#receipt-split .fields2 .cur .dd{min-width:0;flex:1}
+#receipt-split .note{margin-top:12px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--lime) 18%,#fff);box-shadow:0 0 0 1px #dff07a;font-size:15px}
+#receipt-split .note .row{margin-top:10px}
+#receipt-split .info{margin:10px 0 0;font-size:14px;color:var(--mute)}
+#receipt-split #rs-setsum{white-space:normal;min-width:0;line-height:1.3}
+@media(max-width:560px){#receipt-split #rs-setfold>summary{flex-wrap:wrap}#receipt-split #rs-setsum{order:3;flex-basis:100%;font-size:13px}}
+#receipt-split .people .legend{margin:12px 0 0}
+#receipt-split .prow input[data-p]{flex:1 1 150px}
+#receipt-split .prow .dchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#receipt-split .people .prow label.cardchip{min-height:36px;padding:2px 10px;gap:5px;font-size:13px;border-radius:999px}
+#receipt-split .people .prow label.cardchip input{width:15px;height:15px;margin:0}
+#receipt-split .prow .dval{flex:1 1 100%}
+#receipt-split .prow .dval[hidden]{display:none}
+@media(max-width:520px){#receipt-split .prow .x{order:2}#receipt-split .prow .dchips{order:3;flex-basis:100%}#receipt-split .prow .dval{order:4}#receipt-split .people .prow+.prow{margin-top:16px}}
 </style>
 <div class="wrap">
 <div>
+  <details class="card fold" id="rs-setfold">
+    <summary><h2>Tax and currency</h2><span class="fold-sum" id="rs-setsum"></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
+    <p class="hint">Set up for Philippine receipts (prices include 12% VAT). If your receipt is from another country or shows tax differently, change it here.</p>
+    <div class="fields2">
+      <div><label for="rs-country">Country</label>
+        <select id="rs-country"><option value="PH">Philippines</option><option value="US">United States</option><option value="CA">Canada</option><option value="GB">United Kingdom</option><option value="AU">Australia</option><option value="NZ">New Zealand</option><option value="SG">Singapore</option><option value="JP">Japan</option><option value="DE">Germany</option><option value="FR">France</option><option value="IN">India</option><option value="XX">Other (set up manually)</option></select></div>
+      <div><label for="rs-curcode">Currency</label>
+        <div class="cur"><select id="rs-curcode"><option value="PHP">₱ · PHP – Philippine peso</option><option value="USD">$ · USD – US dollar</option><option value="EUR">€ · EUR – Euro</option><option value="JPY">¥ · JPY – Japanese yen</option><option value="KRW">₩ · KRW – Korean won</option><option value="CNY">CN¥ · CNY – Chinese yuan</option><option value="HKD">HK$ · HKD – Hong Kong dollar</option><option value="SGD">S$ · SGD – Singapore dollar</option><option value="MYR">RM · MYR – Malaysian ringgit</option><option value="THB">฿ · THB – Thai baht</option><option value="IDR">Rp · IDR – Indonesian rupiah</option><option value="VND">₫ · VND – Vietnamese dong</option><option value="AUD">A$ · AUD – Australian dollar</option><option value="NZD">NZ$ · NZD – New Zealand dollar</option><option value="CAD">C$ · CAD – Canadian dollar</option><option value="GBP">£ · GBP – British pound</option><option value="INR">₹ · INR – Indian rupee</option><option value="AED">AED · AED – UAE dirham</option><option value="SAR">SAR · SAR – Saudi riyal</option><option value="other">Other…</option></select><input id="rs-cur" maxlength="4" placeholder="Symbol" aria-label="Currency symbol" hidden></div></div>
+      <div><label for="rs-taxname">Name of the tax</label>
+        <input id="rs-taxname" autocomplete="off" placeholder="VAT, GST, sales tax…"></div>
+      <div><label for="rs-tax">Tax rate (%)</label>
+        <input id="rs-tax" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 12"></div>
+      <div><label for="rs-pricing">Item prices on the receipt</label>
+        <select id="rs-pricing"><option value="incl">Tax-inclusive (already include tax)</option><option value="excl">Tax-exclusive (tax added at the end)</option></select></div>
+      <div><label for="rs-rounding">Tax and % charges are rounded</label>
+        <select id="rs-rounding"><option value="line">On each line (most POS receipts)</option><option value="total">Once, on the total</option></select></div>
+    </div>
+    <p class="hint" id="rs-taxhelp" style="margin:12px 0 0"></p>
+    <div class="eq" id="rs-taxeq"></div>
+    <div id="rs-cpanel"></div>
+  </details>
+
   <section class="card people">
     <h2>People</h2>
     <div id="rs-people"></div>
-    <p class="hint legend"><b>SC/PWD</b> = Senior / PWD / Other Discounts</p>
+    <p class="hint legend"><b>SC/PWD</b> = Senior citizen or Person with disability · <b>Other</b> = other discounts</p>
     <button class="add" id="rs-addp">+ Add person</button>
   </section>
 
   <details class="card fold" id="rs-scfold">
     <summary><h2>Senior / PWD discount</h2><span class="fold-sum" id="rs-scsum"></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
-    <p class="hint">Tick <b>SC/PWD</b> beside each cardholder. Only their own food gets the discount (VAT off, then 20% off).</p>
+    <p class="hint">Tick <b>SC/PWD</b> beside a person's name. Only their own share of the items gets the discount: the VAT is taken out, then 20% off. For shared dishes, only their equal portion counts. Each person can have one discount only.</p>
     <div class="fields">
-      <div><label for="rs-disc">Discount on receipt (optional)</label>
+      <div><label for="rs-disc">Senior / PWD discount on receipt (optional)</label>
         <input id="rs-disc" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 57.14"></div>
       <div class="est" id="rs-discest"></div>
     </div>
@@ -279,24 +315,6 @@ body{margin:0;background:#fff;overflow-x:clip}
     <p class="hint"><span id="rs-itemhint">Enter each line's price before tax.</span> Tick one name for a personal order, or several for a shared one (split evenly between them).</p>
     <div id="rs-items"></div>
     <button class="add" id="rs-addi">+ Add item</button>
-  </section>
-
-  <section class="card">
-    <h2>Tax</h2>
-    <fieldset class="seg" id="rs-taxtype">
-      <legend>Are taxes already in the item prices?</legend>
-      <label><input type="radio" name="rs-taxincl" value="incl"><span>Tax-inclusive</span></label>
-      <label><input type="radio" name="rs-taxincl" value="excl"><span>Tax-exclusive</span></label>
-    </fieldset>
-    <p class="hint" id="rs-taxhelp"></p>
-    <div class="fields">
-      <div><label for="rs-taxmode">Entered as</label>
-        <select id="rs-taxmode"><option value="amt">An amount</option><option value="pct">A percentage</option></select></div>
-      <div><label for="rs-tax" id="rs-taxlbl">Tax amount</label>
-        <input id="rs-tax" type="text" inputmode="decimal" autocomplete="off"></div>
-      <div class="eq" id="rs-taxeq"></div>
-    </div>
-    <div class="cur"><label for="rs-curcode">Currency</label><select id="rs-curcode"><option value="PHP">₱ · PHP – Philippine peso</option><option value="USD">$ · USD – US dollar</option><option value="EUR">€ · EUR – Euro</option><option value="JPY">¥ · JPY – Japanese yen</option><option value="KRW">₩ · KRW – Korean won</option><option value="CNY">CN¥ · CNY – Chinese yuan</option><option value="HKD">HK$ · HKD – Hong Kong dollar</option><option value="SGD">S$ · SGD – Singapore dollar</option><option value="MYR">RM · MYR – Malaysian ringgit</option><option value="THB">฿ · THB – Thai baht</option><option value="IDR">Rp · IDR – Indonesian rupiah</option><option value="VND">₫ · VND – Vietnamese dong</option><option value="AUD">A$ · AUD – Australian dollar</option><option value="CAD">C$ · CAD – Canadian dollar</option><option value="GBP">£ · GBP – British pound</option><option value="AED">AED · AED – UAE dirham</option><option value="SAR">SAR · SAR – Saudi riyal</option><option value="other">Other…</option></select><input id="rs-cur" maxlength="4" placeholder="Symbol" aria-label="Currency symbol" hidden></div>
   </section>
 
   <section class="card">
@@ -360,9 +378,9 @@ body{margin:0;background:#fff;overflow-x:clip}
   <h2 id="rs-res-h">Who pays what</h2>
   <div class="tot" aria-live="polite">
     <div><span>Subtotal</span><b id="rs-sub">0</b><small id="rs-subp"></small></div>
-    <div><span>Tax</span><b id="rs-taxv">0</b><small id="rs-taxp"></small></div>
+    <div><span id="rs-taxl">Tax</span><b id="rs-taxv">0</b><small id="rs-taxp"></small></div>
     <div><span>Service charge</span><b id="rs-svcv">0</b><small id="rs-svcp"></small></div>
-    <div id="rs-disctile" hidden><span>Senior / PWD discount</span><b id="rs-discv">0</b><small id="rs-discsrc"></small></div>
+    <div id="rs-disctile" hidden><span>Discounts</span><b id="rs-discv">0</b><small id="rs-discsrc"></small></div>
     <div class="grand"><span>Receipt total</span><b id="rs-grand">0</b></div>
   </div>
   <div id="rs-out"></div>
@@ -399,12 +417,29 @@ const KEY='kkb-calculator';
 // Club social links (Linktree). Leave empty to hide the button.
 const FOLLOW_URL='https://www.allstarcamanava.org/links/';
 
-const CURRENCIES={PHP:'₱',USD:'$',EUR:'€',JPY:'¥',KRW:'₩',CNY:'CN¥',HKD:'HK$',SGD:'S$',MYR:'RM',THB:'฿',IDR:'Rp',VND:'₫',AUD:'A$',CAD:'C$',GBP:'£',AED:'AED ',SAR:'SAR '};
+const CURRENCIES={PHP:'₱',USD:'$',EUR:'€',JPY:'¥',KRW:'₩',CNY:'CN¥',HKD:'HK$',SGD:'S$',MYR:'RM',THB:'฿',IDR:'Rp',VND:'₫',AUD:'A$',NZD:'NZ$',CAD:'C$',GBP:'£',INR:'₹',AED:'AED ',SAR:'SAR '};
+// Starting points only: nothing changes until "Use these settings" is chosen, and every field stays editable.
+const COUNTRIES={
+  PH:{name:'Philippines',cur:'PHP',tax:'VAT',rate:'12',pricing:'incl',rounding:'line',note:'Menu prices usually include 12% VAT. A service charge is often 10% of the amount before VAT.'},
+  US:{name:'United States',cur:'USD',tax:'Sales tax',rate:'',pricing:'excl',rounding:'total',note:'Sales tax is added at the end, and the rate depends on the state and city. Enter the rate from your receipt.'},
+  CA:{name:'Canada',cur:'CAD',tax:'GST/HST',rate:'5',pricing:'excl',rounding:'total',note:'Tax is added at the end. Many provinces charge more than 5%, so check the rate on your receipt.'},
+  GB:{name:'United Kingdom',cur:'GBP',tax:'VAT',rate:'20',pricing:'incl',rounding:'total',note:'Prices include VAT.'},
+  AU:{name:'Australia',cur:'AUD',tax:'GST',rate:'10',pricing:'incl',rounding:'total',note:'Prices include GST.'},
+  NZ:{name:'New Zealand',cur:'NZD',tax:'GST',rate:'15',pricing:'incl',rounding:'total',note:'Prices include GST.'},
+  SG:{name:'Singapore',cur:'SGD',tax:'GST',rate:'9',pricing:'excl',rounding:'total',note:'Prices marked "++" don\'t include the service charge or GST.'},
+  JP:{name:'Japan',cur:'JPY',tax:'Consumption tax',rate:'10',pricing:'incl',rounding:'total',note:'Prices usually include consumption tax (8% for some food and takeout).'},
+  DE:{name:'Germany',cur:'EUR',tax:'VAT (MwSt)',rate:'19',pricing:'incl',rounding:'total',note:'Prices include VAT. Some food uses a lower rate, so check your receipt.'},
+  FR:{name:'France',cur:'EUR',tax:'VAT (TVA)',rate:'20',pricing:'incl',rounding:'total',note:'Prices include VAT. Restaurant food often uses a lower rate, so check your receipt.'},
+  IN:{name:'India',cur:'INR',tax:'GST',rate:'5',pricing:'excl',rounding:'total',note:'GST is usually added at the end. Some restaurants charge more than 5%, so check your bill.'},
+  XX:{name:'Other country',cur:null,tax:'Tax',rate:'',pricing:'excl',rounding:'total',note:'Set the currency, tax name, rate and how prices are shown to match your receipt.'}
+};
+let pending=null;
+const taxName=()=>(S.taxName||'').trim()||'Tax';
 
 const PERSON_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#ececec"/><circle cx="12" cy="9.5" r="3.6" fill="#4a4a4a"/><path d="M5.2 19.4c1.2-3 3.9-4.7 6.8-4.7s5.6 1.7 6.8 4.7A10.4 10.4 0 0 1 12 22a10.4 10.4 0 0 1-6.8-2.6z" fill="#4a4a4a"/></svg>';const CARD_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="10.5" fill="#ececec"/><circle cx="10.5" cy="8.3" r="3.2" fill="#4a4a4a"/><path d="M4.5 17c1-2.6 3.4-4.2 6-4.2s5 1.6 6 4.2a9.1 9.1 0 0 1-12 0z" fill="#4a4a4a"/><rect x="13.2" y="13.6" width="10" height="7" rx="1.6" fill="#c8e600" stroke="#fff" stroke-width="1.1"/><circle cx="16" cy="16.6" r="1.15" fill="#1f2a00"/><rect x="18" y="15.6" width="3.6" height="0.95" rx=".45" fill="#1f2a00"/><rect x="18" y="17.5" width="2.7" height="0.95" rx=".45" fill="#1f2a00"/></svg>';
 
 let uid=0;
-const blank=(cur)=>({people:[{id:++uid,name:''},{id:++uid,name:''}],items:[{id:++uid,name:'',qty:'1',price:'',who:[]}],taxIncl:'incl',taxMode:'pct',tax:'',cur:cur||'₱',curCode:'PHP',svcMode:'amt',svc:'',disc:''});
+const blank=(cur)=>({people:[{id:++uid,name:''},{id:++uid,name:''}],items:[{id:++uid,name:'',qty:'1',price:'',who:[]}],country:'PH',taxName:'VAT',taxIncl:'incl',rounding:'line',taxMode:'pct',tax:'12',cur:cur||'₱',curCode:'PHP',svcMode:'amt',svc:'',disc:''});
 let S=blank();
 
 // Read a typed amount exactly, in cents. Accepts "1,250.50", "₱650" and spaces.
@@ -430,8 +465,15 @@ const nameOf=p=>p.name.trim()||('Person '+(S.people.indexOf(p)+1));
 const person=id=>S.people.find(p=>p.id===+id);
 const item=id=>S.items.find(i=>i.id===+id);
 
+// Discount types a person can have. Senior citizen and PWD follow the Philippine rules (VAT-exempt, then 20% off).
+// SC and PWD get the same treatment in the Philippines (VAT off, then 20% off), so they share one button.
+const DTYPES=[['none','No disc','No discount'],['sc','SC/PWD','Senior citizen or person with disability (Philippines): VAT off, then 20% off'],['ord','Other','Other discount, e.g. a promo: 10% or an amount']];
+const dtypeOf=p=>{const d=p&&p.dtype;return d==='pwd'?'sc':['ord','sc'].includes(d)?d:'none';};
 function drawPeople(){
-  $('rs-people').innerHTML=S.people.map((p,i)=>`<div class="row"><input data-p="${p.id}" value="${esc(p.name)}" placeholder="Person ${i+1}" aria-label="Name of person ${i+1}"><label class="cardchip" title="Senior citizen or PWD cardholder"><input type="checkbox" data-card="${p.id}" ${p.card?'checked':''}>SC/PWD</label><button class="x" data-delp="${p.id}" aria-label="Remove ${esc(nameOf(p))}">×</button></div>`).join('');
+  $('rs-people').innerHTML=S.people.map((p,i)=>{const k=dtypeOf(p);return `<div class="row prow"><input id="pn-${p.id}" data-p="${p.id}" value="${esc(p.name)}" placeholder="Person ${i+1}" aria-label="Name of person ${i+1}">
+    <div class="dchips" role="group" aria-label="Discount for person ${i+1}">${DTYPES.map(([v,l,t])=>`<label class="cardchip" title="${t}"><input type="checkbox" id="pd-${p.id}-${v}" data-pd="${p.id}" value="${v}" ${v===k?'checked':''}>${l}</label>`).join('')}</div>
+    <button class="x" data-delp="${p.id}" aria-label="Remove ${esc(nameOf(p))}">×</button>
+    <input class="dval" id="pv-${p.id}" data-pv="${p.id}" type="text" inputmode="decimal" autocomplete="off" value="${esc(p.dval||'')}" placeholder="Discount, e.g. 10% or 50" aria-label="Discount for person ${i+1}, as a percent or an amount" ${k==='ord'?'':'hidden'}></div>`;}).join('');
 }
 function drawItems(){
   $('rs-items').innerHTML=S.items.map((it,ix)=>`<div class="item">
@@ -479,36 +521,54 @@ function calc(){
   // Tax. Tax-exclusive: worked out on the subtotal and added on top.
   // Tax-inclusive: already inside the prices, so it is only taken out to show it. Like receipt printers,
   // a rate is taken out of each line separately (e.g. 12% VAT: 358.00 -> 38.36 VAT). It is never added again.
-  const lineTax=c=>Math.round(c*taxM/(100000+taxM));
-  const taxC=S.taxMode==='pct'?(incl?priced.reduce((a,c)=>a+lineTax(c),0):Math.round(sub*taxM/100000)):toCents(S.tax);
+  const byLine=S.rounding!=='total';
+  const lineTax=c=>incl?Math.round(c*taxM/(100000+taxM)):Math.round(c*taxM/100000);
+  const taxC=S.taxMode==='pct'?(byLine?priced.reduce((a,c)=>a+lineTax(c),0):(incl?Math.round(sub*taxM/(100000+taxM)):Math.round(sub*taxM/100000))):toCents(S.tax);
   // Amount before tax: the subtotal itself when tax is added, or the subtotal minus the tax inside it.
   const net=incl?Math.max(0,sub-taxC):sub;
   // Service charge. A percentage is taken from the amount before tax (with tax-inclusive prices, line by line,
   // as Philippine receipts do). An amount is used as typed.
   const svcM=toMilliPct(S.svc);
-  const svcC=S.svcMode==='pct'?(incl&&S.taxMode==='pct'&&taxM?priced.reduce((a,c)=>a+Math.round((c-lineTax(c))*svcM/100000),0):Math.round(net*svcM/100000)):toCents(S.svc);
+  const svcC=S.svcMode==='pct'?(byLine&&S.taxMode==='pct'?priced.reduce((a,c)=>a+Math.round((incl?c-lineTax(c):c)*svcM/100000),0):Math.round(net*svcM/100000)):toCents(S.svc);
   const rows=[...per.values()];
-  const taxShares=apportion(taxC,rows.map(r=>r.sub));
-  rows.forEach((r,i)=>{r.tax=taxShares[i]});
-  // Senior / PWD: only the cardholder's own share gets the tax removed, then 20% off.
-  // Tax-inclusive: take out the tax inside their share (12/112 if no tax was entered).
-  // Tax-exclusive: they don't pay their tax share, and get 20% off their items.
-  const holders=rows.filter(r=>r.p.card&&r.sub);
-  rows.forEach(r=>{r.disc=0;r.est=0});
-  holders.forEach(r=>{
-    if(incl){const vat=taxC?r.tax:Math.round(r.sub*12/112);r.est=vat+Math.round((r.sub-vat)*20/100);}
-    else r.est=r.tax+Math.round(r.sub*20/100);});
+  // Each person's own discount, applied only to their own share of the items (shared dishes: their equal portion).
+  const stat=r=>r.kind==='sc'||r.kind==='pwd';
+  rows.forEach(r=>{r.kind=dtypeOf(r.p);r.disc=0;r.est=0;r.od=0;r.vatOff=0;r.off20=0;
+    if(r.kind==='ord'){const v=String(r.p.dval||'').trim(); // "10%" = percent, "50" = amount
+      r.od=Math.min(r.sub,/%/.test(v)?Math.round(r.sub*toMilliPct(v)/100000):toCents(v));}});
+  // The tax on or inside each person's share, before any discount
+  apportion(taxC,rows.map(r=>r.sub)).forEach((t,i)=>{rows[i].tax0=t});
+  if(incl){
+    // Tax-inclusive. Ordinary discount: the price goes down, and so does the tax inside it (not tax-exempt).
+    // Senior / PWD: their share is VAT-exempt, so the VAT inside it is taken out (12/112 if no tax was entered), then 20% off.
+    rows.forEach(r=>{
+      if(stat(r)){r.vatOff=taxC?r.tax0:Math.round(r.sub*12/112);r.off20=Math.round((r.sub-r.vatOff)*20/100);r.est=r.vatOff+r.off20;r.tax=0;}
+      else r.tax=r.kind==='ord'&&r.sub?Math.round(r.tax0*(r.sub-r.od)/r.sub):r.tax0;});
+  }else{
+    // Tax-exclusive. Tax is worked out on each person's amount after an ordinary discount.
+    // Senior / PWD: no tax on their share, and 20% off their items.
+    const taxable=rows.map(r=>stat(r)?0:r.sub-r.od);
+    const tot=taxable.reduce((a,b)=>a+b,0);
+    const t=S.taxMode==='pct'?(tot===sub?taxC:Math.round(taxC*tot/(sub||1))):toCents(S.tax);
+    apportion(t,taxable).forEach((x,i)=>{rows[i].tax=x});
+    var taxBase=taxable.reduce((a,b)=>a+b,0);
+    rows.forEach(r=>{if(stat(r)){r.vatOff=r.tax0;r.off20=Math.round(r.sub*20/100);r.est=r.off20;}});
+  }
+  // A Senior / PWD discount printed on the receipt replaces the estimate, shared by the cardholders' orders.
+  const holders=rows.filter(r=>stat(r)&&r.sub);
   const estC=holders.reduce((a,r)=>a+r.est,0), recC=toCents(S.disc);
   const fromReceipt=recC>0&&holders.length>0;
   if(fromReceipt)apportion(recC,holders.map(r=>r.sub)).forEach((c,i)=>holders[i].disc=c);
   else holders.forEach(r=>r.disc=r.est);
-  const discC=holders.reduce((a,r)=>a+r.disc,0);
+  rows.forEach(r=>{if(r.kind==='ord')r.disc=r.od;});
+  const discC=rows.reduce((a,r)=>a+r.disc,0), statC=holders.reduce((a,r)=>a+r.disc,0);
+  const taxOut=rows.reduce((a,r)=>a+r.tax,0);
   const svcShares=apportion(svcC,rows.map(r=>r.sub));
-  // Each person pays their items, less any SC/PWD discount, plus their service charge share,
+  // Each person pays their items, less their own discount, plus their service charge share,
   // plus their tax share only when tax is added on top.
   rows.forEach((r,i)=>{r.svc=svcShares[i];r.pct=sub?r.sub/sub*100:0;r.total=r.sub-r.disc+(incl?0:r.tax)+r.svc});
-  const grand=sub-discC+(incl?0:taxC)+svcC;
-  return {rows,sub,net,qty,incl,taxC,svcC,grand,unassigned,discC,estC,recC,fromReceipt,holders:holders.length};
+  const grand=rows.reduce((a,r)=>a+r.total,0);
+  return {rows,sub,net,qty,incl,taxBase:incl?sub:taxBase,taxC:taxOut,tax0:taxC,svcC,grand,unassigned,discC,statC,estC,recC,fromReceipt,holders:holders.length};
 }
 
 /* ---- Analytics events (counts and choices only; no names or amounts) ---- */
@@ -520,55 +580,74 @@ function watchSplit(){ // one "bill split" per visit, once the bill has 2+ peopl
   if(tracked.kkb_bill_split)return;clearTimeout(splitTimer);
   splitTimer=setTimeout(()=>{const R=calc();const priced=S.items.filter(i=>toCents(i.price)>0).length;
     if(S.people.length>=2&&priced>=1&&R.sub>0)trackOnce('kkb_bill_split',{people_count:S.people.length,item_count:priced,
-      scpwd_used:S.people.some(p=>p.card)?'yes':'no',tax_mode:S.taxMode,tax_type:S.taxIncl,service_mode:S.svcMode,currency:S.curCode});},3000);
+      scpwd_used:S.people.some(p=>['sc','pwd'].includes(dtypeOf(p)))?'yes':'no',discount_used:S.people.some(p=>dtypeOf(p)==='ord')?'yes':'no',tax_mode:S.taxMode,tax_type:S.taxIncl,country:S.country,rounding:S.rounding,service_mode:S.svcMode,currency:S.curCode});},3000);
 }
 function drawResults(){
   watchSplit();
   const R=calc();
-  $('rs-sub').textContent=money(R.sub);$('rs-taxv').textContent=money(R.taxC);$('rs-svcv').textContent=money(R.svcC);$('rs-grand').textContent=money(R.grand);
+  $('rs-taxl').textContent=taxName();$('rs-sub').textContent=money(R.sub);$('rs-taxv').textContent=money(R.taxC);$('rs-svcv').textContent=money(R.svcC);$('rs-grand').textContent=money(R.grand);
   $('rs-subp').textContent=R.qty?R.qty+' item'+(R.qty===1?'':'s')+(R.incl?', tax included':''):'';
   $('rs-disctile').hidden=!R.discC;$('rs-discv').textContent='−'+money(R.discC);
-  $('rs-discsrc').textContent=R.discC?(R.fromReceipt?'from receipt':'estimated'):'';
-  $('rs-discest').textContent=!R.holders?'Tick SC/PWD beside a name first.':(R.estC?'We estimate: '+money(R.estC)+(R.fromReceipt?' (using the receipt amount instead)':''):'Assign items to the cardholder to estimate.');
-  $('rs-scsum').textContent=R.discC?'−'+money(R.discC):(R.holders?R.holders+' cardholder'+(R.holders>1?'s':''):'');
+  $('rs-discsrc').textContent=R.statC?(R.fromReceipt?'Senior / PWD from receipt':'Senior / PWD estimated'):'';
+  $('rs-discest').textContent=!R.holders?(S.people.some(p=>['sc','pwd'].includes(dtypeOf(p)))?'Assign items to the cardholder to estimate.':'Tick SC/PWD beside a name first.'):('We estimate: '+money(R.estC)+(R.fromReceipt?' (using the receipt amount instead)':''));
+  $('rs-scsum').textContent=R.statC?'−'+money(R.statC):(R.holders?R.holders+' cardholder'+(R.holders>1?'s':''):'');
   const pctOf=c=>R.sub?(c/R.sub*100).toFixed(2)+'%':'—';
-  $('rs-taxp').textContent=R.taxC&&R.sub?(R.incl?'already in the prices, not added':pctOf(R.taxC)+' of subtotal, added'):'';
+  $('rs-taxp').textContent=R.taxC&&R.sub?(R.incl?'already in the prices, not added':'added'+(R.holders?', Senior / PWD exempt':'')):'';
   $('rs-svcp').textContent=R.svcC&&R.sub?(R.incl&&R.taxC?(R.net?(R.svcC/R.net*100).toFixed(2)+'%':'—')+' of the amount before tax':pctOf(R.svcC)+' of subtotal'):'';
   const eq=(mode,c)=>!c||!R.sub?'':(mode==='pct'?'= '+money(c)+' of '+money(R.sub):'= '+pctOf(c)+' of the '+money(R.sub)+' subtotal');
-  $('rs-taxeq').textContent=!R.taxC||!R.sub?'':R.incl?'= '+money(R.taxC)+' already included in the '+money(R.sub)+' subtotal':eq(S.taxMode,R.taxC);
+  $('rs-taxeq').textContent=!R.taxC||!R.sub?'':R.incl?'= '+money(R.taxC)+' already included in the prices':(S.taxMode==='pct'?'= '+money(R.taxC)+' on '+money(R.taxBase)+(R.taxBase!==R.sub?' (after discounts, Senior / PWD exempt)':''):eq(S.taxMode,R.taxC));
   $('rs-svceq').textContent=!R.svcC||!R.sub?'':R.incl&&R.taxC?(S.svcMode==='pct'?'= '+money(R.svcC)+' of '+money(R.net)+' (the amount before tax)':'= '+(R.svcC/R.net*100).toFixed(2)+'% of '+money(R.net)+' (the amount before tax)'):eq(S.svcMode,R.svcC);
   const max=Math.max(1,...R.rows.map(r=>r.pct));
   const notes=[];
   if(R.unassigned)notes.push(`${money(R.unassigned)} of items isn't assigned to anyone yet, so it's left out.`);
-  if(R.recC&&!R.holders)notes.push('The receipt discount is ignored until someone is ticked SC/PWD.');
+  if(R.recC&&!R.holders)notes.push('The Senior / PWD discount on the receipt is ignored until someone is ticked SC/PWD.');
   if(R.incl&&R.taxC>R.sub&&R.sub)notes.push('The tax entered is more than the item prices. With tax-inclusive prices, enter the tax shown on the receipt or the tax rate.');
   if((R.taxC||R.svcC)&&!R.sub)notes.push(`The ${R.taxC&&R.svcC?'tax and service charge':R.taxC?'tax':'service charge'} can't be shared until items have prices and people ticked.`);
   $('rs-out').innerHTML=R.rows.map(r=>`<div class="p">
-    <div class="head"><b>${r.p.card?CARD_ICON:PERSON_ICON}${esc(nameOf(r.p))}${r.p.card?' <span class="tag">SC/PWD</span>':''}</b><strong>${money(r.total)}</strong></div>
+    <div class="head"><b>${stat(r)?CARD_ICON:PERSON_ICON}${esc(nameOf(r.p))}${TAGS[r.kind]?` <span class="tag">${TAGS[r.kind]}</span>`:''}</b><strong>${money(r.total)}</strong></div>
     <div class="share"><em>${r.pct.toFixed(2)}%</em> of the order <span>(${money(r.sub)} of ${money(R.sub)})</span></div>
     <div class="bar"><i style="width:${(r.pct/max*100).toFixed(1)}%"></i></div>
-    <div class="math">${[r.disc?`<span class="save">Senior / PWD discount: −${money(r.disc)}</span>`:'',R.taxC?(R.incl?`Tax included in their items: ${money(r.tax)}`:`Tax share: ${money(r.tax)}`):'',R.svcC?`Service charge share: ${money(r.svc)}`:''].filter(Boolean).join('<br>')}</div>
+    <div class="math">${[discLine(r,R),(R.tax0||R.taxC)?(stat(r)?`${esc(taxName())}-exempt (Senior / PWD)`:R.incl?`${esc(taxName())} included in their items: ${money(r.tax)}`:`${esc(taxName())} share: ${money(r.tax)}`):'',R.svcC?`Service charge share: ${money(r.svc)}`:''].filter(Boolean).join('<br>')}</div>
     ${r.lines.length?`<details><summary>Show items</summary><ul>${r.lines.map(l=>`<li>${l}</li>`).join('')}</ul></details>`:''}
   </div>`).join('')+notes.map(n=>`<p class="warn">${n}</p>`).join('');
   return R;
 }
 
+const TAGS={sc:'SC/PWD',ord:'Discount'};
+const stat=r=>r.kind==='sc'||r.kind==='pwd';
+// "Senior citizen discount: −₱578.57 (VAT ₱86.79 taken out, then 20% off ₱723.21)"
+function discLine(r,R){
+  if(!r.disc)return '';
+  if(r.kind==='ord'){const v=String(r.p.dval||'').trim();return `<span class="save">Discount${/%/.test(v)?' ('+esc(v.replace(/\s/g,''))+')':''}: −${money(r.disc)}</span>`;}
+  const name='Senior / PWD discount';
+  const how=R.fromReceipt?' (from the receipt)':R.incl?` (${esc(taxName())} ${money(r.vatOff)} taken out, then 20% off ${money(r.sub-r.vatOff)})`:` (20% off ${money(r.sub)}, no ${esc(taxName())})`;
+  return `<span class="save">${name}: −${money(r.disc)}${how}</span>`;
+}
 function syncFields(){
-  $('rs-taxmode').value=S.taxMode;$('rs-tax').value=S.tax;
+  if(document.activeElement!==$('rs-tax'))$('rs-tax').value=S.tax;
+  if(document.activeElement!==$('rs-taxname'))$('rs-taxname').value=S.taxName||'';
+  $('rs-country').value=pending||S.country||'PH';$('rs-pricing').value=S.taxIncl;$('rs-rounding').value=S.rounding||'line';
+  const c=COUNTRIES[pending];
+  $('rs-cpanel').innerHTML=c?`<div class="note"><b>Use the usual ${esc(c.name)} setup?</b> ${c.cur?esc(c.cur)+', ':''}${esc(c.tax)} ${c.rate?esc(c.rate)+'%':'(enter the rate)'}, prices ${c.pricing==='incl'?'include':'don\'t include'} tax. ${esc(c.note)}
+    <div class="row"><button class="pri" id="rs-applyc">Use these settings</button><button id="rs-keepc">Keep my current settings</button></div></div>`:'';
+  if(pending)$('rs-setfold').open=true;
+  setSummary();
   if(!S.curCode||(S.curCode!=='other'&&!CURRENCIES[S.curCode]))S.curCode=Object.keys(CURRENCIES).find(k=>CURRENCIES[k]===S.cur)||'other';
   $('rs-curcode').value=S.curCode;$('rs-cur').hidden=S.curCode!=='other';$('rs-cur').value=S.cur;
-  root.querySelectorAll('input[name="rs-taxincl"]').forEach(r=>r.checked=r.value===S.taxIncl);
   $('rs-taxhelp').textContent=isIncl()?'Tax is already included in the item prices. It won\'t be added again.':'Tax will be added to the item prices.';
   $('rs-itemhint').textContent=isIncl()?'Enter each line\'s price as printed on the receipt.':'Enter each line\'s price before tax.';
-  $('rs-taxlbl').textContent=S.taxMode==='pct'?'Tax rate (%)':(isIncl()?'Tax amount shown on receipt':'Tax amount');
   $('rs-svcmode').value=S.svcMode;$('rs-svc').value=S.svc;$('rs-disc').value=S.disc||'';
   $('rs-svclbl').textContent=S.svcMode==='pct'?'Service charge rate (%)':'Service charge amount';
-  $('rs-tax').placeholder=S.taxMode==='pct'?'e.g. 12':'0.00';
   $('rs-svc').placeholder=S.svcMode==='pct'?'e.g. 10':'0.00';
 }
+function setSummary(){const n=(COUNTRIES[S.country]||COUNTRIES.XX).name;
+  $('rs-setsum').textContent=`${n} · ${(S.cur||'').trim()} · ${taxName()} ${String(S.tax||'').trim()||'?'}% ${isIncl()?'in prices':'added'}`;}
+function applyCountry(code){const c=COUNTRIES[code];
+  S.country=code;S.taxName=c.tax;S.tax=c.rate;S.taxMode='pct';S.taxIncl=c.pricing;S.rounding=c.rounding;
+  if(c.cur){S.curCode=c.cur;S.cur=CURRENCIES[c.cur];}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function drawAll(){drawPeople();drawItems();syncFields();drawResults();save()}
-function autoOpen(){if(S.people.some(p=>p.card)||toCents(S.disc))$('rs-scfold').open=true}
+function autoOpen(){if(S.people.some(p=>['sc','pwd'].includes(dtypeOf(p)))||toCents(S.disc))$('rs-scfold').open=true}
 function refreshLine(it){const l=root.querySelector(`[data-lt="${it.id}"]`);if(l)l.textContent=lineText(it);}
 function refreshWarn(it){const w=root.querySelector(`[data-warn="${it.id}"]`);if(w)w.textContent=!it.who.length&&toCents(it.price)?'Tick at least one person for this item.':''}
 
@@ -578,7 +657,9 @@ root.addEventListener('input',e=>{
   else if(d.in){const it=item(d.in);if(!it)return;it.name=t.value;}
   else if(d.ip){const it=item(d.ip);if(!it)return;it.price=t.value;refreshWarn(it);refreshLine(it);}
   else if(d.iq){const it=item(d.iq);if(!it)return;it.qty=t.value;refreshLine(it);}
-  else if(t.id==='rs-tax')S.tax=t.value;
+  else if(d.pv){const p=person(d.pv);if(!p)return;p.dval=t.value;}
+  else if(t.id==='rs-tax'){S.tax=t.value;setSummary();}
+  else if(t.id==='rs-taxname'){S.taxName=t.value;setSummary();}
   else if(t.id==='rs-cur')S.cur=t.value;
   else if(t.id==='rs-svc')S.svc=t.value;
   else if(t.id==='rs-disc')S.disc=t.value;
@@ -587,11 +668,16 @@ root.addEventListener('input',e=>{
 });
 root.addEventListener('change',e=>{
   const t=e.target;
-  if(t.name==='rs-taxincl'){S.taxIncl=t.value;track('kkb_entry_mode',{field:'tax_type',mode:t.value});syncFields();drawItems();drawResults();save();return;}
-  if(t.dataset.card){const p=person(t.dataset.card);if(!p)return;p.card=t.checked;if(t.checked)trackOnce('kkb_scpwd_used');if(t.checked)$('rs-scfold').open=true;drawResults();save();return;}
+  if(t.id==='rs-country'){pending=t.value===S.country?null:t.value;syncFields();return;}
+  if(t.id==='rs-pricing'){S.taxIncl=t.value;track('kkb_entry_mode',{field:'tax_type',mode:t.value});syncFields();drawResults();save();return;}
+  if(t.id==='rs-rounding'){S.rounding=t.value;track('kkb_entry_mode',{field:'rounding',mode:t.value});syncFields();drawResults();save();return;}
+  if(t.dataset.pd){const p=person(t.dataset.pd);if(!p)return;p.dtype=t.checked?t.value:'none';delete p.card;
+    root.querySelectorAll(`input[data-pd="${p.id}"]`).forEach(c=>{c.checked=c.value===p.dtype;});
+    const v=$('pv-'+p.id);if(v)v.hidden=p.dtype!=='ord';
+    track('kkb_discount_type',{type:p.dtype==='sc'?'sc_pwd':p.dtype});if(p.dtype==='sc'){trackOnce('kkb_scpwd_used');$('rs-scfold').open=true;}
+    drawResults();save();if(p.dtype==='ord'&&v)setTimeout(()=>v.focus(),0);return;}
   if(t.dataset.w){const it=item(t.dataset.w);if(!it)return;const id=+t.value;
     it.who=t.checked?[...new Set([...it.who,id])]:it.who.filter(x=>x!==id);refreshWarn(it);drawResults();save();}
-  else if(t.id==='rs-taxmode'){S.taxMode=t.value;track('kkb_entry_mode',{field:'tax',mode:t.value});syncFields();drawResults();save();}
   else if(t.id==='rs-svcmode'){S.svcMode=t.value;track('kkb_entry_mode',{field:'service',mode:t.value});syncFields();drawResults();save();}
   else if(t.id==='rs-curcode'){S.curCode=t.value;track('kkb_currency_change',{currency:t.value});if(t.value!=='other')S.cur=CURRENCIES[t.value];syncFields();drawItems();drawResults();save();if(t.value==='other')$('rs-cur').focus();}
 });
@@ -603,13 +689,15 @@ root.addEventListener('click',e=>{
   else if(d.all){const it=item(d.all);if(!it)return;const all=S.people.length&&S.people.every(p=>it.who.includes(p.id));it.who=all?[]:S.people.map(p=>p.id);drawItems();drawResults();save();const nb=root.querySelector(`[data-all="${it.id}"]`);if(nb)nb.focus();}
   else if(b.id==='rs-addp'){S.people.push({id:++uid,name:''});drawAll();$('rs-people').querySelector('.row:last-child input').focus();}
   else if(b.id==='rs-addi'){S.items.push({id:++uid,name:'',qty:'1',price:'',who:[]});drawAll();$('rs-items').querySelector('.item:last-child input').focus();}
-  else if(b.id==='rs-reset'){track('kkb_start_over');const c=S.cur,k=S.curCode,ti=S.taxIncl,tm=S.taxMode,tx=S.tax;S=blank(c);S.curCode=k;S.taxMode=tm;if(tm==='pct')S.tax=tx;drawAll();$('rs-msg').textContent='';}
+  else if(b.id==='rs-reset'){track('kkb_start_over');const keep={cur:S.cur,curCode:S.curCode,country:S.country,taxName:S.taxName,taxIncl:S.taxIncl,rounding:S.rounding,taxMode:S.taxMode,tax:S.tax};S=Object.assign(blank(),keep);drawAll();$('rs-msg').textContent='';}
+  else if(b.id==='rs-applyc'){track('kkb_country_setup',{country:pending});applyCountry(pending);pending=null;drawAll();const cb=$('rs-country-btn');if(cb)cb.focus();}
+  else if(b.id==='rs-keepc'){S.country=pending;pending=null;syncFields();save();const cb=$('rs-country-btn');if(cb)cb.focus();}
   else if(b.id==='rs-copy'){track('kkb_copy_summary');copySummary();}
 });
 
 function copySummary(){
   const R=calc();
-  const txt='KKB Calculator — The Rotary Way\n'+R.rows.map(r=>`${nameOf(r.p)}${r.p.card?' (SC/PWD)':''}: ${money(r.total)} (items ${money(r.sub)}${r.disc?` − SC/PWD ${money(r.disc)}`:''}${R.taxC?(R.incl?` incl. tax ${money(r.tax)}`:` + tax ${money(r.tax)}`):''}${R.svcC?` + service ${money(r.svc)}`:''})`).join('\n')+`\nTotal: ${money(R.grand)}`;
+  const txt='KKB Calculator — The Rotary Way\n'+R.rows.map(r=>`${nameOf(r.p)}${TAGS[r.kind]?` (${TAGS[r.kind]})`:''}: ${money(r.total)} (items ${money(r.sub)}${r.disc?` − ${r.kind==='ord'?'discount':TAGS[r.kind]+' discount'} ${money(r.disc)}`:''}${(R.tax0||R.taxC)?(stat(r)?', tax-exempt':R.incl?` incl. tax ${money(r.tax)}`:` + tax ${money(r.tax)}`):''}${R.svcC?` + service ${money(r.svc)}`:''})`).join('\n')+`\nTotal: ${money(R.grand)}`;
   const ok=()=>$('rs-msg').textContent='Summary copied.';
   const fallback=()=>{try{const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.position='absolute';ta.style.left='-9999px';document.body.appendChild(ta);ta.select();const done=document.execCommand('copy');ta.remove();done?ok():$('rs-msg').textContent='Copy was blocked here; select the results instead.'}catch(e){$('rs-msg').textContent='Copy was blocked here; select the results instead.'}};
   try{navigator.clipboard?navigator.clipboard.writeText(txt).then(ok,fallback):fallback()}catch(e){fallback()}
@@ -703,11 +791,12 @@ function makeDropdown(sel){
 function closeAll(except){dropdowns.forEach(d=>{if(d.wrap!==except)d.close(false);});}
 function refreshDropdowns(){dropdowns.forEach(d=>d.label());}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#receipt-split .dd'))closeAll();});
-['rs-taxmode','rs-svcmode','rs-curcode'].forEach(id=>makeDropdown($(id)));
+['rs-country','rs-curcode','rs-pricing','rs-rounding','rs-svcmode'].forEach(id=>makeDropdown($(id)));
+
 const _syncFields=syncFields;syncFields=function(){_syncFields();refreshDropdowns();};
 (function start(){
   try{const s=JSON.parse(localStorage.getItem(KEY));
-    if(s&&Array.isArray(s.people)&&Array.isArray(s.items)){S=Object.assign(blank(),s);if(!s.taxIncl){S.taxIncl='incl';S.taxMode=s.taxMode||'amt';}}}catch(e){}
+    if(s&&Array.isArray(s.people)&&Array.isArray(s.items)){S=Object.assign(blank(),s);if(!s.taxIncl)S.taxIncl='incl';if(!s.country)S.country='PH';if(!s.taxName)S.taxName='VAT';if(!s.rounding)S.rounding='line';if(s.taxMode!=='pct'){S.taxMode='pct';S.tax='12';}S.people.forEach(p=>{if(p.card&&!p.dtype)p.dtype='sc';if(p.dtype==='pwd')p.dtype='sc';delete p.card;});}}catch(e){}
   uid=Math.max(0,...S.people.map(p=>p.id),...S.items.map(i=>i.id));
   drawAll();autoOpen();
 })();
