@@ -648,6 +648,8 @@ function applyCountry(code){const c=COUNTRIES[code];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function drawAll(){drawPeople();drawItems();syncFields();drawResults();save()}
 function autoOpen(){if(S.people.some(p=>['sc','pwd'].includes(dtypeOf(p)))||toCents(S.disc))$('rs-scfold').open=true}
+// Open the Senior / PWD section while someone is SC/PWD; close it again once nobody is (unless a receipt discount is typed in it)
+function scFold(){const f=$('rs-scfold');if(S.people.some(p=>['sc','pwd'].includes(dtypeOf(p))))f.open=true;else if(!toCents(S.disc))f.open=false;}
 function refreshLine(it){const l=root.querySelector(`[data-lt="${it.id}"]`);if(l)l.textContent=lineText(it);}
 function refreshWarn(it){const w=root.querySelector(`[data-warn="${it.id}"]`);if(w)w.textContent=!it.who.length&&toCents(it.price)?'Tick at least one person for this item.':''}
 
@@ -674,7 +676,7 @@ root.addEventListener('change',e=>{
   if(t.dataset.pd){const p=person(t.dataset.pd);if(!p)return;p.dtype=t.checked?t.value:'none';delete p.card;
     root.querySelectorAll(`input[data-pd="${p.id}"]`).forEach(c=>{c.checked=c.value===p.dtype;});
     const v=$('pv-'+p.id);if(v)v.hidden=p.dtype!=='ord';
-    track('kkb_discount_type',{type:p.dtype==='sc'?'sc_pwd':p.dtype});if(p.dtype==='sc'){trackOnce('kkb_scpwd_used');$('rs-scfold').open=true;}
+    track('kkb_discount_type',{type:p.dtype==='sc'?'sc_pwd':p.dtype});if(p.dtype==='sc')trackOnce('kkb_scpwd_used');scFold();
     drawResults();save();if(p.dtype==='ord'&&v)setTimeout(()=>v.focus(),0);return;}
   if(t.dataset.w){const it=item(t.dataset.w);if(!it)return;const id=+t.value;
     it.who=t.checked?[...new Set([...it.who,id])]:it.who.filter(x=>x!==id);refreshWarn(it);drawResults();save();}
@@ -684,7 +686,7 @@ root.addEventListener('change',e=>{
 root.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!root.contains(b))return;
   const d=b.dataset;
-  if(d.delp){S.people=S.people.filter(p=>p.id!==+d.delp);S.items.forEach(i=>i.who=i.who.filter(x=>x!==+d.delp));drawAll();}
+  if(d.delp){S.people=S.people.filter(p=>p.id!==+d.delp);S.items.forEach(i=>i.who=i.who.filter(x=>x!==+d.delp));drawAll();scFold();}
   else if(d.deli){S.items=S.items.filter(i=>i.id!==+d.deli);drawAll();}
   else if(d.all){const it=item(d.all);if(!it)return;const all=S.people.length&&S.people.every(p=>it.who.includes(p.id));it.who=all?[]:S.people.map(p=>p.id);drawItems();drawResults();save();const nb=root.querySelector(`[data-all="${it.id}"]`);if(nb)nb.focus();}
   else if(b.id==='rs-addp'){S.people.push({id:++uid,name:''});drawAll();$('rs-people').querySelector('.row:last-child input').focus();}
