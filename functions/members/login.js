@@ -226,20 +226,52 @@ function showLoginPage(url, error = "") {
     }
 
     .login-button {
+      position: relative;
+      isolation: isolate;
       width: 100%;
       margin-top: 26px;
       padding: 14px;
       border: 0;
-      border-radius: 9px;
-      background: #049393;
+      border-radius: 999px;
+      background: radial-gradient(120% 90% at 50% 0%, #4fe3e3 0%, rgba(79,227,227,0) 55%), linear-gradient(180deg, #0fb9b9 0%, #049393 60%, #037a7a 100%);
+      box-shadow: inset 0 2px 0 rgba(255,255,255,.55), inset 0 -4px 0 rgba(0,0,0,.16), 0 8px 18px -6px rgba(0,80,80,.35);
       color: white;
       font-size: 16px;
       font-weight: 700;
       cursor: pointer;
+      transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
+    }
+
+    .login-button::before,
+    .google-login::before {
+      content: "";
+      position: absolute;
+      left: 12%;
+      right: 12%;
+      top: 3px;
+      height: 40%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,0));
+      pointer-events: none;
+      z-index: -1;
     }
 
     .login-button:hover {
-      background: #037878;
+      background: radial-gradient(120% 90% at 50% 0%, #4fe3e3 0%, rgba(79,227,227,0) 55%), linear-gradient(180deg, #11c4c4 0%, #05a0a0 60%, #037a7a 100%);
+      transform: translateY(-2px);
+      filter: brightness(1.04);
+    }
+
+    .login-button:active,
+    .google-login:active {
+      transform: translateY(2px);
+      box-shadow: inset 0 3px 6px rgba(0,0,0,.2), 0 2px 4px rgba(0,80,80,.2);
+    }
+
+    .login-button:focus-visible,
+    .google-login:focus-visible {
+      outline: 3px solid #E8A93B;
+      outline-offset: 3px;
     }
 
     /* ========================================
@@ -272,20 +304,29 @@ function showLoginPage(url, error = "") {
       align-items: center;
       justify-content: center;
       gap: 10px;
+      position: relative;
+      isolation: isolate;
       width: 100%;
       padding: 13px 14px;
-      border: 1px solid #cfeaea;
-      border-radius: 9px;
-      background: #ffffff;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffffff 0%, #f1fbfb 60%, #e3f4f4 100%);
+      box-shadow: inset 0 2px 0 #fff, inset 0 -3px 0 rgba(4,147,147,.15), 0 0 0 2px #9fdede, 0 6px 14px -6px rgba(0,80,80,.25);
       color: #0b2b2e;
       text-decoration: none;
       font-size: 16px;
       font-weight: 600;
+      transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
     }
 
     .google-login:hover {
-      background: #f6fbfb;
-      border-color: #b9dada;
+      transform: translateY(-2px);
+      filter: brightness(1.04);
+      box-shadow: inset 0 2px 0 #fff, inset 0 -3px 0 rgba(4,147,147,.15), 0 0 0 2px #00cccc, 0 8px 16px -6px rgba(0,80,80,.3);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .login-button, .google-login { transition: none; transform: none !important; }
     }
 
     .google-icon {
