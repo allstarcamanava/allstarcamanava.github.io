@@ -583,6 +583,19 @@ collections:
             name: "label"
             widget: "markdown"
             required: false
+            hint: "Start with a short title as a heading (### Title), then one or two short paragraphs in normal text."
+
+          - label: "Detail Line"
+            name: "meta"
+            widget: "string"
+            required: false
+            hint: "Optional. A short line under the text, for example Inaugural annual · Interactive flipbook"
+
+          - label: "Button Text"
+            name: "button_text"
+            widget: "string"
+            required: false
+            hint: "Optional. The button label, for example Open PAMANA. Shows Read More when empty."
 
       - name: "club_team"
         label: "Club Team (About Page)"

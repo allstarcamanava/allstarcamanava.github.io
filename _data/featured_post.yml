@@ -2,10 +2,12 @@ enabled: true
 url: /announcement/2026/08/24/pamana.html
 number: Featured
 card_title: Featured
-thumbnail: /assets/images/bulletins/pamana_thumbnail.webp
-label: >-
-  ### PAMANA: The All Star Annual 2026-2027 is the inaugural annual collection
-  of the Rotary E-Club of All Star CAMANAVA, capturing the people, stories,
-  service, fellowship, and moments that shaped the Rotary year.
+thumbnail: /assets/images/bulletins/pamana-card.webp
+label: |-
+  ### PAMANA: The All Star Annual 2026–2027
 
-  ##### Inspired by the Filipino spirit of heritage and continuity, PAMANA brings together a year of memories and milestones, celebrating what was shared, created, and passed forward.
+  The club's first annual collection: the people, stories, service and fellowship that shaped the Rotary year.
+
+  Inspired by the Filipino spirit of heritage and continuity, PAMANA brings together a year of memories and milestones, celebrating what was shared, created, and passed forward.
+meta: Inaugural annual · Interactive flipbook
+button_text: Open PAMANA

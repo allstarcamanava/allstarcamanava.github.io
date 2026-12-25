@@ -66,45 +66,44 @@ permalink: /
 
       <div class="side-stack">
 
-          <div class="stat-card">
-            {% assign featured_post = site.posts | where: "url", site.data.featured_post.url | first %}
-            {% if site.data.featured_post.enabled and featured_post %}
+          {% assign featured_post = site.posts | where: "url", site.data.featured_post.url | first %}
+          {% if site.data.featured_post.enabled and featured_post %}
+            {%- comment -%}
+              The whole card opens the featured post. Its content (badge, picture,
+              text, detail line and button label) is set in Decap under Featured Post.
+            {%- endcomment -%}
+            <a href="{{ featured_post.url | relative_url }}" class="stat-card featured-card">
               {% if site.data.featured_post.thumbnail %}
-                <a href="{{ featured_post.url | relative_url }}" class="featured-post-image">
+                <span class="featured-post-image">
                   <img
                     src="{% if site.data.featured_post.thumbnail contains '://' %}{{ site.data.featured_post.thumbnail }}{% else %}{{ site.data.featured_post.thumbnail | relative_url }}{% endif %}"
-                    alt="{{ featured_post.title | escape }}"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
                   >
-                </a>
+                </span>
               {% endif %}
-
+              {% if site.data.featured_post.card_title %}
+                <span class="featured-badge">{{ site.data.featured_post.card_title }}</span>
+              {% endif %}
+              <span class="featured-text">
+                {{ site.data.featured_post.label | markdownify }}
+              </span>
+              {% if site.data.featured_post.meta %}
+                <span class="featured-meta">{{ site.data.featured_post.meta }}</span>
+              {% endif %}
+              <span class="featured-go">{{ site.data.featured_post.button_text | default: "Read More" }} <span aria-hidden="true">→</span></span>
+            </a>
+          {% elsif site.data.featured_post.enabled %}
+            <div class="stat-card">
               <div class="num">
                 {{ site.data.featured_post.card_title }}
               </div>
-
-              <div class="lbl">
-                <a href="{{ featured_post.url | relative_url }}" class="featured-post-title">
-                  {{ site.data.featured_post.label | markdownify }}
-                </a>
-              </div>
-
-              <a href="{{ featured_post.url | relative_url }}" class="featured-post-link">
-                Read More
-              </a>
-
-            {% else %}
-
-              <div class="num">
-                {{ site.data.featured_post.card_title }}
-              </div>
-
               <div class="lbl">
                 {{ site.data.featured_post.label | markdownify }}
               </div>
-
-            {% endif %}
-
-          </div>          
+            </div>
+          {% endif %}
 
         {% if site.data.featured_youtube.enabled %}
 
@@ -217,6 +216,24 @@ permalink: /
 </section>
 
 
+
+<style>
+  .featured-card { display: flex; flex-direction: column; gap: 12px; text-decoration: none; color: #fff; overflow: hidden;
+    background: linear-gradient(150deg, #026b6b 0%, #037a7a 45%, #049393 100%);
+    transition: transform .25s ease, box-shadow .25s ease; }
+  .featured-card:hover { transform: translateY(-5px); box-shadow: 0 20px 38px -18px rgba(0,60,60,.6); }
+  .featured-card:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .featured-card .featured-post-image { margin: -26px -26px 4px; background: #fff; display: block; border-radius: var(--radius) var(--radius) 0 0; overflow: hidden; }
+  .featured-card .featured-post-image img { display: block; width: 100%; height: auto; max-height: 300px; object-fit: contain; transition: transform .4s ease; }
+  .featured-card:hover .featured-post-image img { transform: scale(1.03); }
+  .featured-badge { align-self: flex-start; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.45); color: #fff; font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; }
+  .featured-text h1, .featured-text h2, .featured-text h3 { font-family: 'Fraunces', serif; font-size: 1.45rem; line-height: 1.2; margin: 0 0 10px; color: #fff; }
+  .featured-text p { margin: 0 0 8px; font-size: .95rem; line-height: 1.55; color: #ecfbfb; }
+  .featured-text p:last-child { margin-bottom: 0; }
+  .featured-meta { font-size: .82rem; font-weight: 600; color: #bff3f3; }
+  .featured-go { align-self: flex-start; margin-top: 4px; font-weight: 700; color: #037a7a; padding: 10px 20px; border-radius: 999px; background: linear-gradient(180deg,#fff 0%,#f1fbfb 60%,#e3f4f4 100%); box-shadow: inset 0 2px 0 #fff, inset 0 -3px 0 rgba(4,147,147,.18), 0 6px 14px -6px rgba(0,0,0,.35); }
+  @media (prefers-reduced-motion: reduce) { .featured-card, .featured-card .featured-post-image img { transition: none; } .featured-card:hover, .featured-card:hover .featured-post-image img { transform: none; } }
+</style>
 <section class="block tight alt-surface">
   <div class="container">
     <div class="block-head">
@@ -298,6 +315,7 @@ permalink: /
   .home-action-text span { color: #4C6C6E; }
   .home-action-buttons, .home-join-buttons { display: flex; gap: 12px; flex-wrap: wrap; }
   .btn-outline-candy { background: linear-gradient(180deg,#fff 0%,#f1fbfb 60%,#e3f4f4 100%); color: #037a7a; border-radius: 999px; box-shadow: inset 0 2px 0 #fff, 0 0 0 2px #9fdede, 0 6px 14px -6px rgba(0,80,80,.25); }
+  .btn.btn-outline-candy:hover { color: #025f5f; background: linear-gradient(180deg,#e9fbfb 0%,#c9f0f0 60%,#ade6e6 100%); box-shadow: inset 0 2px 0 rgba(255,255,255,.8), 0 0 0 2px #00cccc, 0 8px 16px -6px rgba(0,80,80,.35); }
   .home-stats { list-style: none; margin: 20px 0 0; padding: 18px 0 0; border-top: 1px dashed var(--line); display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
   .home-stats li { display: flex; flex-direction: column; align-items: center; text-align: center; }
   .home-stat-num { font-family: 'Fraunces', serif; font-weight: 700; font-size: 1.9rem; color: #037a7a; line-height: 1.1; }
