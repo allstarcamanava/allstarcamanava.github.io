@@ -1,0 +1,17 @@
+<div class="history-item">
+  <div class="history-dot">
+    {{ include.milestone.number }}
+  </div>
+  <div class="history-content">
+    {% if include.milestone.title %}
+      <h4>
+        {{ include.milestone.title }}
+      </h4>
+    {% endif %}
+    {% if include.milestone.description %}
+      <div>
+        {{ include.milestone.description | markdownify }}
+      </div>
+    {% endif %}
+  </div>
+</div>

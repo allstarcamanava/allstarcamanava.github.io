@@ -277,31 +277,107 @@ permalink: /about/
         </div>
       {% endif %}
     </div>
-    {% if site.data.about.history.milestones %}
-      <div class="history-track">
-        {% for milestone in site.data.about.history.milestones %}
-          <div class="history-item">
-            <div class="history-dot">
-              {{ milestone.number }}
-            </div>
-            <div class="history-content">
-              {% if milestone.title %}
-                <h4>
-                  {{ milestone.title }}
-                </h4>
+    {% assign milestones = site.data.about.history.milestones %}
+    {% if milestones %}
+      {%- comment -%}
+        Milestones are grouped by Rotary Year (July to June), newest year first,
+        like the E-Bulletin Files page. Each milestone's "rotary_year" (for example
+        2025-2026) picks its group; within a year they keep their order in the list.
+        The current Rotary Year starts open (see the script below). Milestones with
+        no Rotary Year are listed after the years.
+      {%- endcomment -%}
+      {% assign ms_years = milestones | map: "rotary_year" | compact | uniq | sort | reverse %}
+      <div class="milestone-years">
+        {% for ry in ms_years %}
+          {% assign ry_items = milestones | where: "rotary_year", ry %}
+          {% assign ry_start = ry | split: "-" | first %}
+          {% assign ry_end = ry | split: "-" | last %}
+          {% capture ry_label %}RY {{ ry_start }}–{{ ry_end }}{% endcapture %}
+          <details class="bulletin-year milestone-year" id="milestones-ry-{{ ry_start }}-{{ ry_end }}"{% if forloop.first %} open{% endif %}>
+            <summary>
+              <span class="bulletin-year-title">
+                <span>{{ ry_label }}</span>
+                <span class="bulletin-year-count">{{ ry_items.size }} {% if ry_items.size == 1 %}milestone{% else %}milestones{% endif %}</span>
+              </span>
+              {% capture ry_logo %}/assets/images/rotary-year-logos/ry-{{ ry_start }}-{{ ry_end }}.webp{% endcapture %}
+              {% assign ry_logo_file = site.static_files | where: "path", ry_logo | first %}
+              {% if ry_logo_file %}
+                <img class="bulletin-year-logo" src="{{ ry_logo | relative_url }}" alt="Rotary theme logo for {{ ry_label }}" loading="lazy">
+              {% else %}
+                <span class="bulletin-year-logo" aria-hidden="true"></span>
               {% endif %}
-              {% if milestone.description %}
-                <div>
-                  {{ milestone.description | markdownify }}
-                </div>
-              {% endif %}
+              <span class="bulletin-year-chevron" aria-hidden="true">▼</span>
+            </summary>
+            <div class="history-track">
+              {% for milestone in ry_items %}
+                {% include milestone-item.html milestone=milestone %}
+              {% endfor %}
             </div>
-          </div>
+          </details>
         {% endfor %}
+
+        {% assign undated = "" | split: "" %}
+        {% for milestone in milestones %}
+          {% unless milestone.rotary_year and milestone.rotary_year != "" %}
+            {% assign undated = undated | push: milestone %}
+          {% endunless %}
+        {% endfor %}
+        {% if undated.size > 0 %}
+          <div class="history-track milestone-undated">
+            {% for milestone in undated %}
+              {% include milestone-item.html milestone=milestone %}
+            {% endfor %}
+          </div>
+        {% endif %}
       </div>
     {% endif %}
   </div>
 </section>
+
+{% include rotary-year-styles.html %}
+<style>
+  .milestone-year > .history-track {
+    padding: 8px 22px 26px;
+  }
+  .milestone-year { scroll-margin-top: calc(var(--nav-h, 76px) + 16px); }
+  .milestone-undated {
+    padding: 10px 23px 0;
+  }
+  /* Keep the timeline line through the middle of the numbered dots */
+  .milestone-year > .history-track::before { left: 41px; top: 16px; bottom: 34px; }
+  .milestone-undated::before { left: 42px; top: 18px; bottom: 8px; }
+  @media (max-width: 640px) {
+    .milestone-year > .history-track { padding: 6px 14px 20px; }
+    .milestone-year > .history-track::before { left: 33px; top: 14px; bottom: 28px; }
+    .milestone-undated { padding: 10px 15px 0; }
+    .milestone-undated::before { left: 34px; }
+  }
+</style>
+<script>
+  /*
+   * Milestones: open the current Rotary Year (July to June) based on today's date.
+   * If the current year has no milestones yet, the newest year stays open.
+   * A link like /about/#milestones-ry-2024-2025 opens that year.
+   */
+  (function () {
+    var years = document.querySelectorAll('details.milestone-year');
+    if (!years.length) return;
+    var today = new Date();
+    var start = today.getMonth() >= 6 ? today.getFullYear() : today.getFullYear() - 1;
+    var current = document.getElementById('milestones-ry-' + start + '-' + (start + 1));
+    if (current) years.forEach(function (y) { y.open = (y === current); });
+    function openFromHash() {
+      if (!location.hash) return;
+      var target = document.getElementById(location.hash.slice(1));
+      if (target && target.classList.contains('milestone-year')) {
+        target.open = true;
+        target.scrollIntoView({ block: 'start' });
+      }
+    }
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+  })();
+</script>
 
 <section class="block tight">
   <div class="container">
