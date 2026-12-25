@@ -20,7 +20,7 @@
   }
   .mega-about { width: 340px; }
   .mega-explore { width: min(980px, calc(100vw - 32px)); padding: 18px 18px 12px; }
-  @media (min-width: 721px) {
+  @media (min-width: 1081px) {
     .nav-inner { position: relative; }
     .nav-links .has-mega.mega-wide { position: static; }
     .mega-wide > .mega-panel { top: calc(100% + 14px); }
@@ -36,7 +36,6 @@
     font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; color: var(--tiffany-dark); font-weight: 600;
   }
   .mega-groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 14px; }
-  @media (min-width: 721px) and (max-width: 960px) { .mega-groups { grid-template-columns: 1fr 1fr; } }
   .mega-group { padding-bottom: 8px; }
   .mega-sublist { list-style: none; margin: 2px 0 0; padding: 0 0 0 64px; display: grid; gap: 1px; }
   .nav-links .mega-panel a.mega-sublink {
@@ -80,7 +79,7 @@
     border-radius: 0; font-size: .88rem; font-weight: 600; color: var(--tiffany-dark);
   }
   .nav-links .mega-panel a.mega-all:hover { background: none; text-decoration: underline; }
-  @media (min-width: 721px) {
+  @media (min-width: 1081px) {
     .has-mega:hover > .mega-panel,
     .has-mega:focus-within > .mega-panel {
       opacity: 1; visibility: visible; transform: translate(-50%, 0);
@@ -90,7 +89,7 @@
   }
   /* sections reached from the menu shouldn't hide under the sticky header */
   #club-history, #team, #milestones, .service-card[id] { scroll-margin-top: calc(var(--nav-h, 76px) + 16px); }
-  @media (max-width: 720px) {
+  @media (max-width: 1080px) {
     .nav-links { max-height: calc(100vh - var(--nav-h, 76px)); overflow-y: auto; }
     .nav-links .mega-caret { display: none; }
     .mega-panel {
@@ -119,18 +118,18 @@
   .nav-links a.nav-tool { display: inline-flex; align-items: center; gap: 8px; }
   .nav-links a.nav-tool::after { display: none; }
   .nav-tool img { width: 52px; height: 52px; border-radius: 12px; display: block; transition: transform .15s ease; box-shadow: 0 2px 8px rgba(0,80,80,.18); }
-  @media (max-width: 720px) { .nav-tool img { width: 40px; height: 40px; border-radius: 10px; } }
+  @media (max-width: 1080px) { .nav-tool img { width: 40px; height: 40px; border-radius: 10px; } }
   .nav-links a.nav-tool:hover img { transform: scale(1.08); }
   .nav-links a.nav-tool { position: relative; }
   .nav-tool-tip { display: none; }
-  @media (min-width: 721px) {
+  @media (min-width: 1081px) {
     .nav-tool-tip { display: block; position: absolute; top: calc(100% + 8px); left: 50%; transform: translate(-50%, -4px); white-space: nowrap;
       padding: 6px 12px; border-radius: 999px; background: #2b2b2b; color: #c8e600; font-size: .82rem; font-weight: 600; letter-spacing: .01em;
       box-shadow: 0 6px 16px rgba(0,0,0,.18); opacity: 0; pointer-events: none; transition: opacity .15s ease, transform .15s ease; z-index: 30; }
     .nav-tool-tip::before { content: ""; position: absolute; top: -5px; left: 50%; margin-left: -5px; border: 5px solid transparent; border-top: 0; border-bottom-color: #2b2b2b; }
     .nav-links a.nav-tool:hover .nav-tool-tip, .nav-links a.nav-tool:focus-visible .nav-tool-tip { opacity: 1; transform: translate(-50%, 0); }
   }
-  @media (min-width: 721px) {
+  @media (min-width: 1081px) {
     .nav-tool-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .nav-links > li > a.nav-tool { padding: 2px 6px; }
   }
