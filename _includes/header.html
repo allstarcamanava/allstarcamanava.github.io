@@ -255,6 +255,16 @@
 
   </ul>
 </nav>
+{%- comment -%} Phones only: the KKB Calculator icon beside the menu button (see .nav-kkb-mobile in style.css). {%- endcomment -%}
+<a
+  href="{{ '/kkb/' | relative_url }}"
+  class="nav-kkb-mobile"
+  data-kkb-open
+  data-kkb-source="mobile_header"
+  aria-label="KKB Calculator app"
+>
+  <img src="{{ '/assets/images/tools/kkb-icon.png' | relative_url }}" alt="" width="36" height="36">
+</a>
 <button
   class="nav-toggle"
   id="navToggle"
