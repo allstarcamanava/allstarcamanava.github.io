@@ -723,6 +723,13 @@ collections:
                     widget: "string"
                     required: false
 
+                  - label: "Rotary Year"
+                    name: "rotary_year"
+                    widget: "string"
+                    required: false
+                    pattern: ['^$|^20[0-9]{2}-20[0-9]{2}$', "Write it like 2025-2026"]
+                    hint: "The Rotary Year (July to June) this milestone belongs to, for example 2025-2026. Milestones are grouped by it on the About page. Leave it empty to list the milestone after the years."
+
                   - label: "Title"
                     name: "title"
                     widget: "string"
