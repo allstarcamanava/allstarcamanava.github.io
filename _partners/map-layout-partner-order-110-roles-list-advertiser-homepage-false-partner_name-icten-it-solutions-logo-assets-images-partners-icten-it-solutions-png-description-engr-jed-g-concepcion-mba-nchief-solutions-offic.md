@@ -11,4 +11,8 @@ description: |-
   Email: jed@ictech.com.ph
   Phone: 09274875850
 homepage: false
+tagline: "Data protection, cloud backup and IT support"
+category: "IT Services"
+email: "jed@ictech.com.ph"
+phone: "0927 487 5850"
 ---

@@ -13,4 +13,10 @@ description: |-
   IG/FB: @eatmattersph
   Phone: +63919 8181220
 homepage: false
+tagline: "Where food tells stories: private chefs, meal plans and cooking classes"
+category: "Food & Catering"
+email: "eatmattersph@gmail.com"
+phone: "+63 919 818 1220"
+facebook: "https://www.facebook.com/eatmattersph"
+instagram: "https://www.instagram.com/eatmattersph"
 ---

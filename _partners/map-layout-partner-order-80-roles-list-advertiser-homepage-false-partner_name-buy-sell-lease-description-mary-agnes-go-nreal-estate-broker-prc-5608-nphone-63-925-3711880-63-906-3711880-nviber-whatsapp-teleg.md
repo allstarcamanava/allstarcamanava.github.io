@@ -16,4 +16,8 @@ description: |-
   Phone: +63 925 3711880 / +63 906 3711880
   Viber, Whatsapp, Telegram: go.agnes@yahoo.com
 homepage: false
+tagline: "Mary Agnes Go, Real Estate Broker (PRC #5608): buy, sell, lease"
+category: "Property & Insurance"
+email: "go.agnes@yahoo.com"
+phone: "+63 925 371 1880"
 ---

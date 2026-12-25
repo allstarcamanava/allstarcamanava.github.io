@@ -15,4 +15,8 @@ description: |-
 
   Phone: 0998 863 6242
 homepage: false
+tagline: "Design & build: homes, condos, offices and fit-outs"
+category: "Construction & Energy"
+email: "mazivbuilders@gmail.com"
+phone: "0998 863 6242"
 ---
