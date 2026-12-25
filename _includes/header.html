@@ -404,7 +404,7 @@
       if (link) {
         if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;
         e.preventDefault();
-        open('menu');
+        open(link.getAttribute('data-kkb-source') || 'menu');
         return;
       }
       if (e.target.closest && e.target.closest('[data-kkb-close]')) close();

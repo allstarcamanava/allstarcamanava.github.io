@@ -7,6 +7,35 @@ permalink: /
 
 {% include hero.html %}
 
+{% assign issue_count = site.e_bulletins | size %}
+{% assign milestone_count = site.data.about.history.milestones | size %}
+<section class="home-action-strip">
+  <div class="container home-action-inner">
+    <div class="home-action-text">
+      <strong>Welcome to the Rotary E-Club of All Star CAMANAVA</strong>
+      <span>People of action serving Caloocan, Malabon, Navotas and Valenzuela since 2023.</span>
+    </div>
+    <div class="home-action-buttons">
+      <a href="{{ '/files/' | relative_url }}" class="btn btn-solid">Read the latest SINAGTALA <span aria-hidden="true">→</span></a>
+      <a href="{{ '/service-projects/' | relative_url }}" class="btn btn-outline-candy">See our projects</a>
+    </div>
+  </div>
+  <div class="container">
+    <ul class="home-stats">
+      <li><span class="home-stat-num">2023</span><span class="home-stat-lbl">Chartered April 5</span></li>
+      <li><span class="home-stat-num">{{ issue_count }}</span><span class="home-stat-lbl">E-bulletins published</span></li>
+      <li><span class="home-stat-num">{{ milestone_count }}</span><span class="home-stat-lbl">Club milestones</span></li>
+      {% if site.data.site.home_highlight_text and site.data.site.home_highlight_text != "" %}
+        <li>
+          {% if site.data.site.home_highlight_link and site.data.site.home_highlight_link != "" %}<a class="home-stat-link" href="{{ site.data.site.home_highlight_link | relative_url }}">{% endif %}
+          <span class="home-stat-num" aria-hidden="true">{{ site.data.site.home_highlight_icon }}</span><span class="home-stat-lbl">{{ site.data.site.home_highlight_text }}</span>
+          {% if site.data.site.home_highlight_link and site.data.site.home_highlight_link != "" %}</a>{% endif %}
+        </li>
+      {% endif %}
+    </ul>
+  </div>
+</section>
+
 <section class="block">
   <div class="container">
 
@@ -189,147 +218,135 @@ permalink: /
 
 
 <section class="block tight alt-surface">
-
   <div class="container">
-
     <div class="block-head">
-
-      <span class="eyebrow">
-        Why It Matters
-      </span>
-
-      <h2>
-        A club built on fellowship and service
-      </h2>
-
-      <p>
-        Every post, project and bulletin reflects our members' commitment to the four communities we call home.
-      </p>
-
+      <span class="eyebrow">Explore Our Club</span>
+      <h2>Step inside the All Star story</h2>
+      <p>Read our magazines, see the projects we run, and look back at the milestones that shaped us.</p>
+    </div>
+    {% assign latest_issue = site.e_bulletins | sort: "issue_month" | last %}
+    {% assign latest_project = site.projects | first %}
+    <div class="explore-grid">
+      <a href="{{ '/files/' | relative_url }}" class="explore-card">
+        <div class="explore-media explore-media-cover">
+          <img src="{% if latest_issue.thumbnail contains '://' %}{{ latest_issue.thumbnail }}{% else %}{{ latest_issue.thumbnail | relative_url }}{% endif %}" alt="" loading="lazy">
+          <span class="explore-badge">{{ issue_count }} issues</span>
+        </div>
+        <div class="explore-body">
+          <h3>Digital Magazines</h3>
+          <p>Flip through SINAGTALA and every club e-bulletin since 2023.</p>
+          <span class="explore-go">Browse e-bulletins <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+      <a href="{{ '/service-projects/' | relative_url }}" class="explore-card">
+        <div class="explore-media">
+          <img src="{{ latest_project.cover_image | relative_url }}" alt="" loading="lazy">
+          <span class="explore-badge">{{ site.projects | size }} projects</span>
+        </div>
+        <div class="explore-body">
+          <h3>Service Projects</h3>
+          <p>Community-driven initiatives that respond to real needs across CAMANAVA and beyond.</p>
+          <span class="explore-go">See our projects <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+      <a href="{{ '/about/#milestones' | relative_url }}" class="explore-card">
+        <div class="explore-media explore-media-logos">
+          <img src="{{ '/assets/images/rotary-year-logos/ry-2022-2023.webp' | relative_url }}" alt="" loading="lazy">
+          <img src="{{ '/assets/images/rotary-year-logos/ry-2023-2024.webp' | relative_url }}" alt="" loading="lazy">
+          <img src="{{ '/assets/images/rotary-year-logos/ry-2024-2025.webp' | relative_url }}" alt="" loading="lazy">
+          <img src="{{ '/assets/images/rotary-year-logos/ry-2025-2026.webp' | relative_url }}" alt="" loading="lazy">
+          <img src="{{ '/assets/images/rotary-year-logos/ry-2026-2027.webp' | relative_url }}" alt="" loading="lazy">
+          <span class="explore-badge">{{ milestone_count }} milestones</span>
+        </div>
+        <div class="explore-body">
+          <h3>Club History</h3>
+          <p>From our first virtual meeting in 2022 to today, one Rotary year at a time.</p>
+          <span class="explore-go">View milestones <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
     </div>
 
-
-    <div class="feature-grid">
-
-      <a href="{{ '/files/' | relative_url }}" class="feature feature-link">
-        <div class="icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M4 5a2 2 0 012-2h5l2 2h5a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V5z"
-              stroke="#049393"
-              stroke-width="1.7"
-              stroke-linejoin="round"
-            />
-            <path
-              d="M4 8h16"
-              stroke="#049393"
-              stroke-width="1.7"
-            />
-          </svg>
-        </div>
-        <h4>
-          Digital Magazines
-        </h4>
-        <p>
-          Browse our collection of club e-bulletins, including PDF and interactive flipbook editions.
-        </p>
+      <a href="{{ '/kkb/' | relative_url }}" class="home-kkb-banner" data-kkb-open data-kkb-source="homepage_banner">
+        <img src="{{ '/assets/images/tools/kkb-icon.png' | relative_url }}" alt="" width="64" height="64" class="home-kkb-icon">
+        <span class="home-kkb-text">
+          <strong>KKB Calculator: free bill splitter</strong>
+          <span>Fair shares, senior and PWD discounts, tax and service charge. Try it at your next dinner.</span>
+        </span>
+        <span class="home-kkb-go">Try KKB Calculator <span aria-hidden="true">→</span></span>
       </a>
-
-
-      <a href="{{ '/service-projects/' | relative_url }}" class="feature feature-link">
-
-        <div class="icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-            <path
-              d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"
-              stroke="#049393"
-              stroke-width="1.7"
-            />
-          </svg>
-        </div>
-
-        <h4>
-          Service Projects
-        </h4>
-
-        <p>
-          Community-driven initiatives that respond to real needs across CAMANAVA and beyond.
-        </p>
-
-      </a>
-
-
-      <a href="{{ '/about/' | relative_url }}" class="feature feature-link">
-
-        <div class="icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-            <path
-              d="M4 19.5A2.5 2.5 0 016.5 17H20"
-              stroke="#049393"
-              stroke-width="1.7"
-            />
-            <path
-              d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"
-              stroke="#049393"
-              stroke-width="1.7"
-            />
-          </svg>
-        </div>
-
-        <h4>
-          Club History
-        </h4>
-
-        <p>
-          An archive of postings, milestones and memories from years of service.
-        </p>
-
-      </a>
-
-    </div>
-
-    <!-- ============================================================
-        YOUTUBE LIGHTBOX
-        ============================================================ -->
-
-    <div
-      class="youtube-lightbox"
-      id="youtube-lightbox"
-      aria-hidden="true"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Featured YouTube video"
-    >
-      <div class="youtube-lightbox-backdrop" data-youtube-close></div>
-
-      <div class="youtube-lightbox-content">
-
-        <button
-          type="button"
-          class="youtube-lightbox-close"
-          data-youtube-close
-          aria-label="Close video"
-        >
-          &times;
-        </button>
-
-        <div class="youtube-lightbox-video">
-          <iframe
-            id="youtube-lightbox-iframe"
-            src=""
-            title="Featured YouTube video"
-            frameborder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowfullscreen
-          ></iframe>
-        </div>
-
-      </div>
-    </div>
-
   </div>
-
 </section>
+
+<section class="block home-join">
+  <div class="container home-join-inner">
+    <div>
+      <span class="eyebrow">Get Involved</span>
+      <h2>Serve with us</h2>
+      <p>Whether you want to become a member, partner on a project or volunteer for a day, we would love to hear from you. Each button opens an email to the club, ready to send.</p>
+    </div>
+    <div class="home-join-buttons">
+      <a href="mailto:recallstarcamanava@gmail.com?subject=Membership%20inquiry" class="btn btn-solid">Become a member <span aria-hidden="true">→</span></a>
+      <a href="mailto:recallstarcamanava@gmail.com?subject=Partnership%20inquiry" class="btn btn-outline-candy">Partner with us</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .home-action-strip { background: #fff; border-bottom: 1px solid var(--line); padding: 26px 0 22px; }
+  .home-action-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+  .home-action-text strong { display: block; font-family: 'Fraunces', serif; font-size: 1.25rem; color: var(--ink); }
+  .home-action-text span { color: #4C6C6E; }
+  .home-action-buttons, .home-join-buttons { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-outline-candy { background: linear-gradient(180deg,#fff 0%,#f1fbfb 60%,#e3f4f4 100%); color: #037a7a; border-radius: 999px; box-shadow: inset 0 2px 0 #fff, 0 0 0 2px #9fdede, 0 6px 14px -6px rgba(0,80,80,.25); }
+  .home-stats { list-style: none; margin: 20px 0 0; padding: 18px 0 0; border-top: 1px dashed var(--line); display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .home-stats li { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .home-stat-num { font-family: 'Fraunces', serif; font-weight: 700; font-size: 1.9rem; color: #037a7a; line-height: 1.1; }
+  .home-stat-lbl { font-size: .88rem; color: #4C6C6E; }
+  .home-stat-link { display: flex; flex-direction: column; align-items: center; text-decoration: none; border-radius: 12px; padding: 0 8px; transition: transform .15s ease; }
+  .home-stat-link:hover { transform: translateY(-2px); }
+  .home-stat-link:hover .home-stat-lbl { color: #037a7a; text-decoration: underline; }
+  .home-stat-link:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .explore-card:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .explore-card, .explore-media img, .home-stat-link { transition: none; } .explore-card:hover, .explore-card:hover .explore-media img { transform: none; } }
+  .explore-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .explore-card { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; text-decoration: none; color: inherit; transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+  .explore-card:hover { transform: translateY(-6px); border-color: #00cccc; box-shadow: 0 18px 36px -18px rgba(0,80,80,.45); }
+  .explore-media { position: relative; height: 190px; background: #eaf6f6; overflow: hidden; }
+  .explore-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+  .explore-card:hover .explore-media img { transform: scale(1.05); }
+  .explore-media-cover img { object-fit: cover; object-position: top; }
+  .explore-media-logos { display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; gap: 8px; padding: 18px 20px 50px; background: linear-gradient(180deg,#f6fbfb,#e3f4f4); }
+  .explore-media-logos img { height: 56px; object-fit: contain; }
+  .explore-badge { position: absolute; left: 14px; bottom: 14px; background: rgba(3,122,122,.92); color: #fff; font-weight: 700; font-size: .8rem; padding: 6px 12px; border-radius: 999px; }
+  .explore-body { padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .explore-body h3 { margin: 0; font-size: 1.2rem; }
+  .explore-body p { margin: 0; color: #4C6C6E; font-size: .95rem; flex: 1; }
+  .explore-go { margin-top: 8px; align-self: flex-start; font-weight: 700; color: #fff; padding: 9px 18px; border-radius: 999px; background: radial-gradient(120% 90% at 50% 0%, #4fe3e3 0%, rgba(79,227,227,0) 55%), linear-gradient(180deg, #0fb9b9 0%, #049393 60%, #037a7a 100%); box-shadow: inset 0 2px 0 rgba(255,255,255,.55), inset 0 -3px 0 rgba(0,0,0,.16), 0 6px 14px -5px rgba(0,80,80,.45); }
+  .home-kkb-banner { margin-top: 26px; display: flex; align-items: center; gap: 20px; padding: 18px 24px; background: #fff; border: 1px solid var(--line); border-radius: 18px; text-decoration: none; color: inherit; transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+  .home-kkb-banner:hover { transform: translateY(-3px); border-color: #00cccc; box-shadow: 0 14px 30px -16px rgba(0,80,80,.45); }
+  .home-kkb-banner:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .home-kkb-icon { flex: 0 0 auto; width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 4px 12px -4px rgba(0,0,0,.25); }
+  .home-kkb-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .home-kkb-text strong { font-family: 'Fraunces', serif; font-size: 1.15rem; color: var(--ink); }
+  .home-kkb-text span { color: #4C6C6E; font-size: .95rem; }
+  .home-kkb-go { flex: 0 0 auto; font-weight: 700; color: #fff; padding: 10px 20px; border-radius: 999px; background: radial-gradient(120% 90% at 50% 0%, #4fe3e3 0%, rgba(79,227,227,0) 55%), linear-gradient(180deg, #0fb9b9 0%, #049393 60%, #037a7a 100%); box-shadow: inset 0 2px 0 rgba(255,255,255,.55), inset 0 -3px 0 rgba(0,0,0,.16), 0 6px 14px -5px rgba(0,80,80,.45); }
+  @media (max-width: 720px) {
+    .home-kkb-banner { flex-wrap: wrap; gap: 14px; padding: 18px; }
+    .home-kkb-text { flex-basis: calc(100% - 80px); }
+    .home-kkb-go { width: 100%; text-align: center; }
+  }
+  @media (prefers-reduced-motion: reduce) { .home-kkb-banner { transition: none; } .home-kkb-banner:hover { transform: none; } }
+  .home-join { background: linear-gradient(135deg,#037a7a,#049393 55%,#0fb9b9); color: #fff; }
+  .home-join-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .home-join h2 { color: #fff; margin: 4px 0 8px; }
+  .home-join p { color: #e6fbfb; max-width: 560px; margin: 0; }
+  .home-join .eyebrow { color: #bff3f3; }
+  .home-join .btn-solid { background: #fff; color: #037a7a; }
+  @media (max-width: 860px) {
+    .explore-grid { grid-template-columns: 1fr; }
+    .home-stats { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
 
 {% if site.data.homepage_modal.enabled %}
 

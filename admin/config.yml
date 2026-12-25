@@ -532,6 +532,24 @@ collections:
             required: false
             hint: "Displays the subtle rotating geometric decoration on the right side of the hero section. Turn off to hide the decoration."
 
+          - label: "Homepage Highlight Icon"
+            name: "home_highlight_icon"
+            widget: "string"
+            required: false
+            hint: "An emoji shown in the numbers row under the homepage banner, for example 🏆"
+
+          - label: "Homepage Highlight Text"
+            name: "home_highlight_text"
+            widget: "string"
+            required: false
+            hint: "A short award or highlight for the numbers row, for example Most Outstanding Club, RY 2025–2026. Leave empty to hide it."
+
+          - label: "Homepage Highlight Link"
+            name: "home_highlight_link"
+            widget: "string"
+            required: false
+            hint: "Optional. Where the highlight opens when clicked, for example /about/#milestones-ry-2026-2027"
+
       - name: "featured_post"
         label: "Featured Post Card"
         file: "_data/featured_post.yml"
