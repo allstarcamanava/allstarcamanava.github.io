@@ -180,7 +180,9 @@
     .bulletin-list.is-scrollable {
       min-height: 240px; /* never collapse to an empty-looking list */
       overflow-y: auto;
-      overscroll-behavior: contain;
+      /* At the top or bottom of the list, keep scrolling the page itself, so it
+         never looks like the page has ended. */
+      overscroll-behavior-y: auto;
       padding-right: 16px;
       -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
       mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
