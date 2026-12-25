@@ -265,6 +265,15 @@ permalink: /
         </div>
       </a>
     </div>
+
+      <a href="{{ '/kkb/' | relative_url }}" class="home-kkb-banner" data-kkb-open data-kkb-source="homepage_banner">
+        <img src="{{ '/assets/images/tools/kkb-icon.png' | relative_url }}" alt="" width="64" height="64" class="home-kkb-icon">
+        <span class="home-kkb-text">
+          <strong>KKB Calculator: free bill splitter</strong>
+          <span>Fair shares, senior and PWD discounts, tax and service charge. Try it at your next dinner.</span>
+        </span>
+        <span class="home-kkb-go">Try KKB Calculator <span aria-hidden="true">→</span></span>
+      </a>
   </div>
 </section>
 
@@ -313,6 +322,20 @@ permalink: /
   .explore-body h3 { margin: 0; font-size: 1.2rem; }
   .explore-body p { margin: 0; color: #4C6C6E; font-size: .95rem; flex: 1; }
   .explore-go { margin-top: 8px; align-self: flex-start; font-weight: 700; color: #fff; padding: 9px 18px; border-radius: 999px; background: radial-gradient(120% 90% at 50% 0%, #4fe3e3 0%, rgba(79,227,227,0) 55%), linear-gradient(180deg, #0fb9b9 0%, #049393 60%, #037a7a 100%); box-shadow: inset 0 2px 0 rgba(255,255,255,.55), inset 0 -3px 0 rgba(0,0,0,.16), 0 6px 14px -5px rgba(0,80,80,.45); }
+  .home-kkb-banner { margin-top: 26px; display: flex; align-items: center; gap: 20px; padding: 18px 24px; background: #fff; border: 1px solid var(--line); border-radius: 18px; text-decoration: none; color: inherit; transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+  .home-kkb-banner:hover { transform: translateY(-3px); border-color: #00cccc; box-shadow: 0 14px 30px -16px rgba(0,80,80,.45); }
+  .home-kkb-banner:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .home-kkb-icon { flex: 0 0 auto; width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 4px 12px -4px rgba(0,0,0,.25); }
+  .home-kkb-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .home-kkb-text strong { font-family: 'Fraunces', serif; font-size: 1.15rem; color: var(--ink); }
+  .home-kkb-text span { color: #4C6C6E; font-size: .95rem; }
+  .home-kkb-go { flex: 0 0 auto; font-weight: 700; color: #fff; padding: 10px 20px; border-radius: 999px; background: radial-gradient(120% 90% at 50% 0%, #4fe3e3 0%, rgba(79,227,227,0) 55%), linear-gradient(180deg, #0fb9b9 0%, #049393 60%, #037a7a 100%); box-shadow: inset 0 2px 0 rgba(255,255,255,.55), inset 0 -3px 0 rgba(0,0,0,.16), 0 6px 14px -5px rgba(0,80,80,.45); }
+  @media (max-width: 720px) {
+    .home-kkb-banner { flex-wrap: wrap; gap: 14px; padding: 18px; }
+    .home-kkb-text { flex-basis: calc(100% - 80px); }
+    .home-kkb-go { width: 100%; text-align: center; }
+  }
+  @media (prefers-reduced-motion: reduce) { .home-kkb-banner { transition: none; } .home-kkb-banner:hover { transform: none; } }
   .home-join { background: linear-gradient(135deg,#037a7a,#049393 55%,#0fb9b9); color: #fff; }
   .home-join-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
   .home-join h2 { color: #fff; margin: 4px 0 8px; }
