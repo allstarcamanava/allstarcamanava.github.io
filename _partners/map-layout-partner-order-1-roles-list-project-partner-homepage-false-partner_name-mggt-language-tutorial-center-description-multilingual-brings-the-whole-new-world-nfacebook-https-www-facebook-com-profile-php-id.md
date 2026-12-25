@@ -12,4 +12,10 @@ description: |-
   Instagram: http://instagram.com/mggtlanguagetutorial
   Email: mggt.languagetutorial@gmail.com
 homepage: false
+tagline: "Language courses: Spanish, French, Korean and more"
+category: "Education & Language"
+email: "mggt.languagetutorial@gmail.com"
+phone: "0918 929 2746"
+facebook: "https://www.facebook.com/profile.php?id=61550328087792"
+instagram: "http://instagram.com/mggtlanguagetutorial"
 ---

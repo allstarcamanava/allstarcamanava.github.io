@@ -12,4 +12,8 @@ description: |-
   Email: sociedadhispanofilipina@gmail.com
   YouTube: https://www.youtube.com/@sociedadhispano-filipina7270
 homepage: false
+tagline: "Promoting Spanish-Filipino culture and friendship"
+category: "Community & Culture"
+email: "sociedadhispanofilipina@gmail.com"
+facebook: "https://www.facebook.com/sociedadhf"
 ---

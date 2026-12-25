@@ -12,4 +12,7 @@ description: |-
 
   Email: inquiry@bne.com.ph
 homepage: false
+tagline: "Food equipment for your business"
+category: "Food & Catering"
+email: "inquiry@bne.com.ph"
 ---

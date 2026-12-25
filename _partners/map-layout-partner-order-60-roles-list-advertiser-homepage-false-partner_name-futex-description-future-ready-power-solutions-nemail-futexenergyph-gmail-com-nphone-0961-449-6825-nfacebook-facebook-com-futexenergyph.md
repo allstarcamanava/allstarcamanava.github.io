@@ -11,4 +11,9 @@ description: |-
   Phone: 0961-449-6825
   Facebook: facebook.com/futexenergyph
 homepage: false
+tagline: "Future-ready power solutions and EV chargers"
+category: "Construction & Energy"
+email: "futexenergyph@gmail.com"
+phone: "0961 449 6825"
+facebook: "https://www.facebook.com/futexenergyph"
 ---

@@ -1350,6 +1350,43 @@ collections:
         name: "partner_name"
         widget: "string"
 
+      - label: "Tagline"
+        name: "tagline"
+        widget: "string"
+        required: false
+        hint: "One short line about what they offer, shown on the Partners page card. Example: Solar and wind power supplies"
+
+      - label: "Category"
+        name: "category"
+        widget: "select"
+        required: false
+        options: ["Community & Culture", "Construction & Energy", "Education & Language", "Food & Catering", "IT Services", "Property & Insurance", "Health & Wellness", "Retail & Products", "Professional Services"]
+        hint: "Used for the category buttons on the Partners page."
+
+      - label: "Phone"
+        name: "phone"
+        widget: "string"
+        required: false
+        hint: "Shows a Call button on the card. Example: 0956 066 3749"
+
+      - label: "Email"
+        name: "email"
+        widget: "string"
+        required: false
+        hint: "Shows an Email button on the card."
+
+      - label: "Facebook Link"
+        name: "facebook"
+        widget: "string"
+        required: false
+        hint: "Full link starting with https://. Shows a Facebook button on the card."
+
+      - label: "Instagram Link"
+        name: "instagram"
+        widget: "string"
+        required: false
+        hint: "Full link starting with https://"
+
       - label: "Display Order"
         name: "order"
         widget: "number"

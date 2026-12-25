@@ -9,4 +9,6 @@ description: |-
   Jacil Maris A. Luma-as, MAEd, LPT
   School Principal
 homepage: false
+tagline: "Pre-school to senior high school in Malabon"
+category: "Education & Language"
 ---

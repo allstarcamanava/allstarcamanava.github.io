@@ -12,4 +12,8 @@ description: |
   Solar and Wind Power
   Contact: 0956 066 3749
   Email: eeactrading@gmail.com
+tagline: "Solar and wind power supplies"
+category: "Construction & Energy"
+email: "eeactrading@gmail.com"
+phone: "0956 066 3749"
 ---
