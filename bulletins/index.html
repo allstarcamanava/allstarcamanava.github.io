@@ -71,14 +71,49 @@ permalink: /bulletins/
         <article class="card bulletin-archive-item" data-categories="{{ post.categories | join: ' ' | slugify }} {% for c in post.categories %}{{ c | slugify }} {% endfor %}">
 
           {% if post.image %}
+            {%- comment -%}
+              Show a lighter copy of the post image when there is one, instead of
+              the full-size upload: some uploads are 20 MB and more, and loading
+              them all at once froze this page. For a post image like
+              /assets/images/bulletins/photo.png the lighter copy is
+              /assets/images/bulletins/photo-card.webp (an animated GIF uses a
+              -card.mp4 video). A post without one still shows its image.
+            {%- endcomment -%}
+            {% assign card_media = post.image %}
+            {% unless post.image contains "://" %}
+              {% assign image_ext = post.image | split: "." | last %}
+              {% assign image_base = post.image | split: "." | pop | join: "." %}
+              {% if image_ext == "gif" %}
+                {% capture card_try %}{{ image_base }}-card.mp4{% endcapture %}
+              {% else %}
+                {% capture card_try %}{{ image_base }}-card.webp{% endcapture %}
+              {% endif %}
+              {% assign card_file = site.static_files | where: "path", card_try | first %}
+              {% if card_file %}{% assign card_media = card_try %}{% endif %}
+            {% endunless %}
             <a
               href="{{ post.url | relative_url }}"
               class="bulletin-archive-image"
             >
-              <img
-                src="{{ post.image | relative_url }}"
-                alt="{{ post.image_alt | default: post.title }}"
-              >
+              {% if card_media contains ".mp4" %}
+                <video
+                  src="{{ card_media | relative_url }}"
+                  autoplay
+                  muted
+                  loop
+                  playsinline
+                  preload="metadata"
+                  aria-label="{{ post.image_alt | default: post.title | escape }}"
+                  style="display: block; width: 100%; height: auto;"
+                ></video>
+              {% else %}
+                <img
+                  src="{% if card_media contains '://' %}{{ card_media }}{% else %}{{ card_media | relative_url }}{% endif %}"
+                  alt="{{ post.image_alt | default: post.title }}"
+                  loading="lazy"
+                  decoding="async"
+                >
+              {% endif %}
             </a>
           {% endif %}
 
