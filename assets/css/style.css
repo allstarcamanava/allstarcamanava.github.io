@@ -1382,7 +1382,9 @@ footer {
    RESPONSIVE — MOBILE
    ============================================================ */
 
-@media (max-width: 720px) {
+/* Menu button instead of the full menu on phones and on tablets held upright
+   (up to 1080 px wide), where the full menu doesn't fit in one row. */
+@media (max-width: 1080px) {
 
   .nav-links {
     position: fixed;
@@ -1450,6 +1452,9 @@ footer {
     outline: 3px solid var(--gold);
     outline-offset: 2px;
   }
+}
+
+@media (max-width: 720px) {
 
   .feature-grid,
   .services-grid {
