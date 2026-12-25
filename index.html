@@ -17,7 +17,7 @@ permalink: /
     </div>
     <div class="home-action-buttons">
       <a href="{{ '/files/' | relative_url }}" class="btn btn-solid">Read the latest SINAGTALA <span aria-hidden="true">→</span></a>
-      <a href="{{ '/service-projects/' | relative_url }}" class="btn btn-outline-candy">See our projects</a>
+      <a href="{{ '/service-projects/' | relative_url }}" class="btn btn-outline">See our projects <span aria-hidden="true">→</span></a>
     </div>
   </div>
   <div class="container">
@@ -337,7 +337,7 @@ permalink: /
     </div>
     <div class="home-join-buttons">
       <a href="mailto:recallstarcamanava@gmail.com?subject=Membership%20inquiry" class="btn btn-solid">Become a member <span aria-hidden="true">→</span></a>
-      <a href="mailto:recallstarcamanava@gmail.com?subject=Partnership%20inquiry" class="btn btn-outline-candy">Partner with us</a>
+      <a href="mailto:recallstarcamanava@gmail.com?subject=Partnership%20inquiry" class="btn btn-outline">Partner with us <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>
@@ -348,8 +348,6 @@ permalink: /
   .home-action-text strong { display: block; font-family: 'Fraunces', serif; font-size: 1.25rem; color: var(--ink); }
   .home-action-text span { color: #4C6C6E; }
   .home-action-buttons, .home-join-buttons { display: flex; gap: 12px; flex-wrap: wrap; }
-  .btn-outline-candy { background: linear-gradient(180deg,#fff 0%,#f1fbfb 60%,#e3f4f4 100%); color: #037a7a; border-radius: 999px; box-shadow: inset 0 2px 0 #fff, 0 0 0 2px #9fdede, 0 6px 14px -6px rgba(0,80,80,.25); }
-  .btn.btn-outline-candy:hover { color: #025f5f; background: linear-gradient(180deg,#e9fbfb 0%,#c9f0f0 60%,#ade6e6 100%); box-shadow: inset 0 2px 0 rgba(255,255,255,.8), 0 0 0 2px #00cccc, 0 8px 16px -6px rgba(0,80,80,.35); }
   .home-stats { list-style: none; margin: 20px 0 0; padding: 18px 0 0; border-top: 1px dashed var(--line); display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
   .home-stats li { display: flex; flex-direction: column; align-items: center; text-align: center; }
   .home-stat-num { font-family: 'Fraunces', serif; font-weight: 700; font-size: 1.9rem; color: #037a7a; line-height: 1.1; }
@@ -393,7 +391,8 @@ permalink: /
   .home-join h2 { color: #fff; margin: 4px 0 8px; }
   .home-join p { color: #e6fbfb; max-width: 560px; margin: 0; }
   .home-join .eyebrow { color: #bff3f3; }
-  .home-join .btn-solid { background: #fff; color: #037a7a; }
+  /* On the teal band, a white ring keeps the teal button visible */
+  .home-join .btn.btn-solid { box-shadow: inset 0 2px 0 rgba(255,255,255,.55), inset 0 -4px 0 rgba(0,0,0,.16), 0 0 0 2px rgba(255,255,255,.85), 0 8px 18px -6px rgba(0,40,40,.45); }
   @media (max-width: 860px) {
     .explore-grid { grid-template-columns: 1fr; }
     .home-stats { grid-template-columns: repeat(2, 1fr); }
