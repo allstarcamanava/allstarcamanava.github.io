@@ -31,8 +31,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
       videoId = videoId.split("?")[0].split("&")[0];
 
+      // Phones and tablets only let a video start by itself when it's muted,
+      // so there it starts muted (YouTube shows an unmute button) and plays
+      // in the pop-up instead of jumping to full screen. Computers keep sound.
+      const isTouch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+
       return "https://www.youtube.com/embed/" + videoId +
-        "?autoplay=1&rel=0";
+        "?autoplay=1&rel=0&playsinline=1" + (isTouch ? "&mute=1" : "");
     } catch (error) {
       return null;
     }
