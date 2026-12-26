@@ -268,10 +268,19 @@ body{margin:0;background:#fff;overflow-x:clip}
 #receipt-split .prow .dval{flex:1 1 100%}
 #receipt-split .prow .dval[hidden]{display:none}
 @media(max-width:520px){#receipt-split .prow .x{order:2}#receipt-split .prow .dchips{order:3;flex-basis:100%}#receipt-split .prow .dval{order:4}#receipt-split .people .prow+.prow{margin-top:16px}}
+#receipt-split .taxseg{margin-top:10px;gap:8px}
+#receipt-split #rs-taxcard .eq:empty{display:none}
+#receipt-split .taxseg legend{font-size:13px;margin-bottom:6px}
+#receipt-split .taxseg label{flex:1 1 0;min-width:0;max-width:220px}
+#receipt-split .taxseg span{justify-content:flex-start;min-height:36px;padding:4px 10px 4px 32px;border-radius:999px;text-align:left;line-height:1.2;position:relative}
+#receipt-split .taxseg span b{font-size:14px}
+#receipt-split .taxseg span::before{content:"";position:absolute;left:10px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;box-shadow:inset 0 0 0 2px #b9b9b9;background:#fff}
+#receipt-split .taxseg input:checked+span::before{box-shadow:none;background:#1f2a00 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23e2ff3d' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
 </style>
 <div class="wrap">
 <div>
-  <details class="card fold" id="rs-setfold">
+  <div class="card" id="rs-taxcard">
+  <details class="fold" id="rs-setfold">
     <summary><h2>Tax and currency</h2><span class="fold-sum" id="rs-setsum"></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
     <p class="hint">Set up for Philippine receipts (prices include 12% VAT). If your receipt is from another country or shows tax differently, change it here.</p>
     <div class="fields2">
@@ -283,15 +292,19 @@ body{margin:0;background:#fff;overflow-x:clip}
         <input id="rs-taxname" autocomplete="off" placeholder="VAT, GST, sales tax…"></div>
       <div><label for="rs-tax">Tax rate (%)</label>
         <input id="rs-tax" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 12"></div>
-      <div><label for="rs-pricing">Item prices on the receipt</label>
-        <select id="rs-pricing"><option value="incl">Tax-inclusive (already include tax)</option><option value="excl">Tax-exclusive (tax added at the end)</option></select></div>
       <div><label for="rs-rounding">Tax and % charges are rounded</label>
         <select id="rs-rounding"><option value="line">On each line (most POS receipts)</option><option value="total">Once, on the total</option></select></div>
     </div>
-    <p class="hint" id="rs-taxhelp" style="margin:12px 0 0"></p>
-    <div class="eq" id="rs-taxeq"></div>
     <div id="rs-cpanel"></div>
   </details>
+  <fieldset class="seg taxseg" id="rs-pricing">
+    <legend>Item prices on the receipt</legend>
+    <label><input type="radio" name="rs-pricing" value="incl"><span><b id="rs-inclname">VAT-inclusive</b></span></label>
+    <label><input type="radio" name="rs-pricing" value="excl"><span><b id="rs-exclname">VAT-exclusive</b></span></label>
+  </fieldset>
+  <p class="hint" id="rs-taxhelp" style="margin:12px 0 0"></p>
+  <div class="eq" id="rs-taxeq"></div>
+</div>
 
   <section class="card people">
     <h2>People</h2>
@@ -626,7 +639,7 @@ function discLine(r,R){
 function syncFields(){
   if(document.activeElement!==$('rs-tax'))$('rs-tax').value=S.tax;
   if(document.activeElement!==$('rs-taxname'))$('rs-taxname').value=S.taxName||'';
-  $('rs-country').value=pending||S.country||'PH';$('rs-pricing').value=S.taxIncl;$('rs-rounding').value=S.rounding||'line';
+  $('rs-country').value=pending||S.country||'PH';root.querySelectorAll('input[name="rs-pricing"]').forEach(r=>{r.checked=r.value===S.taxIncl;});{const tn=taxName();$('rs-inclname').textContent=tn+'-inclusive';$('rs-exclname').textContent=tn+'-exclusive';}$('rs-rounding').value=S.rounding||'line';
   const c=COUNTRIES[pending];
   $('rs-cpanel').innerHTML=c?`<div class="note"><b>Use the usual ${esc(c.name)} setup?</b> ${c.cur?esc(c.cur)+', ':''}${esc(c.tax)} ${c.rate?esc(c.rate)+'%':'(enter the rate)'}, prices ${c.pricing==='incl'?'include':'don\'t include'} tax. ${esc(c.note)}
     <div class="row"><button class="pri" id="rs-applyc">Use these settings</button><button id="rs-keepc">Keep my current settings</button></div></div>`:'';
@@ -671,7 +684,7 @@ root.addEventListener('input',e=>{
 root.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='rs-country'){pending=t.value===S.country?null:t.value;syncFields();return;}
-  if(t.id==='rs-pricing'){S.taxIncl=t.value;track('kkb_entry_mode',{field:'tax_type',mode:t.value});syncFields();drawResults();save();return;}
+  if(t.name==='rs-pricing'){S.taxIncl=t.value;track('kkb_entry_mode',{field:'tax_type',mode:t.value});syncFields();drawResults();save();return;}
   if(t.id==='rs-rounding'){S.rounding=t.value;track('kkb_entry_mode',{field:'rounding',mode:t.value});syncFields();drawResults();save();return;}
   if(t.dataset.pd){const p=person(t.dataset.pd);if(!p)return;p.dtype=t.checked?t.value:'none';delete p.card;
     root.querySelectorAll(`input[data-pd="${p.id}"]`).forEach(c=>{c.checked=c.value===p.dtype;});
@@ -793,7 +806,7 @@ function makeDropdown(sel){
 function closeAll(except){dropdowns.forEach(d=>{if(d.wrap!==except)d.close(false);});}
 function refreshDropdowns(){dropdowns.forEach(d=>d.label());}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#receipt-split .dd'))closeAll();});
-['rs-country','rs-curcode','rs-pricing','rs-rounding','rs-svcmode'].forEach(id=>makeDropdown($(id)));
+['rs-country','rs-curcode','rs-rounding','rs-svcmode'].forEach(id=>makeDropdown($(id)));
 
 const _syncFields=syncFields;syncFields=function(){_syncFields();refreshDropdowns();};
 (function start(){
