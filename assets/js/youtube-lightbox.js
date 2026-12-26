@@ -37,7 +37,7 @@ document.addEventListener("DOMContentLoaded", function () {
       const isTouch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
 
       return "https://www.youtube.com/embed/" + videoId +
-        "?autoplay=1&rel=0&playsinline=1" + (isTouch ? "&mute=1" : "");
+        "?autoplay=1&rel=0&playsinline=1&enablejsapi=1" + (isTouch ? "&mute=1" : "");
     } catch (error) {
       return null;
     }
@@ -51,12 +51,35 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
 
-    iframe.src = embedUrl;
-
+    // Show the pop-up first: iPhones won't start a video that's still hidden.
     lightbox.classList.add("is-open");
     lightbox.setAttribute("aria-hidden", "false");
     document.body.classList.add("youtube-lightbox-open");
+
+    iframe.src = embedUrl;
   }
+
+  // Backup for phones that ignore autoplay in the link: once the player has
+  // loaded, tell it to mute (touch screens only) and play.
+  function sendPlayerCommand(command) {
+    if (!iframe.contentWindow) return;
+    iframe.contentWindow.postMessage(
+      JSON.stringify({ event: "command", func: command, args: [] }),
+      "https://www.youtube.com"
+    );
+  }
+
+  iframe.addEventListener("load", function () {
+    if (!lightbox.classList.contains("is-open") || !iframe.src) return;
+    const isTouch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+    [300, 1000, 2000].forEach(function (delay) {
+      setTimeout(function () {
+        if (!lightbox.classList.contains("is-open")) return;
+        if (isTouch) sendPlayerCommand("mute");
+        sendPlayerCommand("playVideo");
+      }, delay);
+    });
+  });
 
   function closeLightbox() {
     lightbox.classList.remove("is-open");
