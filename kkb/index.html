@@ -268,14 +268,15 @@ body{margin:0;background:#fff;overflow-x:clip}
 #receipt-split .prow .dval{flex:1 1 100%}
 #receipt-split .prow .dval[hidden]{display:none}
 @media(max-width:520px){#receipt-split .prow .x{order:2}#receipt-split .prow .dchips{order:3;flex-basis:100%}#receipt-split .prow .dval{order:4}#receipt-split .people .prow+.prow{margin-top:16px}}
-#receipt-split .taxseg{margin-top:10px;gap:8px}
+#receipt-split .taxsep{border:0;border-top:1px solid #e3e3e3;margin:16px -18px 0;height:0}
+#receipt-split .taxseg{margin-top:12px;gap:8px}
 #receipt-split #rs-taxcard .eq:empty{display:none}
 #receipt-split .taxseg legend{font-size:13px;margin-bottom:6px}
 #receipt-split .taxseg label{flex:1 1 0;min-width:0;max-width:220px}
-#receipt-split .taxseg span{justify-content:flex-start;min-height:36px;padding:4px 10px 4px 32px;border-radius:999px;text-align:left;line-height:1.2;position:relative}
-#receipt-split .taxseg span b{font-size:14px}
-#receipt-split .taxseg span::before{content:"";position:absolute;left:10px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;box-shadow:inset 0 0 0 2px #b9b9b9;background:#fff}
-#receipt-split .taxseg input:checked+span::before{box-shadow:none;background:#1f2a00 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23e2ff3d' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+#receipt-split .taxseg span{justify-content:flex-start;min-height:30px;height:30px;padding:0 10px 0 30px;border-radius:999px;text-align:left;line-height:1.2;position:relative}
+#receipt-split .taxseg span b{font-size:13.5px}
+#receipt-split .taxseg span::before{content:"";position:absolute;left:10px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;box-shadow:inset 0 0 0 2px #b9b9b9;background:#fff}
+#receipt-split .taxseg input:checked+span::before{box-shadow:none;background:#1f2a00 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23e2ff3d' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/10px no-repeat}
 </style>
 <div class="wrap">
 <div>
@@ -297,6 +298,7 @@ body{margin:0;background:#fff;overflow-x:clip}
     </div>
     <div id="rs-cpanel"></div>
   </details>
+  <hr class="taxsep" aria-hidden="true">
   <fieldset class="seg taxseg" id="rs-pricing">
     <legend>Item prices on the receipt</legend>
     <label><input type="radio" name="rs-pricing" value="incl"><span><b id="rs-inclname">VAT-inclusive</b></span></label>
@@ -647,14 +649,16 @@ function syncFields(){
   setSummary();
   if(!S.curCode||(S.curCode!=='other'&&!CURRENCIES[S.curCode]))S.curCode=Object.keys(CURRENCIES).find(k=>CURRENCIES[k]===S.cur)||'other';
   $('rs-curcode').value=S.curCode;$('rs-cur').hidden=S.curCode!=='other';$('rs-cur').value=S.cur;
-  $('rs-taxhelp').textContent=isIncl()?'Tax is already included in the item prices. It won\'t be added again.':'Tax will be added to the item prices.';
+  
   $('rs-itemhint').textContent=isIncl()?'Enter each line\'s price as printed on the receipt.':'Enter each line\'s price before tax.';
   $('rs-svcmode').value=S.svcMode;$('rs-svc').value=S.svc;$('rs-disc').value=S.disc||'';
   $('rs-svclbl').textContent=S.svcMode==='pct'?'Service charge rate (%)':'Service charge amount';
   $('rs-svc').placeholder=S.svcMode==='pct'?'e.g. 10':'0.00';
 }
 function setSummary(){const n=(COUNTRIES[S.country]||COUNTRIES.XX).name;
-  $('rs-setsum').textContent=`${n} · ${(S.cur||'').trim()} · ${taxName()} ${String(S.tax||'').trim()||'?'}% ${isIncl()?'in prices':'added'}`;}
+  const r=String(S.tax||'').trim(), on=r&&parseFloat(r)>0;
+  $('rs-setsum').textContent=`${n} · ${(S.cur||'').trim()} · `+(isIncl()?`${taxName()} ${r||'?'}% in prices`:`${taxName()}-exclusive`+(on?` ${r}%`:''));
+  $('rs-taxhelp').textContent=isIncl()?'Tax is already included in the item prices. It won\'t be added again.':(on?'Tax will be added to the item prices.':'No tax is added. If your receipt adds tax, open Tax and currency and enter the rate.');}
 function applyCountry(code){const c=COUNTRIES[code];
   S.country=code;S.taxName=c.tax;S.tax=c.rate;S.taxMode='pct';S.taxIncl=c.pricing;S.rounding=c.rounding;
   if(c.cur){S.curCode=c.cur;S.cur=CURRENCIES[c.cur];}}
@@ -684,7 +688,7 @@ root.addEventListener('input',e=>{
 root.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='rs-country'){pending=t.value===S.country?null:t.value;syncFields();return;}
-  if(t.name==='rs-pricing'){S.taxIncl=t.value;track('kkb_entry_mode',{field:'tax_type',mode:t.value});syncFields();drawResults();save();return;}
+  if(t.name==='rs-pricing'){S.taxIncl=t.value;if(t.value==='excl')S.tax='';else if(!String(S.tax||'').trim())S.tax=(COUNTRIES[S.country]||COUNTRIES.XX).rate||'';track('kkb_entry_mode',{field:'tax_type',mode:t.value});syncFields();drawResults();save();return;}
   if(t.id==='rs-rounding'){S.rounding=t.value;track('kkb_entry_mode',{field:'rounding',mode:t.value});syncFields();drawResults();save();return;}
   if(t.dataset.pd){const p=person(t.dataset.pd);if(!p)return;p.dtype=t.checked?t.value:'none';delete p.card;
     root.querySelectorAll(`input[data-pd="${p.id}"]`).forEach(c=>{c.checked=c.value===p.dtype;});
