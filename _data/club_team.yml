@@ -35,46 +35,39 @@ officers:
     photo: /assets/images/bulletins/team/charles-ang.webp
 
 directors:
-  - name: PP Jemuel A. Pilapil
-    role: Club Administration / Membership
-    classification: Freelance App Support
-    photo: /assets/images/bulletins/spanish-team/jemuel-pilapil.webp
   - name: PN Rhoda O. Dasalla
-    role: Public Image
+    role: Public Image / Stewardship
     classification: Accounting, Tax & Finance
     photo: /assets/images/bulletins/team/rhoda-dasalla.webp
+  - name: PP Jemuel A. Pilapil
+    role: Club Administration / Membership / Technology / Club Learning Facilitation
+    classification: Freelance App Support
+    photo: /assets/images/bulletins/spanish-team/jemuel-pilapil.webp
   - name: PE Michael T. Bola
     role: Service Projects
     classification: TESDA Management
     photo: /assets/images/bulletins/team/michael-bola.webp
   - name: CP Jacil Maris A. Luma-as
-    role: The Rotary Foundation
+    role: The Rotary Foundation / Culture & Values
     classification: Education Management
     photo: /assets/images/bulletins/team/jacil-luma-as.webp
-  - name: PND Sherryl A. Rodriga
-    role: Youth Service
-    classification: Material Planning
-    photo: /assets/images/bulletins/team/sherryl-rodriga.webp
   - name: Rtn. Riza Joyce A. Luma-as
     role: International Service
     classification: Hotel Services
     photo: /assets/images/bulletins/team/riza-joyce-luma-as.webp
-  - name: Rtn. Louella Marie F. Zarcilla
-    role: Club Learning
-    classification: Information Technology / Cybersecurity
-    photo: /assets/images/bulletins/team/louella-zarcilla.webp
+  - name: IPP Maria Cristina C. Chua
+    role: Youth Service
+    classification: Information Technology / Insurance
+    photo: /assets/images/bulletins/team/cristina-chua.webp
 
 members:
-  - name: Rtn. Maria Racquel S. Acbo
-    classification: Elementary Education
-    photo: /assets/images/bulletins/team/racquel-acbo.webp
-  - name: Rtn. Syvel A. Calimbo
-    classification: Elementary Education
-    photo: /assets/images/bulletins/team/syvel-calimbo.webp
+  - name: Rtn. Louella Marie F. Zarcilla
+    classification: Information Technology / Cybersecurity
+    photo: /assets/images/bulletins/team/louella-zarcilla.webp
   - name: Rtn. Maria Gladys Galinato-Tomas
     classification: Language Education
     photo: /assets/images/bulletins/spanish-team/gladys-tomas.webp
-  - name: Rtn. Rolan Fernández
+  - name: Rtn. Rolan Fernandez
     classification: Language Education
     photo: /assets/images/bulletins/spanish-team/rolan-fernandez.webp
   - name: Rtn. Clemente Uy
