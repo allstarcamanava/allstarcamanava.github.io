@@ -23,66 +23,67 @@
 
       <li>
 
-        {% assign thumbnail = "" %}
+        {%- assign thumbnail = "" -%}
 
-        {% if post.thumbnail %}
+        {%- if post.thumbnail -%}
 
-          {% assign thumbnail = post.thumbnail %}
+          {%- assign thumbnail = post.thumbnail -%}
 
-        {% elsif post.image contains "://" %}
+        {%- elsif post.image contains "://" -%}
 
-          {% assign thumbnail = post.image %}
+          {%- assign thumbnail = post.image -%}
 
-        {% elsif post.image contains "adobe-express-hero_modal-1-1-.gif" %}
+        {%- elsif post.image contains "adobe-express-hero_modal-1-1-.gif" -%}
 
-          {% assign thumbnail = "/assets/images/bulletins/adobe-express-hero-modal-thumb.mp4" %}
+          {%- assign thumbnail = "/assets/images/bulletins/adobe-express-hero-modal-thumb.mp4" -%}
 
-        {% elsif post.image contains ".gif" %}
+        {%- elsif post.image contains ".gif" -%}
 
-          {% assign thumbnail = post.image | replace: ".gif", "-thumb.gif" %}
+          {%- assign thumbnail = post.image | replace: ".gif", "-thumb.gif" -%}
 
-        {% elsif post.image contains ".jpg" %}
+        {%- elsif post.image contains ".jpg" -%}
 
-          {% assign thumbnail = post.image | replace: ".jpg", "-thumb.jpg" %}
+          {%- assign thumbnail = post.image | replace: ".jpg", "-thumb.jpg" -%}
 
-        {% elsif post.image contains ".jpeg" %}
+        {%- elsif post.image contains ".jpeg" -%}
 
-          {% assign thumbnail = post.image | replace: ".jpeg", "-thumb.jpg" %}
+          {%- assign thumbnail = post.image | replace: ".jpeg", "-thumb.jpg" -%}
 
-        {% elsif post.image contains ".png" %}
+        {%- elsif post.image contains ".png" -%}
 
-          {% assign thumbnail = post.image | replace: ".png", "-thumb.jpg" %}
+          {%- assign thumbnail = post.image | replace: ".png", "-thumb.jpg" -%}
 
-        {% endif %}
+        {%- endif -%}
 
-        {% assign thumbnail_exists = false %}
-        {% assign thumbnail_is_external = false %}
+        {%- assign thumbnail_exists = false -%}
+        {%- assign thumbnail_is_external = false -%}
 
-        {% if thumbnail contains "https://" or thumbnail contains "http://" %}
+        {%- if thumbnail contains "https://" or thumbnail contains "http://" -%}
 
-          {% assign thumbnail_exists = true %}
-          {% assign thumbnail_is_external = true %}
+          {%- assign thumbnail_exists = true -%}
+          {%- assign thumbnail_is_external = true -%}
 
-        {% else %}
+        {%- else -%}
 
-          {% for file in site.static_files %}
+          {%- for file in site.static_files -%}
 
-            {% if file.path == thumbnail %}
+            {%- if file.path == thumbnail -%}
 
-              {% assign thumbnail_exists = true %}
+              {%- assign thumbnail_exists = true -%}
 
-              {% break %}
+              {%- break -%}
 
-            {% endif %}
+            {%- endif -%}
 
-          {% endfor %}
+          {%- endfor -%}
 
-        {% endif %}
+        {%- endif -%}
 
         {% if thumbnail != "" and thumbnail_exists %}
 
-          <a href="{{ post.url | relative_url }}" class="bulletin-thumb">
-            {% assign thumbnail_ext = thumbnail | split: "." | last | downcase %}
+          {% assign thumbnail_ext = thumbnail | split: "." | last | downcase %}
+          {%- if thumbnail_is_external -%}{%- assign thumbnail_src = thumbnail -%}{%- else -%}{%- assign thumbnail_src = thumbnail | relative_url -%}{%- endif -%}
+          <a href="{{ post.url | relative_url }}" class="bulletin-thumb"{% unless thumbnail_ext == "mp4" %} style="--thumb-bg: url('{{ thumbnail_src }}')"{% endunless %}>
             {% if thumbnail_ext == "mp4" %}
               {%- comment -%} A short looping video thumbnail (much smaller than an animated GIF). {%- endcomment -%}
               <video
@@ -125,8 +126,7 @@
           </strong>
 
           <span>
-            {{ post.date | date: "%B %d, %Y" }} —
-            {{ post.excerpt | strip_html | truncatewords: 12 }}
+            <time class="bulletin-date" datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: "%B %d, %Y" }}</time><span class="bulletin-sep"> — </span><span class="bulletin-excerpt">{{ post.excerpt | strip_html | truncatewords: 12 }}</span>
           </span>
 
         </div>
@@ -261,6 +261,51 @@
 
     .bulletin-list.is-scrollable + .bulletin-more { display: flex; }
     .bulletin-list.is-scrollable.is-at-end + .bulletin-more { display: none; }
+    /* Phones: full-width picture on top of each post, then the title, date and a
+       2-line summary, and the 5 latest posts shown
+       as part of the page (no scrolling inside the box). */
+    @media (max-width: 640px) {
+      .bulletin-card { padding: 20px 16px; }
+      .bulletin-card .bulletin-head { margin-bottom: 12px; }
+      .bulletin-card .bulletin-list { gap: 0; }
+      .bulletin-card .bulletin-list li {
+        display: flex; flex-direction: column; gap: 10px;
+        padding: 16px 0; border-bottom: 1px solid var(--line);
+      }
+      .bulletin-card .bulletin-list li:first-child { padding-top: 0; }
+      .bulletin-card .bulletin-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+      .bulletin-card .bulletin-list li:nth-child(n+6) { display: none; }
+      /* The whole picture is always shown (never cropped). Any space around it is
+         filled with a soft, blurred copy of the same picture. */
+      .bulletin-card .bulletin-thumb {
+        float: none; margin: 0; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 14px;
+        position: relative; isolation: isolate;
+      }
+      .bulletin-card .bulletin-thumb::before {
+        content: ""; position: absolute; inset: -24px; z-index: -1;
+        background: var(--thumb-bg, none) center / cover no-repeat;
+        filter: blur(18px) saturate(1.1) brightness(.92);
+      }
+      .bulletin-card .bulletin-ico { float: none; margin: 0; }
+      .bulletin-card .bulletin-thumb img,
+      .bulletin-card .bulletin-thumb video { object-fit: contain !important; }
+      .bulletin-card .bulletin-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+      .bulletin-card .bulletin-text strong {
+        font-size: 1rem; line-height: 1.3;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      }
+      .bulletin-card .bulletin-text > span { display: flex; flex-direction: column; gap: 2px; line-height: 1.4; }
+      .bulletin-card .bulletin-date { font-size: .78rem; font-weight: 600; color: var(--tiffany-dark); }
+      .bulletin-card .bulletin-sep { display: none; }
+      .bulletin-card .bulletin-excerpt {
+        font-size: .84rem;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      }
+      .bulletin-card .bulletin-list.is-scrollable { max-height: none !important; overflow: visible; padding-right: 0; -webkit-mask-image: none; mask-image: none; }
+      .bulletin-card .bulletin-more { display: none !important; }
+      .bulletin-card .btn { width: 100%; justify-content: center; }
+      .bulletin-card > div[style] { margin-top: 16px !important; }
+    }
   </style>
 
   <script>
@@ -272,9 +317,11 @@
       var visible = parseInt(list.getAttribute("data-visible-posts"), 10) || 5;
       var retries = 0;
 
+      var phone = window.matchMedia("(max-width: 640px)");
+
       function fit() {
         var items = list.children;
-        if (items.length <= visible) {
+        if (items.length <= visible || phone.matches) {
           list.classList.remove("is-scrollable");
           list.style.maxHeight = "";
           return;
