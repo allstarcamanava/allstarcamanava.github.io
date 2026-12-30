@@ -43,6 +43,8 @@
   .mf-foot .btn { min-width: 120px; justify-content: center; font-size: 1.02rem; }
   .mf-foot [hidden] { display: none !important; }
   .mf-foot .mf-spacer { flex: 1; }
+  .mf-modal.is-onepage .mf-progress, .mf-modal.is-onepage .mf-steplabel { display: none; }
+  .mf-modal.is-onepage .mf-step.is-active ~ .mf-step.is-active { margin-top: 8px; padding-top: 20px; border-top: 1px solid var(--line); }
   .mf-done { display: none; text-align: center; padding: 40px 30px 34px; }
   .mf-done .mf-check { width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 16px; display: grid; place-items: center; font-size: 2rem; color: #fff; background: linear-gradient(180deg, #52e4e4, #037373); box-shadow: 0 8px 20px -8px rgba(3,115,115,.6); }
   .mf-done h3 { font-family: 'Fraunces', serif; margin: 0 0 8px; }
@@ -59,6 +61,27 @@
     .mf-foot { padding: 12px 20px 18px; }
     .mf-grid { grid-template-columns: 1fr; }
     .mf-field.is-half { grid-column: 1 / -1; }
+    /* Phones: smaller text and buttons to fit more on screen. Typing boxes stay at
+       16px, the smallest size iPhones accept without zooming in on tap. */
+    .mf-head { padding: 16px 18px 12px; }
+    .mf-head .mf-club { font-size: .68rem; }
+    .mf-head h2 { font-size: 1.25rem; margin: 4px 0 2px; }
+    .mf-head p { font-size: .85rem; line-height: 1.4; }
+    .mf-body { padding: 14px 18px 4px; }
+    .mf-step legend { font-size: 1.12rem; margin-bottom: 10px; }
+    .mf-field { margin-bottom: 12px; }
+    .mf-field > label, .mf-field .mf-label { font-size: .9rem; margin-bottom: 2px; }
+    .mf-help { font-size: .8rem; margin-bottom: 4px; line-height: 1.35; }
+    .mf-field input[type=text], .mf-field input[type=email], .mf-field input[type=tel], .mf-field input[type=date], .mf-field textarea { font-size: 16px; padding: 8px 11px; border-radius: 9px; }
+    .mf-field textarea { min-height: 64px; }
+    .mf-options { gap: 6px; }
+    .mf-options label { padding: 6px 11px; font-size: .88rem; gap: 6px; }
+    .mf-error { font-size: .8rem; }
+    .mf-foot { padding: 8px 18px 12px; }
+    .mf-foot .btn { min-width: 0; font-size: .92rem; padding: 9px 18px; }
+    .mf-done { padding: 28px 20px 24px; }
+    .mf-done p { font-size: .95rem; }
+    .mf-modal.is-onepage .mf-step.is-active ~ .mf-step.is-active { padding-top: 14px; }
   }
   /* Phones with the keyboard open: a slimmer header leaves room for the questions. */
   .mf-modal.is-short .mf-head { padding: 12px 20px 10px; }
@@ -70,7 +93,7 @@
   .mf-modal.is-short .mf-foot { padding: 8px 20px 10px; }
 </style>
 
-<div id="membership-modal" class="flipbook-modal mf-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="mf-title">
+<div id="membership-modal" class="flipbook-modal mf-modal{% if mf.one_page %} is-onepage{% endif %}" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="mf-title">
   <div class="flipbook-modal-backdrop" data-membership-close></div>
   <div class="flipbook-modal-content">
     <button type="button" class="flipbook-modal-close" data-membership-close aria-label="Close the membership application">&times;</button>
@@ -163,8 +186,17 @@
       return !e || valueOf(e) === s.getAttribute('data-show-value');
     });
   }
-  function show(index) {
+  var onePage = modal.classList.contains('is-onepage');
+  function show(index, keepScroll) {
     var list = activeSteps();
+    if (onePage) {
+      // Every section shows at once (the club section only after a Yes), with only the Submit button.
+      current = list.length - 1;
+      steps.forEach(function (s) { s.classList.toggle('is-active', list.indexOf(s) !== -1); });
+      back.hidden = true; next.hidden = true; submit.hidden = false;
+      if (!keepScroll) body.scrollTop = 0;
+      return;
+    }
     current = Math.max(0, Math.min(index, list.length - 1));
     steps.forEach(function (s) { s.classList.toggle('is-active', s === list[current]); });
     back.hidden = current === 0;
@@ -205,7 +237,7 @@
   form.addEventListener('change', function (e) {
     var field = e.target.closest('.mf-field');
     if (field) field.classList.remove('is-invalid');
-    if (e.target.type === 'radio') show(current); // the step count can change
+    if (e.target.type === 'radio') show(current, true); // the step count can change
   });
   next.addEventListener('click', function () {
     if (validStep(activeSteps()[current])) show(current + 1);
@@ -231,8 +263,14 @@
       return;
     }
     // Check every step once more before sending, so Google Forms receives a complete application.
+    var firstBad = -1;
     for (var i = 0; i < list.length; i++) {
-      if (!validStep(list[i])) { show(i); validStep(list[i]); return; }
+      if (!validStep(list[i]) && firstBad < 0) firstBad = i;
+    }
+    if (firstBad >= 0) {
+      if (!onePage) show(firstBad);
+      validStep(list[firstBad]); // brings the first unanswered question into view
+      return;
     }
 
     // Send only the questions this applicant saw, the way Google Forms expects them.

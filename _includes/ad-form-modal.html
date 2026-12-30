@@ -25,6 +25,16 @@
   .af-modal .af-note ul { margin: 0 0 10px; padding-left: 20px; }
   .af-modal.is-onepage .mf-progress, .af-modal.is-onepage .mf-steplabel { display: none; }
   .af-modal.is-onepage .mf-step + .mf-step { margin-top: 8px; padding-top: 20px; border-top: 1px solid var(--line); }
+  @media (max-width: 640px) {
+    .af-modal .mf-head .af-email { font-size: .8rem; margin-top: 4px; }
+    .af-modal .af-note { font-size: .85rem; padding: 10px 14px; margin-bottom: 12px; }
+    .af-modal .af-check { font-size: .85rem; padding: 9px 11px; gap: 10px; }
+    .af-modal .af-check input { width: 18px; height: 18px; }
+    .af-modal .mf-options.is-stacked label { padding: 7px 11px; }
+    .af-modal .af-upload-btn { font-size: .88rem; padding: 7px 14px; min-width: 0; }
+    .af-modal .af-upload-status { font-size: .85rem; }
+    .af-modal.is-onepage .mf-step + .mf-step { padding-top: 14px; }
+  }
   .af-modal .af-upload { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .af-modal .af-upload-btn { position: relative; overflow: hidden; cursor: pointer; }
   .af-modal .af-upload-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }

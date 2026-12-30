@@ -10,6 +10,8 @@ thank_you: >-
   Thank you for applying to join the Rotary E-Club of All Star CAMANAVA!
   Our membership team will review your details and contact you soon.
 form_id: 1FAIpQLSddnpruc0kB3krlGXrCHmed3YEHuzlWeUZyyEooOQ3GrvDnIg
+# true: all sections on one scrolling page with a single Submit button (no Next / Back).
+one_page: true
 steps:
   - title: Personal details
     page: 0
