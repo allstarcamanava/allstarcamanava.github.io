@@ -10,9 +10,14 @@ intro: >-
   fund our community and civic projects.
 thank_you: >-
   Thank you for advertising with us! If you haven't yet, please send your high-resolution
-  ad layout (a Google Drive link or the file itself) and your proof of payment to
+  ad layout (a Google Drive link or the file itself) and, once paid, your proof of payment to
   recallstarcamanava@gmail.com. A club officer will get in touch to confirm your ad.
 form_id: 1FAIpQLSfD_wQJ1P7gEyjdA5FxSDcULOVABhKqvkBe4JaAXNpydUZ6Hw
+# true: all sections on one scrolling page with a single Submit button (no Next / Back).
+one_page: true
+# Receives the proof-of-payment screenshot and saves it to the club's Google Drive
+# (Apps Script project "Website uploads (proof of payment)" in the club account).
+upload_url: https://script.google.com/macros/s/AKfycbw1zdP119IdURiXDEI2b2H_lYSAqGkZthCnKSX5sDChmq5E_zunpkb--yAku7DIBqz9/exec
 steps:
   - title: Advertiser details
     page: 0
@@ -55,10 +60,11 @@ steps:
         <li>BPI: Maria Cristina Chua, Account # 4649388992</li>
         <li>BDO: Maria Cristina Chua, Account # 001260141487</li>
       </ul>
-      <p>Please email a copy of your deposit slip or a screenshot of your proof of payment to <a href="mailto:recallstarcamanava@gmail.com">recallstarcamanava@gmail.com</a>.</p>
+      <p>You can upload a screenshot of your proof of payment below, or email it to <a href="mailto:recallstarcamanava@gmail.com">recallstarcamanava@gmail.com</a>.</p>
     fields:
       - { entry: "1203227243", label: Payment method, type: radio, required: true, options: [GCash, BPI, BDO] }
       - { entry: "2121132817", label: Payment reference number, help: If you have already paid., type: text }
+      - { entry: "1207109336", label: Screenshot of your proof of payment, help: "If you have already paid, upload a screenshot or photo of your deposit slip or payment confirmation (JPG, PNG or PDF).", type: upload }
   - title: Agreement
     page: 3
     fields:
