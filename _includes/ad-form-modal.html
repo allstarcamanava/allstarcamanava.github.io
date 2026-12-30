@@ -23,9 +23,19 @@
   .af-modal .af-note p { margin: 0 0 6px; }
   .af-modal .af-note p:last-child { margin-bottom: 0; }
   .af-modal .af-note ul { margin: 0 0 10px; padding-left: 20px; }
+  .af-modal.is-onepage .mf-progress, .af-modal.is-onepage .mf-steplabel { display: none; }
+  .af-modal.is-onepage .mf-step + .mf-step { margin-top: 8px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .af-modal .af-upload { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .af-modal .af-upload-btn { position: relative; overflow: hidden; cursor: pointer; }
+  .af-modal .af-upload-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+  .af-modal .af-upload-btn:focus-within { outline: 3px solid var(--gold, #e8a93b); outline-offset: 2px; }
+  .af-modal .af-upload-status { font-size: .95rem; color: #4C6C6E; line-height: 1.4; }
+  .af-modal .af-upload-status.is-ok { color: #037373; font-weight: 600; }
+  .af-modal .af-upload-status.is-bad { color: #c0392b; }
+  .af-modal .af-upload-status button { font: inherit; font-weight: 600; color: #037373; background: none; border: 0; padding: 0; margin-left: 6px; text-decoration: underline; cursor: pointer; }
 </style>
 
-<div id="ad-modal" class="flipbook-modal mf-modal af-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="af-title">
+<div id="ad-modal" class="flipbook-modal mf-modal af-modal{% if af.one_page %} is-onepage{% endif %}" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="af-title">
   <div class="flipbook-modal-backdrop" data-ad-close></div>
   <div class="flipbook-modal-content">
     <button type="button" class="flipbook-modal-close" data-ad-close aria-label="Close the advertising form">&times;</button>
@@ -65,6 +75,17 @@
                       </div>
                     {% endif %}
                     <span class="mf-error">Please choose one.</span>
+                  {% elsif f.type == "upload" %}
+                    <input type="hidden" name="entry.{{ f.entry }}" value="">
+                    <span class="mf-label" id="{{ fid }}-label">{{ f.label }}</span>
+                    {% if f.help %}<span class="mf-help">{{ f.help }}</span>{% endif %}
+                    <div class="af-upload">
+                      <label class="btn btn-outline af-upload-btn">
+                        <input type="file" id="{{ fid }}" accept="image/*,application/pdf" aria-labelledby="{{ fid }}-label">
+                        <span>Choose file</span>
+                      </label>
+                      <span class="af-upload-status" aria-live="polite"></span>
+                    </div>
                   {% elsif f.type == "checkbox" %}
                     <span class="mf-label">{{ f.label }}{% if f.required %}<span class="mf-req" aria-hidden="true">*</span>{% endif %}</span>
                     {% if f.help %}<span class="mf-help">{{ f.help }}</span>{% endif %}
@@ -123,7 +144,16 @@
   var sendFail = modal.querySelector('.mf-sendfail');
   var current = 0;
 
+  var onePage = modal.classList.contains('is-onepage');
   function show(index) {
+    if (onePage) {
+      // Every section shows at once, with only the Submit button.
+      current = steps.length - 1;
+      steps.forEach(function (s) { s.classList.add('is-active'); });
+      back.hidden = true; next.hidden = true; submit.hidden = false;
+      body.scrollTop = 0;
+      return;
+    }
     current = Math.max(0, Math.min(index, steps.length - 1));
     steps.forEach(function (s, i) { s.classList.toggle('is-active', i === current); });
     back.hidden = current === 0;
@@ -180,6 +210,76 @@
   next.addEventListener('click', function () {
     if (validStep(steps[current])) show(current + 1);
   });
+
+  /* Proof of payment: the picked file is uploaded straight away to the club's
+     Google Drive, and its link goes into the Google Form answer. */
+  var uploadUrl = {{ af.upload_url | jsonify }};
+  var uploading = null;
+  function shrinkImage(file) {
+    // Phone screenshots can be large: send a JPEG at most 2000 px wide or tall.
+    return new Promise(function (resolve) {
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return resolve(file);
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function () {
+        var scale = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) { resolve(b && b.size < file.size ? b : file); }, 'image/jpeg', 0.85);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+      img.src = url;
+    });
+  }
+  function asBase64(blob) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(String(r.result).split(',')[1] || ''); };
+      r.onerror = reject;
+      r.readAsDataURL(blob);
+    });
+  }
+  modal.querySelectorAll('.mf-field[data-type="upload"]').forEach(function (field) {
+    var picker = field.querySelector('input[type=file]');
+    var keep = field.querySelector('input[type=hidden]');
+    var status = field.querySelector('.af-upload-status');
+    var btnText = field.querySelector('.af-upload-btn span');
+    function say(text, cls) { status.className = 'af-upload-status' + (cls ? ' ' + cls : ''); status.textContent = text; }
+    function clear() { keep.value = ''; picker.value = ''; btnText.textContent = 'Choose file'; say(''); }
+    field.clearUpload = clear;
+    picker.addEventListener('change', function () {
+      var file = picker.files && picker.files[0];
+      if (!file) return;
+      if (!uploadUrl || uploadUrl.indexOf('https://') !== 0) { say('Uploading isn\'t available right now. Please email it to recallstarcamanava@gmail.com.', 'is-bad'); return; }
+      if (file.size > 25 * 1024 * 1024) { say('That file is too large. Please choose a smaller picture or PDF.', 'is-bad'); picker.value = ''; return; }
+      keep.value = '';
+      say('Uploading…');
+      var nameEl = modal.querySelector('[data-entry="1457456657"] input');
+      var job = shrinkImage(file).then(function (blob) {
+        if (blob.size > 10 * 1024 * 1024) throw new Error('size');
+        return asBase64(blob).then(function (data) {
+          return fetch(uploadUrl, { method: 'POST', body: JSON.stringify({ type: blob.type || file.type, data: data, who: nameEl ? nameEl.value : '' }) });
+        });
+      }).then(function (res) { return res.json(); }).then(function (out) {
+        if (!out || !out.ok || !out.url) throw new Error(out && out.error || 'server');
+        keep.value = out.url;
+        btnText.textContent = 'Change file';
+        say('✓ Uploaded: ' + file.name, 'is-ok');
+        var undo = document.createElement('button');
+        undo.type = 'button'; undo.textContent = 'Remove';
+        undo.addEventListener('click', clear);
+        status.appendChild(undo);
+      }).catch(function (err) {
+        keep.value = ''; picker.value = '';
+        say(err && err.message === 'size' ? 'That file is too large (over 10 MB). Please choose a smaller one.' : 'Sorry, the upload didn\'t work. Please try again, or email it to recallstarcamanava@gmail.com.', 'is-bad');
+      }).then(function () { if (uploading === job) uploading = null; });
+      uploading = job;
+    });
+  });
   back.addEventListener('click', function () { show(current - 1); });
 
   // The keyboard's Go / → / Enter key moves to the next step instead of sending
@@ -199,8 +299,22 @@
       return;
     }
     // Check every step once more before sending, so Google Forms receives complete answers.
+    var firstBad = -1;
     for (var i = 0; i < steps.length; i++) {
-      if (!validStep(steps[i])) { show(i); validStep(steps[i]); return; }
+      if (!validStep(steps[i]) && firstBad < 0) firstBad = i;
+    }
+    if (firstBad >= 0) {
+      if (!onePage) show(firstBad);
+      validStep(steps[firstBad]); // brings the first unanswered question into view
+      return;
+    }
+
+    // Wait for a proof-of-payment upload that is still going.
+    if (uploading) {
+      submit.disabled = true;
+      submit.textContent = 'Finishing upload…';
+      uploading.then(function () { submit.disabled = false; submit.textContent = 'Submit'; form.requestSubmit ? form.requestSubmit(submit) : submit.click(); });
+      return;
     }
 
     // Send every answer the way Google Forms expects it.
@@ -230,6 +344,7 @@
         modal.classList.add('is-done');
         form.reset();
         modal.querySelectorAll('.has-other').forEach(function (f) { f.classList.remove('has-other'); });
+        modal.querySelectorAll('.mf-field[data-type="upload"]').forEach(function (f) { if (f.clearUpload) f.clearUpload(); });
       })
       .catch(function () {
         sendFail.style.display = 'block';

@@ -393,8 +393,38 @@
     window.scrollTo({ top: y, left: 0, behavior: 'instant' });
   }
 
+  /* Keep the tawk.to chat bubble hidden while a form is open on a phone, even if
+     the chat script loads late or tries to show itself again. */
+  var chatTimer = null;
+  function chatFrames() {
+    return Array.prototype.slice.call(document.querySelectorAll('iframe[title*="chat" i], .widget-visible iframe'));
+  }
+  function keepChatHidden() {
+    try { if (window.Tawk_API && typeof Tawk_API.hideWidget === 'function' && !(Tawk_API.isChatHidden && Tawk_API.isChatHidden())) Tawk_API.hideWidget(); } catch (err) {}
+    chatFrames().forEach(function (f) {
+      var box = f.parentElement || f;
+      if (!box.hasAttribute('data-mf-hid')) { box.setAttribute('data-mf-hid', box.style.getPropertyValue('display') || ''); }
+      box.style.setProperty('display', 'none', 'important');
+    });
+  }
+  function releaseChat() {
+    document.querySelectorAll('[data-mf-hid]').forEach(function (box) {
+      var was = box.getAttribute('data-mf-hid');
+      box.removeAttribute('data-mf-hid');
+      if (was) box.style.setProperty('display', was); else box.style.removeProperty('display');
+    });
+  }
+
   function update() {
-    if (openModal()) { if (small.matches) lock(); } else { unlock(); }
+    var m = openModal();
+    if (m) { if (small.matches) lock(); } else { unlock(); }
+    if (m && small.matches) {
+      keepChatHidden();
+      if (!chatTimer) chatTimer = setInterval(keepChatHidden, 800);
+    } else if (chatTimer || document.querySelector('[data-mf-hid]')) {
+      clearInterval(chatTimer); chatTimer = null;
+      releaseChat();
+    }
     fit();
   }
 
