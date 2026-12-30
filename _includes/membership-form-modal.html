@@ -250,7 +250,31 @@
       });
   });
 
+  /* Phones: hide the tawk.to chat bubble while the application is open,
+     so it doesn't cover the form's buttons. */
+  function isSmall() { return window.matchMedia('(max-width: 720px)').matches; }
+  function chat(show) {
+    window.Tawk_API = window.Tawk_API || {};
+    if (!Tawk_API.__mfHook) {
+      Tawk_API.__mfHook = true;
+      var prev = Tawk_API.onLoad;
+      Tawk_API.onLoad = function () {
+        if (typeof prev === 'function') prev();
+        if (document.body.classList.contains('membership-open')) Tawk_API.hideWidget();
+      };
+    }
+    try {
+      if (typeof Tawk_API.hideWidget === 'function') {
+        show ? Tawk_API.showWidget() : Tawk_API.hideWidget();
+      }
+    } catch (err) {}
+  }
+
   function open() {
+    if (isSmall()) {
+      document.body.classList.add('membership-open');
+      chat(false);
+    }
     modal.classList.remove('is-done');
     show(modal.classList.contains('was-opened') ? current : 0);
     modal.classList.add('is-visible', 'was-opened');
@@ -262,6 +286,10 @@
     }, 200);
   }
   function close() {
+    if (document.body.classList.contains('membership-open')) {
+      document.body.classList.remove('membership-open');
+      if (!document.body.classList.contains('nav-menu-open') && !document.body.classList.contains('kkb-modal-open')) chat(true);
+    }
     modal.classList.remove('is-visible');
     modal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
