@@ -1,0 +1,300 @@
+{%- comment -%}
+  "Advertise with us" pop-up, in the club's own look. Any link with
+  data-ad-open opens it, and so does a link ending in #advertise. The questions
+  come from _data/ad_form.yml, and answers are sent to the club's Google Form,
+  so responses still appear in Google Forms. Ctrl/Cmd-click on the button
+  opens the Google Form itself (Site Settings > Advertise With Us Form Link).
+  It uses the membership pop-up's styles (.mf-*), so it is included together with it.
+{%- endcomment -%}
+{%- assign af = site.data.ad_form -%}
+<style>
+  .af-modal .mf-head .af-email { margin-top: 8px; font-size: .92rem; opacity: .95; }
+  .af-modal .mf-head .af-email a { color: #fff; font-weight: 600; }
+  .af-modal .mf-options.is-stacked { flex-direction: column; align-items: stretch; }
+  .af-modal .mf-options.is-stacked label { border-radius: 12px; }
+  .af-modal .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .af-modal .af-other { display: none; margin-top: 8px; }
+  .af-modal .mf-field.has-other .af-other { display: block; }
+  .af-modal .af-check { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; font-size: 1rem; line-height: 1.5; }
+  .af-modal .af-check input { accent-color: var(--tiffany-dark, #037373); width: 20px; height: 20px; margin: 2px 0 0; flex: none; }
+  .af-modal .af-check:has(input:checked) { border-color: var(--tiffany-dark, #037373); background: var(--paper-alt, #e6f5f5); }
+  .af-modal .mf-field.is-invalid .af-check { border-color: #c0392b; }
+  .af-modal .af-note { background: var(--paper-alt, #e6f5f5); border-radius: 12px; padding: 14px 18px; margin-bottom: 18px; font-size: 1rem; line-height: 1.5; color: var(--ink); }
+  .af-modal .af-note p { margin: 0 0 6px; }
+  .af-modal .af-note p:last-child { margin-bottom: 0; }
+  .af-modal .af-note ul { margin: 0 0 10px; padding-left: 20px; }
+</style>
+
+<div id="ad-modal" class="flipbook-modal mf-modal af-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="af-title">
+  <div class="flipbook-modal-backdrop" data-ad-close></div>
+  <div class="flipbook-modal-content">
+    <button type="button" class="flipbook-modal-close" data-ad-close aria-label="Close the advertising form">&times;</button>
+
+    <div class="mf-head">
+      <div class="mf-club">Rotary E-Club of All Star CAMANAVA</div>
+      <h2 id="af-title">{{ af.title }}</h2>
+      <p>{{ af.intro }}</p>
+      <p class="af-email">Have another partnership idea? <a href="mailto:recallstarcamanava@gmail.com?subject=Partnership%20inquiry">Email us</a>.</p>
+      <div class="mf-progress" aria-hidden="true"><span></span></div>
+      <div class="mf-steplabel" aria-live="polite"></div>
+    </div>
+
+    <form class="mf-form" novalidate action="https://docs.google.com/forms/d/e/{{ af.form_id }}/formResponse" method="post">
+      <div class="mf-body">
+        {% for step in af.steps %}
+          <fieldset class="mf-step" data-page="{{ step.page }}">
+            <legend>{{ step.title }}</legend>
+            {% if step.note %}<div class="af-note">{{ step.note }}</div>{% endif %}
+            <div class="mf-grid">
+              {% for f in step.fields %}
+                {% assign fid = "af-" | append: f.entry %}
+                <div class="mf-field{% if f.half %} is-half{% endif %}" data-entry="{{ f.entry }}" data-type="{{ f.type }}"{% if f.required %} data-required{% endif %}>
+                  {% if f.type == "radio" %}
+                    <span class="mf-label" id="{{ fid }}-label">{{ f.label }}{% if f.required %}<span class="mf-req" aria-hidden="true">*</span>{% endif %}</span>
+                    {% if f.help %}<span class="mf-help">{{ f.help }}</span>{% endif %}
+                    <div class="mf-options{% if f.stacked %} is-stacked{% endif %}" role="radiogroup" aria-labelledby="{{ fid }}-label">
+                      {% for opt in f.options %}
+                        <label><input type="radio" name="entry.{{ f.entry }}" value="{{ opt | escape }}"> {{ opt }}</label>
+                      {% endfor %}
+                      {% if f.other %}<label><input type="radio" name="entry.{{ f.entry }}" value="__other_option__"> Other</label>{% endif %}
+                    </div>
+                    {% if f.other %}
+                      <div class="af-other mf-field-other">
+                        <label class="visually-hidden" for="{{ fid }}-other">Other, please specify</label>
+                        <input id="{{ fid }}-other" type="text" placeholder="Please specify">
+                      </div>
+                    {% endif %}
+                    <span class="mf-error">Please choose one.</span>
+                  {% elsif f.type == "checkbox" %}
+                    <span class="mf-label">{{ f.label }}{% if f.required %}<span class="mf-req" aria-hidden="true">*</span>{% endif %}</span>
+                    {% if f.help %}<span class="mf-help">{{ f.help }}</span>{% endif %}
+                    {% for opt in f.options %}
+                      <label class="af-check"><input type="checkbox" name="entry.{{ f.entry }}" value="{{ opt | escape }}"> <span>{{ opt }}</span></label>
+                    {% endfor %}
+                    <span class="mf-error">Please tick the box to agree.</span>
+                  {% else %}
+                    <label for="{{ fid }}">{{ f.label }}{% if f.required %}<span class="mf-req" aria-hidden="true">*</span>{% endif %}</label>
+                    {% if f.help %}<span class="mf-help">{{ f.help }}</span>{% endif %}
+                    {% if f.type == "textarea" %}
+                      <textarea id="{{ fid }}" name="entry.{{ f.entry }}"></textarea>
+                    {% else %}
+                      <input id="{{ fid }}" type="{% if f.type == 'url' %}text{% else %}{{ f.type }}{% endif %}" name="entry.{{ f.entry }}"{% if f.type == "email" %} autocomplete="email"{% elsif f.type == "tel" %} autocomplete="tel"{% elsif f.type == "url" %} inputmode="url" autocomplete="off" placeholder="https://drive.google.com/…"{% endif %}>
+                    {% endif %}
+                    <span class="mf-error">{% if f.type == "email" %}Please enter a valid email address.{% else %}This question is required.{% endif %}</span>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          </fieldset>
+        {% endfor %}
+      </div>
+
+      <div class="mf-sendfail" role="alert">Sorry, the form couldn't be sent. Please check your connection and try again{% if site.data.site.ad_form_url %}, or <a href="{{ site.data.site.ad_form_url }}" target="_blank" rel="noopener noreferrer">fill it in on Google Forms</a>{% endif %}.</div>
+
+      <div class="mf-foot">
+        <button type="button" class="btn btn-outline mf-back" hidden>← Back</button>
+        <span class="mf-spacer"></span>
+        <button type="button" class="btn btn-solid mf-next">Next →</button>
+        <button type="submit" class="btn btn-solid mf-submit" hidden>Submit</button>
+      </div>
+    </form>
+
+    <div class="mf-done" role="status">
+      <div class="mf-check" aria-hidden="true">✓</div>
+      <h3>Details sent</h3>
+      <p>{{ af.thank_you }}</p>
+      <button type="button" class="btn btn-solid" data-ad-close>Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var modal = document.getElementById('ad-modal');
+  if (!modal) return;
+  var form = modal.querySelector('.mf-form');
+  var steps = Array.prototype.slice.call(modal.querySelectorAll('.mf-step'));
+  var back = modal.querySelector('.mf-back');
+  var next = modal.querySelector('.mf-next');
+  var submit = modal.querySelector('.mf-submit');
+  var bar = modal.querySelector('.mf-progress span');
+  var label = modal.querySelector('.mf-steplabel');
+  var body = modal.querySelector('.mf-body');
+  var sendFail = modal.querySelector('.mf-sendfail');
+  var current = 0;
+
+  function show(index) {
+    current = Math.max(0, Math.min(index, steps.length - 1));
+    steps.forEach(function (s, i) { s.classList.toggle('is-active', i === current); });
+    back.hidden = current === 0;
+    var last = current === steps.length - 1;
+    next.hidden = last;
+    submit.hidden = !last;
+    bar.style.width = Math.round(((current + 1) / steps.length) * 100) + '%';
+    label.textContent = 'Step ' + (current + 1) + ' of ' + steps.length;
+    body.scrollTop = 0;
+  }
+  function otherInput(field) { return field.querySelector('.af-other input'); }
+  function validStep(step) {
+    var ok = true, firstBad = null;
+    step.querySelectorAll('.mf-field').forEach(function (field) {
+      var type = field.getAttribute('data-type');
+      var req = field.hasAttribute('data-required');
+      var bad = false;
+      if (type === 'radio') {
+        var picked = field.querySelector('input[type=radio]:checked');
+        bad = req && !picked;
+        if (!bad && picked && picked.value === '__other_option__') bad = !otherInput(field).value.trim();
+      } else if (type === 'checkbox') {
+        bad = req && !field.querySelector('input:checked');
+      } else {
+        var input = field.querySelector('input, textarea');
+        var v = input.value.trim();
+        if (req && !v) bad = true;
+        if (!bad && v && type === 'email') bad = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+      }
+      field.classList.toggle('is-invalid', bad);
+      if (bad) { ok = false; if (!firstBad) firstBad = field; }
+    });
+    if (firstBad) {
+      var el = firstBad.querySelector('input, textarea');
+      if (el) el.focus();
+      firstBad.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+    return ok;
+  }
+  form.addEventListener('input', function (e) {
+    var field = e.target.closest('.mf-field');
+    if (field) field.classList.remove('is-invalid');
+  });
+  form.addEventListener('change', function (e) {
+    var field = e.target.closest('.mf-field');
+    if (!field) return;
+    field.classList.remove('is-invalid');
+    if (e.target.type === 'radio' && otherInput(field)) {
+      var isOther = e.target.value === '__other_option__';
+      field.classList.toggle('has-other', isOther);
+      if (isOther) otherInput(field).focus();
+    }
+  });
+  next.addEventListener('click', function () {
+    if (validStep(steps[current])) show(current + 1);
+  });
+  back.addEventListener('click', function () { show(current - 1); });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!validStep(steps[current])) return;
+
+    // Send every answer the way Google Forms expects it.
+    var data = new URLSearchParams();
+    steps.forEach(function (step) {
+      step.querySelectorAll('.mf-field').forEach(function (field) {
+        var entry = field.getAttribute('data-entry');
+        var type = field.getAttribute('data-type');
+        if (type === 'radio' || type === 'checkbox') {
+          field.querySelectorAll('input[name="entry.' + entry + '"]:checked').forEach(function (c) {
+            data.append('entry.' + entry, c.value);
+            if (c.value === '__other_option__') data.append('entry.' + entry + '.other_option_response', otherInput(field).value.trim());
+          });
+        } else {
+          var t = field.querySelector('input, textarea').value.trim();
+          if (t) data.append('entry.' + entry, t);
+        }
+      });
+    });
+    data.append('pageHistory', steps.map(function (s) { return s.getAttribute('data-page'); }).join(','));
+
+    submit.disabled = true;
+    submit.textContent = 'Sending…';
+    sendFail.style.display = 'none';
+    fetch(form.action, { method: 'POST', mode: 'no-cors', body: data })
+      .then(function () {
+        modal.classList.add('is-done');
+        form.reset();
+        modal.querySelectorAll('.has-other').forEach(function (f) { f.classList.remove('has-other'); });
+      })
+      .catch(function () {
+        sendFail.style.display = 'block';
+      })
+      .then(function () {
+        submit.disabled = false;
+        submit.textContent = 'Submit';
+      });
+  });
+
+  /* Phones: hide the tawk.to chat bubble while the form is open,
+     so it doesn't cover the form's buttons. */
+  function isSmall() { return window.matchMedia('(max-width: 720px)').matches; }
+  function chat(show) {
+    window.Tawk_API = window.Tawk_API || {};
+    if (!Tawk_API.__afHook) {
+      Tawk_API.__afHook = true;
+      var prev = Tawk_API.onLoad;
+      Tawk_API.onLoad = function () {
+        if (typeof prev === 'function') prev();
+        if (document.body.classList.contains('membership-open')) Tawk_API.hideWidget();
+      };
+    }
+    try {
+      if (typeof Tawk_API.hideWidget === 'function') {
+        show ? Tawk_API.showWidget() : Tawk_API.hideWidget();
+      }
+    } catch (err) {}
+  }
+
+  var opened = false;
+  function open() {
+    if (isSmall()) {
+      // Same body class as the membership pop-up, so the menu and calculator scripts leave the chat hidden.
+      document.body.classList.add('membership-open');
+      chat(false);
+    }
+    modal.classList.remove('is-done');
+    show(opened ? current : 0);
+    opened = true;
+    modal.classList.add('is-visible');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    setTimeout(function () {
+      var first = modal.querySelector('.mf-step.is-active input, .mf-step.is-active textarea');
+      if (first && window.matchMedia('(hover: hover)').matches) first.focus();
+    }, 200);
+  }
+  function close() {
+    if (document.body.classList.contains('membership-open')) {
+      document.body.classList.remove('membership-open');
+      if (!document.body.classList.contains('nav-menu-open') && !document.body.classList.contains('kkb-modal-open')) chat(true);
+    }
+    modal.classList.remove('is-visible');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (modal.classList.contains('is-done')) { opened = false; current = 0; }
+  }
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest && e.target.closest('[data-ad-open]');
+    if (link) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+      e.preventDefault();
+      open();
+      return;
+    }
+    if (e.target.closest && e.target.closest('[data-ad-close]')) close();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && modal.classList.contains('is-visible')) close();
+  });
+
+  // A link ending in #advertise (for example allstarcamanava.org/#advertise)
+  // opens the form as soon as the page loads.
+  function openFromLink() {
+    if (location.hash.toLowerCase() === '#advertise') {
+      window.cameToJoin = true; // keeps the homepage announcement pop-up closed
+      open();
+      if (history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+    }
+  }
+  openFromLink();
+  window.addEventListener('hashchange', openFromLink);
+})();
+</script>

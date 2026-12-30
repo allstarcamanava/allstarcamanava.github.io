@@ -16,4 +16,5 @@ tagline: "Promoting Spanish-Filipino culture and friendship"
 category: "Community & Culture"
 email: "sociedadhispanofilipina@gmail.com"
 facebook: "https://www.facebook.com/sociedadhf"
+ad_year: "2026-2027"
 ---

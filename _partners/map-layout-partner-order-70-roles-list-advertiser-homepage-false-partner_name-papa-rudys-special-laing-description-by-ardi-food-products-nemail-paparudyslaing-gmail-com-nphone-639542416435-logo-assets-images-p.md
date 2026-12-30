@@ -14,4 +14,5 @@ tagline: "Filipino classic special laing, by ARDI Food Products"
 category: "Food & Catering"
 email: "paparudyslaing@gmail.com"
 phone: "+63 954 241 6435"
+ad_year: "2026-2027"
 ---

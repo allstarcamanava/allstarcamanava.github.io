@@ -14,7 +14,7 @@ permalink: /partners/
       service and community impact. Support them, and you support our projects too.
     </p>
     <div class="partners-hero-cta">
-      <a href="mailto:recallstarcamanava@gmail.com?subject=Partnership%20inquiry" class="btn btn-solid">Become a partner <span aria-hidden="true">→</span></a>
+      {% if site.data.site.ad_form_url %}<a href="{{ site.data.site.ad_form_url }}" class="btn btn-solid" target="_blank" rel="noopener noreferrer" data-ad-open>Become a partner <span aria-hidden="true">→</span></a>{% else %}<a href="mailto:recallstarcamanava@gmail.com?subject=Partnership%20inquiry" class="btn btn-solid">Become a partner <span aria-hidden="true">→</span></a>{% endif %}
     </div>
   </div>
 </section>
@@ -52,6 +52,11 @@ permalink: /partners/
   .partner-v2-btn:focus-visible, .partner-v2-body a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   .partner-v2-body .partner-link { font-weight: 700; color: #037a7a; text-decoration: none; }
   .partners-none { margin: 20px 0 0; color: #4C6C6E; }
+  .past-ads { margin-top: 48px; }
+  .past-ads[hidden] { display: none; }
+  .past-ads h2 { margin: 0 0 6px; }
+  .past-ads > p { margin: 0 0 18px; color: #4C6C6E; }
+  .bulletin-year > .partners-grid-v2 { padding: 6px 22px 22px; }
   .partners-join { margin-top: 48px; display: flex; align-items: center; justify-content: space-between; gap: 22px; flex-wrap: wrap; padding: 30px 32px; border-radius: 20px; background: linear-gradient(135deg,#037a7a,#049393 55%,#0fb9b9); color: #fff; }
   .partners-join h2 { color: #fff; margin: 0 0 6px; }
   .partners-join p { margin: 0; color: #e6fbfb; max-width: 620px; }
@@ -60,6 +65,8 @@ permalink: /partners/
   @media (max-width: 640px) { .partners-grid-v2 { grid-template-columns: 1fr; } .partner-v2-media { height: 180px; } .partners-search input { width: 100%; } .partners-search { flex: 1 1 100%; } }
   @media (prefers-reduced-motion: reduce) { .partner-card-v2, .partners-chip, .partner-v2-btn { transition: none; } .partner-card-v2:hover { transform: none; } }
 </style>
+
+{% include rotary-year-styles.html %}
 
 <section class="partners-section">
   <div class="container">
@@ -86,7 +93,7 @@ permalink: /partners/
 
         {% for partner in sorted_partners %}
           {% capture search_text %}{{ partner.partner_name }} {{ partner.tagline }} {{ partner.category }} {{ partner.description }}{% endcapture %}
-          <article class="partner-card-v2" data-cat="{{ partner.category | escape }}" data-search="{{ search_text | downcase | strip_newlines | escape }}">
+          <article class="partner-card-v2" data-cat="{{ partner.category | escape }}" data-search="{{ search_text | downcase | strip_newlines | escape }}"{% if partner.ad_year %} data-ad-year="{{ partner.ad_year }}"{% endif %}>
 
             <a href="{{ partner.url | relative_url }}" class="partner-v2-media" tabindex="-1" aria-hidden="true">
               {% if partner.logo and partner.logo != "" %}
@@ -151,13 +158,33 @@ permalink: /partners/
       </div>
 
       <p class="partners-none" id="partnersNone" hidden>No partners match. Try another word or category.</p>
+      <p class="partners-none" id="partnersNewYear" hidden>This Rotary year's partners will appear here soon. Past partners are listed below.</p>
+
+      {%- comment -%}
+        Past partners: every partner pays for an ad or greeting in a souvenir program.
+        A partner card with a Souvenir Program Year (ad_year) shows in the grid above
+        until June 30 at the end of that Rotary year. After that, the script below
+        moves it into a collapsible box for its year. Their partner pages stay available.
+      {%- endcomment -%}
+      <div class="past-ads" id="pastAds" hidden>
+        <h2>Past partners</h2>
+        <p>Thank you to the partners whose ads and greetings supported our projects in past Rotary years.</p>
+        <div id="pastAdsYears"></div>
+        {%- comment -%} Rotary theme logos for the year boxes (assets/images/rotary-year-logos/ry-START-END.webp) {%- endcomment -%}
+        {%- for f in site.static_files -%}
+          {%- if f.path contains "/rotary-year-logos/ry-" -%}
+            {%- assign ry_key = f.basename | remove_first: "ry-" -%}
+            <template data-ry-logo="{{ ry_key }}"><img class="bulletin-year-logo" src="{{ f.path | relative_url }}" alt="Rotary theme logo for RY {{ ry_key | replace: '-', '–' }}" loading="lazy"></template>
+          {%- endif -%}
+        {%- endfor %}
+      </div>
 
       <div class="partners-join">
         <div>
           <h2>Grow with a club that serves</h2>
           <p>Partners are listed here, featured in our SINAGTALA e-bulletin and invited to join our service projects.</p>
         </div>
-        <a href="mailto:recallstarcamanava@gmail.com?subject=Partnership%20inquiry" class="btn btn-solid">Become a partner <span aria-hidden="true">→</span></a>
+        {% if site.data.site.ad_form_url %}<a href="{{ site.data.site.ad_form_url }}" class="btn btn-solid" target="_blank" rel="noopener noreferrer" data-ad-open>Become a partner <span aria-hidden="true">→</span></a>{% else %}<a href="mailto:recallstarcamanava@gmail.com?subject=Partnership%20inquiry" class="btn btn-solid">Become a partner <span aria-hidden="true">→</span></a>{% endif %}
       </div>
 
     {% else %}
@@ -175,7 +202,54 @@ permalink: /partners/
   </div>
 </section>
 
+
 <script>
+  /* Moves partners whose souvenir program's Rotary year (July 1 to June 30)
+     has ended into a collapsible "Past partners" box per year. */
+  (function () {
+    var grid = document.getElementById('partnersGrid');
+    var past = document.getElementById('pastAds');
+    if (!grid || !past) return;
+    var today = new Date();
+    var start = today.getMonth() >= 6 ? today.getFullYear() : today.getFullYear() - 1;
+    var nowRy = start + '-' + (start + 1);
+    var years = {};
+    grid.querySelectorAll('.partner-card-v2[data-ad-year]').forEach(function (card) {
+      var ry = card.getAttribute('data-ad-year');
+      if (ry >= nowRy) return;
+      (years[ry] = years[ry] || []).push(card);
+    });
+    var list = Object.keys(years).sort().reverse();
+    if (!list.length) return;
+    var holder = document.getElementById('pastAdsYears');
+    list.forEach(function (ry) {
+      var label = ry.replace('-', '–');
+      var box = document.createElement('details');
+      box.className = 'bulletin-year';
+      box.id = 'partners-ry-' + ry;
+      var n = years[ry].length;
+      box.innerHTML = '<summary><span class="bulletin-year-title"><span>RY ' + label + '</span>' +
+        '<span class="bulletin-year-count">' + n + (n === 1 ? ' partner' : ' partners') + '</span></span>' +
+        '<span class="bulletin-year-logo" aria-hidden="true"></span><span class="bulletin-year-chevron" aria-hidden="true">▼</span></summary>' +
+        '<div class="partners-grid-v2"></div>';
+      var logo = document.querySelector('[data-ry-logo="' + ry + '"]');
+      if (logo) box.querySelector('.bulletin-year-logo').outerHTML = logo.innerHTML;
+      var inner = box.querySelector('.partners-grid-v2');
+      years[ry].forEach(function (card) { inner.appendChild(card); });
+      holder.appendChild(box);
+    });
+    past.hidden = false;
+    if (!grid.querySelector('.partner-card-v2')) {
+      document.getElementById('partnersNewYear').hidden = false;
+      var tools = document.querySelector('.partners-tools');
+      if (tools) tools.style.display = 'none';
+    }
+    if (location.hash) {
+      var target = document.getElementById(location.hash.slice(1));
+      if (target && target.tagName === 'DETAILS') { target.open = true; target.scrollIntoView({ block: 'start' }); }
+    }
+  })();
+
   (function () {
     var grid = document.getElementById('partnersGrid');
     if (!grid) return;

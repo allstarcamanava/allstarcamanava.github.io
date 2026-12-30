@@ -72,6 +72,8 @@
   {% include footer.html %}
   {%- comment -%} Membership application pop-up, opened by any "Become a member" / "Join us" link (data-membership-open). {%- endcomment -%}
   {% if site.data.site.membership_form_url %}{% include membership-form-modal.html %}{% endif %}
+  {%- comment -%} "Advertise with us" pop-up, opened by "Partner with us" / "Advertise with us" links (data-ad-open). It uses the membership pop-up's styles. {%- endcomment -%}
+  {% if site.data.site.membership_form_url and site.data.site.ad_form_url %}{% include ad-form-modal.html %}{% endif %}
 
 
   <!-- Navigation + Footer JavaScript -->

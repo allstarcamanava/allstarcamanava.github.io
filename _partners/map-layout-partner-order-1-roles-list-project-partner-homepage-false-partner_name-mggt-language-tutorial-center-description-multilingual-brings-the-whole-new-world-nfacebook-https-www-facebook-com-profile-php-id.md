@@ -18,4 +18,5 @@ email: "mggt.languagetutorial@gmail.com"
 phone: "0918 929 2746"
 facebook: "https://www.facebook.com/profile.php?id=61550328087792"
 instagram: "http://instagram.com/mggtlanguagetutorial"
+ad_year: "2026-2027"
 ---
