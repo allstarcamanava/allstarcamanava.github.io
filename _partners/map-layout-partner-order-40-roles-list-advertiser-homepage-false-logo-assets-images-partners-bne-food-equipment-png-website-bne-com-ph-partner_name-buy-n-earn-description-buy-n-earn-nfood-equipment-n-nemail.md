@@ -15,4 +15,5 @@ homepage: false
 tagline: "Food equipment for your business"
 category: "Food & Catering"
 email: "inquiry@bne.com.ph"
+ad_year: "2026-2027"
 ---

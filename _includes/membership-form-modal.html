@@ -15,7 +15,8 @@
   .mf-progress { height: 6px; background: rgba(255,255,255,.3); border-radius: 999px; margin-top: 16px; overflow: hidden; }
   .mf-progress span { display: block; height: 100%; width: 0; background: #e8a93b; border-radius: 999px; transition: width .3s ease; }
   .mf-steplabel { font-size: .88rem; margin-top: 8px; opacity: .9; }
-  .mf-body { padding: 22px 30px 8px; overflow-y: auto; flex: 1 1 auto; overscroll-behavior: contain; }
+  .mf-form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+  .mf-body { padding: 22px 30px 8px; overflow-y: auto; flex: 1 1 auto; min-height: 0; overscroll-behavior: contain; }
   .mf-step { display: none; border: 0; margin: 0; padding: 0; }
   .mf-step.is-active { display: block; }
   .mf-step legend { font-family: 'Fraunces', serif; font-size: 1.35rem; color: var(--ink); margin-bottom: 14px; padding: 0; }

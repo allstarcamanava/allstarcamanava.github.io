@@ -556,6 +556,12 @@ collections:
             required: false
             hint: "The Google Form behind the homepage's Become a member pop-up (the pop-up's questions are in _data/membership_form.yml). Ctrl/Cmd-click on the button opens this link directly. Leave empty to open an email instead."
 
+          - label: "Advertise With Us Form Link"
+            name: "ad_form_url"
+            widget: "string"
+            required: false
+            hint: "The Google Form behind the Partner with us / Advertise with us pop-up (the pop-up's questions are in _data/ad_form.yml). Ctrl/Cmd-click on the button opens this link directly. Leave empty to open an email instead."
+
       - name: "featured_post"
         label: "Featured Post Card"
         file: "_data/featured_post.yml"
@@ -1446,6 +1452,13 @@ collections:
           label: "Role"
           name: "role"
           widget: "string"
+
+      - label: "Souvenir Program Year"
+        name: "ad_year"
+        widget: "string"
+        required: false
+        pattern: ["^[0-9]{4}-[0-9]{4}$", "Use the form 2027-2028"]
+        hint: "The Rotary year of the souvenir program their ad or greeting is printed in, e.g. 2027-2028 for the August 2027 induction. The card shows on the Partners page from the time it's published until June 30 at the end of that Rotary year, then moves into the Past partners box for that year (still viewable). If left blank, the card stays on the page."
 
       - label: "Description"
         name: "description"

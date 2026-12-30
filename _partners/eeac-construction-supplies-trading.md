@@ -16,4 +16,5 @@ tagline: "Solar and wind power supplies"
 category: "Construction & Energy"
 email: "eeactrading@gmail.com"
 phone: "0956 066 3749"
+ad_year: "2026-2027"
 ---

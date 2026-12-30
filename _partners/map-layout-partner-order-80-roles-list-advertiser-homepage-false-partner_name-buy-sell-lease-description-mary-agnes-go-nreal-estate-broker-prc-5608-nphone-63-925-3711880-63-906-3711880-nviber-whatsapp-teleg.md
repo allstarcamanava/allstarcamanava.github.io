@@ -20,4 +20,5 @@ tagline: "Mary Agnes Go, Real Estate Broker (PRC #5608): buy, sell, lease"
 category: "Property & Insurance"
 email: "go.agnes@yahoo.com"
 phone: "+63 925 371 1880"
+ad_year: "2026-2027"
 ---

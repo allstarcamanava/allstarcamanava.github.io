@@ -11,4 +11,5 @@ description: |-
 homepage: false
 tagline: "Pre-school to senior high school in Malabon"
 category: "Education & Language"
+ad_year: "2026-2027"
 ---

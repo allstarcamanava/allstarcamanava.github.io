@@ -1,0 +1,72 @@
+# The website's "Advertise with us" form. It sends answers to the club's Google
+# Form ("Advertise with us"), so responses still appear in Google Forms.
+# Each "entry" is the Google Form question ID. If a question is added, removed or
+# renamed in Google Forms, update this file to match. Options must match the
+# Google Form's choices exactly.
+title: Advertise with us
+intro: >-
+  Your ad appears on our website from the time it's published until the end of the next
+  Rotary year (June 30), and in that year's induction souvenir program. Every ad helps
+  fund our community and civic projects.
+thank_you: >-
+  Thank you for advertising with us! If you haven't yet, please send your high-resolution
+  ad layout (a Google Drive link or the file itself) and your proof of payment to
+  recallstarcamanava@gmail.com. A club officer will get in touch to confirm your ad.
+form_id: 1FAIpQLSfD_wQJ1P7gEyjdA5FxSDcULOVABhKqvkBe4JaAXNpydUZ6Hw
+steps:
+  - title: Advertiser details
+    page: 0
+    fields:
+      - { entry: "1457456657", label: Company or advertiser name, type: text, required: true }
+      - { entry: "85974883", label: Contact person, type: text, required: true }
+      - { entry: "534937740", label: Mobile number, type: tel, required: true, half: true }
+      - { entry: "303078125", label: Email address, type: email, required: true, half: true }
+      - { entry: "1230487691", label: Business address, type: textarea }
+      - { entry: "1394484207", label: Website or social media page, help: "Where people can learn more about you. We can link your ad on our website to this page.", type: text }
+  - title: Your ad
+    page: 1
+    fields:
+      - entry: "1554207975"
+        label: Ad size and placement
+        help: "Souvenir program page size: A5, about 5.5 in × 9 in."
+        type: radio
+        stacked: true
+        required: true
+        options:
+          - "Outside back cover, colored – Php 15,000"
+          - "Inside front cover, colored – Php 12,000"
+          - "Inside back cover, colored – Php 10,000"
+          - "Inside full page, colored – Php 12,000"
+          - "Inside full page, black & white – Php 5,000"
+          - "Inside half page, colored – Php 3,000"
+          - "Inside half page, black & white – Php 2,000"
+      - { entry: "767271624", label: "What will you publish?", type: radio, required: true, other: true, options: [Business advertisement, Congratulatory message] }
+      - entry: "1898362089"
+        label: Google Drive link to your ad layout
+        help: "Upload your high-resolution layout to your Google Drive, then paste its link here. In Drive, click Share and set General access to “Anyone with the link” so we can open it. You can also email the file to recallstarcamanava@gmail.com."
+        type: url
+      - { entry: "1628134709", label: Notes about your ad, type: textarea }
+  - title: Payment
+    page: 2
+    note: |-
+      <p><strong>Payment options</strong></p>
+      <ul>
+        <li>GCash: 09275805319 – Maria Cristina Chua</li>
+        <li>BPI: Maria Cristina Chua, Account # 4649388992</li>
+        <li>BDO: Maria Cristina Chua, Account # 001260141487</li>
+      </ul>
+      <p>Please email a copy of your deposit slip or a screenshot of your proof of payment to <a href="mailto:recallstarcamanava@gmail.com">recallstarcamanava@gmail.com</a>.</p>
+    fields:
+      - { entry: "1203227243", label: Payment method, type: radio, required: true, options: [GCash, BPI, BDO] }
+      - { entry: "2121132817", label: Payment reference number, help: If you have already paid., type: text }
+  - title: Agreement
+    page: 3
+    fields:
+      - { entry: "929027745", label: Solicited by, help: "The name of the club member who invited you to advertise, if any.", type: text }
+      - entry: "770480096"
+        label: Advertising agreement
+        type: checkbox
+        required: true
+        options:
+          - "I/We agree to the publication of the advertisement selected above, at the stated rate, on the club's website from publication until the end of the next Rotary year, and in the souvenir program of the club's next induction ceremony."
+      - { entry: "1593330558", label: Your full name, help: Typing your name here serves as your signature., type: text, required: true }
