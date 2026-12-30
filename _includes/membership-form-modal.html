@@ -1,0 +1,284 @@
+{%- comment -%}
+  Membership application pop-up, in the club's own look. Any link with
+  data-membership-open opens it. The questions come from
+  _data/membership_form.yml, and answers are sent to the club's Google Form,
+  so responses still appear in Google Forms. Ctrl/Cmd-click on the button
+  opens the Google Form itself (Site Settings > Membership Application Form Link).
+{%- endcomment -%}
+{%- assign mf = site.data.membership_form -%}
+<style>
+  .mf-modal .flipbook-modal-content { width: min(680px, 100%); height: auto; max-height: min(92vh, 940px); display: flex; flex-direction: column; background: #fff; }
+  .mf-head { padding: 26px 30px 18px; background: linear-gradient(135deg, var(--tiffany-dark, #037373), #0fb9b9); color: #fff; flex: none; }
+  .mf-head .mf-club { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .9; }
+  .mf-head h2 { font-family: 'Fraunces', serif; color: #fff; margin: 6px 0 4px; font-size: 1.6rem; line-height: 1.2; }
+  .mf-head p { margin: 0; font-size: .9rem; opacity: .95; line-height: 1.5; }
+  .mf-progress { height: 6px; background: rgba(255,255,255,.3); border-radius: 999px; margin-top: 16px; overflow: hidden; }
+  .mf-progress span { display: block; height: 100%; width: 0; background: #e8a93b; border-radius: 999px; transition: width .3s ease; }
+  .mf-steplabel { font-size: .78rem; margin-top: 8px; opacity: .9; }
+  .mf-body { padding: 22px 30px 8px; overflow-y: auto; flex: 1 1 auto; overscroll-behavior: contain; }
+  .mf-step { display: none; border: 0; margin: 0; padding: 0; }
+  .mf-step.is-active { display: block; }
+  .mf-step legend { font-family: 'Fraunces', serif; font-size: 1.2rem; color: var(--ink); margin-bottom: 14px; padding: 0; }
+  .mf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .mf-field { grid-column: 1 / -1; margin-bottom: 16px; }
+  .mf-field.is-half { grid-column: span 1; }
+  .mf-field > label, .mf-field .mf-label { display: block; font-weight: 600; font-size: .92rem; color: var(--ink); margin-bottom: 4px; }
+  .mf-req { color: #c0392b; margin-left: 2px; }
+  .mf-help { display: block; font-size: .8rem; color: #4C6C6E; margin: 0 0 6px; line-height: 1.45; }
+  .mf-field input[type=text], .mf-field input[type=email], .mf-field input[type=tel], .mf-field input[type=date], .mf-field textarea {
+    width: 100%; font: inherit; font-size: .95rem; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink);
+    transition: border-color .15s ease, box-shadow .15s ease; box-sizing: border-box;
+  }
+  .mf-field textarea { min-height: 84px; resize: vertical; }
+  .mf-field input:focus, .mf-field textarea:focus { outline: none; border-color: var(--tiffany-dark, #037373); box-shadow: 0 0 0 3px rgba(15,185,185,.2); }
+  .mf-field.is-invalid input, .mf-field.is-invalid textarea, .mf-field.is-invalid .mf-options { border-color: #c0392b; }
+  .mf-error { display: none; color: #c0392b; font-size: .8rem; margin-top: 4px; }
+  .mf-field.is-invalid .mf-error { display: block; }
+  .mf-options { display: flex; flex-wrap: wrap; gap: 8px; border: 1.5px solid transparent; border-radius: 12px; }
+  .mf-options label { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border: 1.5px solid var(--line); border-radius: 999px; cursor: pointer; font-size: .92rem; background: #fff; transition: border-color .15s, background .15s; }
+  .mf-options input { accent-color: var(--tiffany-dark, #037373); margin: 0; }
+  .mf-options label:has(input:checked) { border-color: var(--tiffany-dark, #037373); background: var(--paper-alt, #e6f5f5); color: var(--tiffany-dark, #037373); font-weight: 600; }
+  .mf-foot { display: flex; justify-content: space-between; gap: 12px; padding: 14px 30px 22px; border-top: 1px solid var(--line); flex: none; background: #fff; }
+  .mf-foot .btn { min-width: 120px; justify-content: center; }
+  .mf-foot [hidden] { display: none !important; }
+  .mf-foot .mf-spacer { flex: 1; }
+  .mf-done { display: none; text-align: center; padding: 40px 30px 34px; }
+  .mf-done .mf-check { width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 16px; display: grid; place-items: center; font-size: 2rem; color: #fff; background: linear-gradient(180deg, #52e4e4, #037373); box-shadow: 0 8px 20px -8px rgba(3,115,115,.6); }
+  .mf-done h3 { font-family: 'Fraunces', serif; margin: 0 0 8px; }
+  .mf-done p { color: #4C6C6E; margin: 0 auto 20px; max-width: 440px; }
+  .mf-modal.is-done .mf-body, .mf-modal.is-done .mf-foot, .mf-modal.is-done .mf-progress, .mf-modal.is-done .mf-steplabel { display: none; }
+  .mf-modal.is-done .mf-done { display: block; }
+  .mf-sendfail { display: none; color: #c0392b; font-size: .85rem; padding: 0 30px 10px; }
+  @media (max-width: 640px) {
+    .mf-modal.flipbook-modal { padding: 0; }
+    .mf-modal .flipbook-modal-content { width: 100%; height: 100%; height: 100dvh; max-height: none; border-radius: 0; }
+    .mf-head { padding: 22px 20px 16px; }
+    .mf-head h2 { font-size: 1.35rem; padding-right: 36px; }
+    .mf-body { padding: 18px 20px 6px; }
+    .mf-foot { padding: 12px 20px 18px; }
+    .mf-grid { grid-template-columns: 1fr; }
+    .mf-field.is-half { grid-column: 1 / -1; }
+  }
+</style>
+
+<div id="membership-modal" class="flipbook-modal mf-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="mf-title">
+  <div class="flipbook-modal-backdrop" data-membership-close></div>
+  <div class="flipbook-modal-content">
+    <button type="button" class="flipbook-modal-close" data-membership-close aria-label="Close the membership application">&times;</button>
+
+    <div class="mf-head">
+      <div class="mf-club">Rotary E-Club of All Star CAMANAVA</div>
+      <h2 id="mf-title">{{ mf.title }}</h2>
+      <p>{{ mf.intro }}</p>
+      <div class="mf-progress" aria-hidden="true"><span></span></div>
+      <div class="mf-steplabel" aria-live="polite"></div>
+    </div>
+
+    <form class="mf-form" novalidate action="https://docs.google.com/forms/d/e/{{ mf.form_id }}/formResponse" method="post">
+      <div class="mf-body">
+        {% for step in mf.steps %}
+          <fieldset class="mf-step" data-page="{{ step.page }}"{% if step.show_if %} data-show-entry="{{ step.show_if.entry }}" data-show-value="{{ step.show_if.value }}"{% endif %}>
+            <legend>{{ step.title }}</legend>
+            <div class="mf-grid">
+              {% for f in step.fields %}
+                {% assign fid = "mf-" | append: f.entry %}
+                <div class="mf-field{% if f.half %} is-half{% endif %}" data-entry="{{ f.entry }}" data-type="{{ f.type }}"{% if f.required %} data-required{% endif %}>
+                  {% if f.type == "radio" %}
+                    <span class="mf-label" id="{{ fid }}-label">{{ f.label }}{% if f.required %}<span class="mf-req" aria-hidden="true">*</span>{% endif %}</span>
+                    {% if f.help %}<span class="mf-help">{{ f.help }}</span>{% endif %}
+                    <div class="mf-options" role="radiogroup" aria-labelledby="{{ fid }}-label">
+                      {% for opt in f.options %}
+                        <label><input type="radio" name="entry.{{ f.entry }}" value="{{ opt | escape }}"{% if f.required %} required{% endif %}> {{ opt }}</label>
+                      {% endfor %}
+                    </div>
+                    <span class="mf-error">Please choose one.</span>
+                  {% else %}
+                    <label for="{{ fid }}">{{ f.label }}{% if f.required %}<span class="mf-req" aria-hidden="true">*</span>{% endif %}</label>
+                    {% if f.help %}<span class="mf-help">{{ f.help }}</span>{% endif %}
+                    {% if f.type == "textarea" %}
+                      <textarea id="{{ fid }}" name="entry.{{ f.entry }}"{% if f.required %} required{% endif %}></textarea>
+                    {% else %}
+                      <input id="{{ fid }}" type="{{ f.type }}" name="entry.{{ f.entry }}"{% if f.required %} required{% endif %}{% if f.type == "email" %} autocomplete="email"{% elsif f.type == "tel" %} autocomplete="tel"{% endif %}>
+                    {% endif %}
+                    <span class="mf-error">{% if f.type == "email" %}Please enter a valid email address.{% else %}This question is required.{% endif %}</span>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          </fieldset>
+        {% endfor %}
+      </div>
+
+      <div class="mf-sendfail" role="alert">Sorry, the application couldn't be sent. Please check your connection and try again{% if site.data.site.membership_form_url %}, or <a href="{{ site.data.site.membership_form_url }}" target="_blank" rel="noopener noreferrer">fill it in on Google Forms</a>{% endif %}.</div>
+
+      <div class="mf-foot">
+        <button type="button" class="btn btn-outline mf-back" hidden>← Back</button>
+        <span class="mf-spacer"></span>
+        <button type="button" class="btn btn-solid mf-next">Next →</button>
+        <button type="submit" class="btn btn-solid mf-submit" hidden>Submit application</button>
+      </div>
+    </form>
+
+    <div class="mf-done" role="status">
+      <div class="mf-check" aria-hidden="true">✓</div>
+      <h3>Application sent</h3>
+      <p>{{ mf.thank_you }}</p>
+      <button type="button" class="btn btn-solid" data-membership-close>Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var modal = document.getElementById('membership-modal');
+  if (!modal) return;
+  var form = modal.querySelector('.mf-form');
+  var steps = Array.prototype.slice.call(modal.querySelectorAll('.mf-step'));
+  var back = modal.querySelector('.mf-back');
+  var next = modal.querySelector('.mf-next');
+  var submit = modal.querySelector('.mf-submit');
+  var bar = modal.querySelector('.mf-progress span');
+  var label = modal.querySelector('.mf-steplabel');
+  var body = modal.querySelector('.mf-body');
+  var sendFail = modal.querySelector('.mf-sendfail');
+  var current = 0;
+
+  function valueOf(entry) {
+    var checked = form.querySelector('[name="entry.' + entry + '"]:checked');
+    return checked ? checked.value : '';
+  }
+  // Steps shown for this applicant (the club step only when they answered Yes).
+  function activeSteps() {
+    return steps.filter(function (s) {
+      var e = s.getAttribute('data-show-entry');
+      return !e || valueOf(e) === s.getAttribute('data-show-value');
+    });
+  }
+  function show(index) {
+    var list = activeSteps();
+    current = Math.max(0, Math.min(index, list.length - 1));
+    steps.forEach(function (s) { s.classList.toggle('is-active', s === list[current]); });
+    back.hidden = current === 0;
+    var last = current === list.length - 1;
+    next.hidden = last;
+    submit.hidden = !last;
+    bar.style.width = Math.round(((current + 1) / list.length) * 100) + '%';
+    label.textContent = 'Step ' + (current + 1) + ' of ' + list.length;
+    body.scrollTop = 0;
+  }
+  function validStep(step) {
+    var ok = true, firstBad = null;
+    step.querySelectorAll('.mf-field').forEach(function (field) {
+      var type = field.getAttribute('data-type');
+      var bad = false;
+      if (type === 'radio') {
+        bad = field.hasAttribute('data-required') && !field.querySelector('input:checked');
+      } else {
+        var input = field.querySelector('input, textarea');
+        var v = input.value.trim();
+        if (field.hasAttribute('data-required') && !v) bad = true;
+        if (!bad && v && type === 'email') bad = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+      }
+      field.classList.toggle('is-invalid', bad);
+      if (bad) { ok = false; if (!firstBad) firstBad = field; }
+    });
+    if (firstBad) {
+      var el = firstBad.querySelector('input, textarea');
+      if (el) el.focus();
+      firstBad.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+    return ok;
+  }
+  form.addEventListener('input', function (e) {
+    var field = e.target.closest('.mf-field');
+    if (field) field.classList.remove('is-invalid');
+  });
+  form.addEventListener('change', function (e) {
+    var field = e.target.closest('.mf-field');
+    if (field) field.classList.remove('is-invalid');
+    if (e.target.type === 'radio') show(current); // the step count can change
+  });
+  next.addEventListener('click', function () {
+    if (validStep(activeSteps()[current])) show(current + 1);
+  });
+  back.addEventListener('click', function () { show(current - 1); });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var list = activeSteps();
+    if (!validStep(list[current])) return;
+
+    // Send only the questions this applicant saw, the way Google Forms expects them.
+    var data = new URLSearchParams();
+    list.forEach(function (step) {
+      step.querySelectorAll('.mf-field').forEach(function (field) {
+        var entry = field.getAttribute('data-entry');
+        var type = field.getAttribute('data-type');
+        if (type === 'radio') {
+          var v = valueOf(entry);
+          if (v) data.append('entry.' + entry, v);
+        } else if (type === 'date') {
+          var d = field.querySelector('input').value; // yyyy-mm-dd
+          if (d) {
+            var parts = d.split('-');
+            data.append('entry.' + entry + '_year', parts[0]);
+            data.append('entry.' + entry + '_month', String(parseInt(parts[1], 10)));
+            data.append('entry.' + entry + '_day', String(parseInt(parts[2], 10)));
+          }
+        } else {
+          var t = field.querySelector('input, textarea').value.trim();
+          if (t) data.append('entry.' + entry, t);
+        }
+      });
+    });
+    data.append('pageHistory', list.map(function (s) { return s.getAttribute('data-page'); }).join(','));
+
+    submit.disabled = true;
+    submit.textContent = 'Sending…';
+    sendFail.style.display = 'none';
+    fetch(form.action, { method: 'POST', mode: 'no-cors', body: data })
+      .then(function () {
+        modal.classList.add('is-done');
+        form.reset();
+      })
+      .catch(function () {
+        sendFail.style.display = 'block';
+      })
+      .then(function () {
+        submit.disabled = false;
+        submit.textContent = 'Submit application';
+      });
+  });
+
+  function open() {
+    modal.classList.remove('is-done');
+    show(modal.classList.contains('was-opened') ? current : 0);
+    modal.classList.add('is-visible', 'was-opened');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    setTimeout(function () {
+      var first = modal.querySelector('.mf-step.is-active input, .mf-step.is-active textarea');
+      if (first && window.matchMedia('(hover: hover)').matches) first.focus();
+    }, 200);
+  }
+  function close() {
+    modal.classList.remove('is-visible');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (modal.classList.contains('is-done')) { modal.classList.remove('was-opened'); current = 0; }
+  }
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest && e.target.closest('[data-membership-open]');
+    if (link) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+      e.preventDefault();
+      open();
+      return;
+    }
+    if (e.target.closest && e.target.closest('[data-membership-close]')) close();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && modal.classList.contains('is-visible')) close();
+  });
+})();
+</script>
