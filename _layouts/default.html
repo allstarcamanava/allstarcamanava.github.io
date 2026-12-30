@@ -70,6 +70,8 @@
   </main>
 
   {% include footer.html %}
+  {%- comment -%} Membership application pop-up, opened by any "Become a member" / "Join us" link (data-membership-open). {%- endcomment -%}
+  {% if site.data.site.membership_form_url %}{% include membership-form-modal.html %}{% endif %}
 
 
   <!-- Navigation + Footer JavaScript -->

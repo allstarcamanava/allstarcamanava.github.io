@@ -122,6 +122,7 @@
   </main>
 
   {% include footer.html %}
+  {% if site.data.site.membership_form_url %}{% include membership-form-modal.html %}{% endif %}
 
 </body>
 </html>
