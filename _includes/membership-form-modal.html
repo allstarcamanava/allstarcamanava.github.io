@@ -212,10 +212,28 @@
   });
   back.addEventListener('click', function () { show(current - 1); });
 
+  // The keyboard's Go / → / Enter key moves to the next step instead of sending
+  // the form early; on the last step it just closes the keyboard.
+  form.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'BUTTON') return;
+    e.preventDefault();
+    var list = activeSteps();
+    if (current < list.length - 1) { if (validStep(list[current])) show(current + 1); }
+    else if (e.target.blur) e.target.blur();
+  });
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var list = activeSteps();
-    if (!validStep(list[current])) return;
+    // Only the Submit button on the last step sends the application.
+    if (current < list.length - 1) {
+      if (validStep(list[current])) show(current + 1);
+      return;
+    }
+    // Check every step once more before sending, so Google Forms receives a complete application.
+    for (var i = 0; i < list.length; i++) {
+      if (!validStep(list[i])) { show(i); validStep(list[i]); return; }
+    }
 
     // Send only the questions this applicant saw, the way Google Forms expects them.
     var data = new URLSearchParams();

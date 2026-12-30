@@ -182,9 +182,26 @@
   });
   back.addEventListener('click', function () { show(current - 1); });
 
+  // The keyboard's Go / → / Enter key moves to the next step instead of sending
+  // the form early; on the last step it just closes the keyboard.
+  form.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'BUTTON') return;
+    e.preventDefault();
+    if (current < steps.length - 1) { if (validStep(steps[current])) show(current + 1); }
+    else if (e.target.blur) e.target.blur();
+  });
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    if (!validStep(steps[current])) return;
+    // Only the Submit button on the last step sends the form.
+    if (current < steps.length - 1) {
+      if (validStep(steps[current])) show(current + 1);
+      return;
+    }
+    // Check every step once more before sending, so Google Forms receives complete answers.
+    for (var i = 0; i < steps.length; i++) {
+      if (!validStep(steps[i])) { show(i); validStep(steps[i]); return; }
+    }
 
     // Send every answer the way Google Forms expects it.
     var data = new URLSearchParams();
