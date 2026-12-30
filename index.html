@@ -591,9 +591,14 @@ permalink: /
         button.addEventListener("click", closeModal);
       });
 
+      // Someone who came through a #join link gets the membership application,
+      // not the announcement pop-up.
+      const cameToJoin = window.cameToJoin || location.hash.toLowerCase() === "#join";
+
       if (
-        !showOnce ||
-        localStorage.getItem(storageKey) !== "true"
+        !cameToJoin &&
+        (!showOnce ||
+        localStorage.getItem(storageKey) !== "true")
       ) {
         setTimeout(loadMediaThenOpen, 500);
       }
