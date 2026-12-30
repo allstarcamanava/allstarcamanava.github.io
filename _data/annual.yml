@@ -1,0 +1,28 @@
+# The All Star Annual: the club's yearly book, newest edition first.
+# Edited in Decap under Site Settings > All Star Annual.
+intro: >-
+  The club's yearly book, capturing the people, stories, service and milestones
+  of each Rotary year. Since 2026 it has been called PAMANA.
+editions:
+  - title: "PAMANA: The All Star Annual"
+    edition: 2026–2027 · Vol. 01
+    date_line: Launched August 27, 2026
+    description: >-
+      The inaugural PAMANA. Inspired by the Filipino spirit of heritage and
+      continuity, it brings together a year of memories and milestones,
+      celebrating what was shared, created and passed forward.
+    cover: /assets/images/annual/pamana-2026-2027.webp
+    flipbook_url: https://heyzine.com/flip-book/a61f59994b.html
+    pdf: ""
+    page_url: /announcement/2026/08/24/pamana.html
+  - title: "Souvenir Program: 3rd Handover and 4th Induction Ceremony"
+    edition: 2025–2026
+    date_line: July 14, 2025 · TESDA CAMANAVA, Navotas
+    description: >-
+      "The All Star Journey: Inspiring Action, Uniting for Good through Service."
+      The club's yearly book before it was named PAMANA, with messages, the
+      club's history, officers, and photos of the year's projects and events.
+    cover: /assets/images/annual/souvenir-program-2025-2026.webp
+    flipbook_url: ""
+    pdf: https://drive.google.com/file/d/1Hcn6XHC-E-30mhqS8apSGbY912DJ0u20/view?usp=sharing
+    page_url: ""

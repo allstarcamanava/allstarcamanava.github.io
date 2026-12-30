@@ -1,0 +1,26 @@
+<!-- Flipbook pop-up: call openFlipbookModal(url) to open, closes with ×, the backdrop or Escape. -->
+<div id="flipbook-modal" class="flipbook-modal" aria-hidden="true">
+  <div class="flipbook-modal-backdrop" onclick="closeFlipbookModal()"></div>
+  <div class="flipbook-modal-content">
+    <button type="button" class="flipbook-modal-close" onclick="closeFlipbookModal()" aria-label="Close flipbook">&times;</button>
+    <iframe id="flipbook-modal-iframe" src="" title="Flipbook" allowfullscreen allow="autoplay; fullscreen; clipboard-write"></iframe>
+  </div>
+</div>
+<script>
+function openFlipbookModal(url) {
+  var modal = document.getElementById('flipbook-modal');
+  document.getElementById('flipbook-modal-iframe').src = url;
+  modal.classList.add('is-visible');
+  modal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+}
+function closeFlipbookModal() {
+  var modal = document.getElementById('flipbook-modal');
+  // Clearing the source stops the flipbook and any sound inside it.
+  document.getElementById('flipbook-modal-iframe').src = '';
+  modal.classList.remove('is-visible');
+  modal.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeFlipbookModal(); });
+</script>

@@ -20,8 +20,8 @@ groups:
     items:
       - label: Sinagtala (Digital Magazine)
         link: /files/
-      - label: Ang Pamana
-        post: pamana
+      - label: The All Star Annual (PAMANA)
+        link: /annual/
       - label: Literary Works
         collection: literary_works
       - label: Artworks & Illustrations
