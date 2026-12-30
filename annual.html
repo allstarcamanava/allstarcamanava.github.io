@@ -1,0 +1,110 @@
+---
+layout: default
+title: "The All Star Annual"
+description: "PAMANA and the earlier yearly books of the Rotary E-Club of All Star CAMANAVA."
+permalink: /annual/
+---
+
+<style>
+  .annual-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+
+  .annual-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+
+  .annual-cover {
+    display: block;
+    background: var(--paper-alt);
+    aspect-ratio: 425 / 600;
+    overflow: hidden;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .annual-cover img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s ease; }
+  .annual-card:hover .annual-cover img { transform: scale(1.03); }
+
+  .annual-body { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 8px; }
+  .annual-body h3 { margin: 0; font-size: 1.15rem; line-height: 1.3; }
+  .annual-date { font-size: .85rem; font-weight: 600; color: var(--tiffany-dark); }
+  .annual-body p { margin: 0; font-size: .92rem; color: #4C6C6E; }
+
+  .annual-actions { display: grid; gap: 10px; margin-top: 8px; }
+  .annual-actions .btn { justify-content: center; width: 100%; }
+</style>
+
+<section class="block">
+  <div class="container">
+
+    <div class="block-head">
+      <span class="eyebrow">Publications</span>
+      <h1>The All Star Annual</h1>
+      <p>{{ site.data.annual.intro }}</p>
+    </div>
+
+    {% assign editions = site.data.annual.editions %}
+
+    <div class="annual-grid">
+      {% for item in editions %}
+        {% assign has_flipbook = false %}{% if item.flipbook_url and item.flipbook_url != "" %}{% assign has_flipbook = true %}{% endif %}
+        {% assign has_pdf = false %}{% if item.pdf and item.pdf != "" %}{% assign has_pdf = true %}{% endif %}
+        {% assign has_page = false %}{% if item.page_url and item.page_url != "" %}{% assign has_page = true %}{% endif %}
+        {%- comment -%}
+          A Google Drive PDF opens in the pop-up through Drive's preview page.
+          Any other PDF link opens in a new tab.
+        {%- endcomment -%}
+        {% assign pdf_preview = "" %}
+        {% if has_pdf and item.pdf contains "drive.google.com/file/d/" %}
+          {% assign pdf_id = item.pdf | split: "/file/d/" | last | split: "/" | first | split: "?" | first %}
+          {% capture pdf_preview %}https://drive.google.com/file/d/{{ pdf_id }}/preview{% endcapture %}
+        {% endif %}
+
+        <article class="card annual-card">
+
+          {% if item.cover and item.cover != "" %}
+            {% if has_flipbook %}
+              <button type="button" class="annual-cover" style="border:0;padding:0;cursor:pointer;width:100%" onclick="openFlipbookModal('{{ item.flipbook_url | escape }}')" aria-label="Read {{ item.title | escape }}">
+            {% elsif pdf_preview != "" %}
+              <button type="button" class="annual-cover" style="border:0;padding:0;cursor:pointer;width:100%" onclick="openFlipbookModal('{{ pdf_preview }}')" aria-label="View {{ item.title | escape }}">
+            {% elsif has_pdf %}
+              <a class="annual-cover" href="{{ item.pdf }}" target="_blank" rel="noopener noreferrer" aria-label="Open {{ item.title | escape }}">
+            {% else %}
+              <div class="annual-cover">
+            {% endif %}
+                <img src="{{ item.cover | relative_url }}" alt="Cover of {{ item.title | escape }}" loading="lazy">
+            {% if has_flipbook or pdf_preview != "" %}</button>{% elsif has_pdf %}</a>{% else %}</div>{% endif %}
+          {% endif %}
+
+          <div class="annual-body">
+            {% if item.edition %}<span class="eyebrow">{{ item.edition }}</span>{% endif %}
+            <h3>{{ item.title }}</h3>
+            {% if item.date_line %}<span class="annual-date">{{ item.date_line }}</span>{% endif %}
+            {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+
+            {% if has_flipbook or has_pdf or has_page %}
+              <div class="annual-actions">
+                {% if has_flipbook %}
+                  <button type="button" class="btn btn-solid" onclick="openFlipbookModal('{{ item.flipbook_url | escape }}')">Read Flipbook →</button>
+                {% endif %}
+                {% if pdf_preview != "" %}
+                  <button type="button" class="btn {% if has_flipbook %}btn-outline{% else %}btn-solid{% endif %}" onclick="openFlipbookModal('{{ pdf_preview }}')">View PDF →</button>
+                {% elsif has_pdf %}
+                  <a href="{{ item.pdf }}" target="_blank" rel="noopener noreferrer" class="btn {% if has_flipbook %}btn-outline{% else %}btn-solid{% endif %}">View PDF →</a>
+                {% endif %}
+                {% if has_page %}
+                  <a href="{{ item.page_url | relative_url }}" class="btn btn-outline">About this edition →</a>
+                {% endif %}
+              </div>
+            {% endif %}
+          </div>
+
+        </article>
+      {% endfor %}
+    </div>
+
+  </div>
+</section>
+
+{% include flipbook-modal.html %}

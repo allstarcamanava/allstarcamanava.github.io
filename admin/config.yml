@@ -597,6 +597,27 @@ collections:
             required: false
             hint: "Optional. The button label, for example Open PAMANA. Shows Read More when empty."
 
+      - name: "annual"
+        label: "All Star Annual (PAMANA)"
+        file: "_data/annual.yml"
+        description: "The editions shown on the All Star Annual page (/annual/), newest first."
+        fields:
+          - { label: "Intro", name: "intro", widget: "text", required: false }
+          - label: "Editions"
+            name: "editions"
+            widget: "list"
+            summary: "{{fields.edition}} · {{fields.title}}"
+            hint: "Newest edition at the top. Drag to reorder."
+            fields:
+              - { label: "Title", name: "title", widget: "string" }
+              - { label: "Edition", name: "edition", widget: "string", required: false, hint: "For example 2027–2028 · Vol. 02" }
+              - { label: "Date Line", name: "date_line", widget: "string", required: false, hint: "For example Launched August 27, 2026" }
+              - { label: "Description", name: "description", widget: "text", required: false }
+              - { label: "Cover", name: "cover", widget: "image", required: false, hint: "A portrait cover image, about 425 × 600 px." }
+              - { label: "Flipbook Link", name: "flipbook_url", widget: "string", required: false, hint: "Optional. A Heyzine flipbook link; opens in a pop-up." }
+              - { label: "PDF Link", name: "pdf", widget: "string", required: false, hint: "Optional. A Google Drive link opens in a pop-up on the page; any other PDF link opens in a new tab." }
+              - { label: "Page Link", name: "page_url", widget: "string", required: false, hint: "Optional. A page on this site about the edition, for example /announcement/2026/08/24/pamana.html" }
+
       - name: "club_team"
         label: "Club Team (About Page)"
         file: "_data/club_team.yml"
