@@ -20,6 +20,8 @@
   }
   .mega-about { width: 340px; }
   .mega-members { width: 340px; }
+  .mega-members .mega-join { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 4px; }
+  @media (max-width: 1080px) { .mega-members .mega-join { border-top: 0; margin-top: 0; padding-top: 0; } }
   .mega-external { font-size: .8em; color: var(--tiffany-dark); margin-left: 2px; }
   .mega-icon img { width: 26px; height: 26px; display: block; }
   @media (max-width: 1080px) { .mega-icon img { width: 22px; height: 22px; } }
@@ -231,6 +233,14 @@
               <span class="mega-text"><strong>My Rotary <span class="mega-external" aria-hidden="true">↗</span></strong><small>Rotary International's official member portal (opens in a new tab)</small></span>
             </a>
           </li>
+          {% if site.data.site.membership_form_url %}
+          <li class="mega-join">
+            <a href="{{ site.data.site.membership_form_url }}" class="mega-item" target="_blank" rel="noopener noreferrer" data-membership-open>
+              <span class="mega-icon" aria-hidden="true">✨</span>
+              <span class="mega-text"><strong>Join us</strong><small>Not a member yet? Apply with a short form</small></span>
+            </a>
+          </li>
+          {% endif %}
         </ul>
       </div>
     </li>
