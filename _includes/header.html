@@ -19,6 +19,10 @@
     content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px;
   }
   .mega-about { width: 340px; }
+  .mega-members { width: 340px; }
+  .mega-external { font-size: .8em; color: var(--tiffany-dark); margin-left: 2px; }
+  .mega-icon img { width: 26px; height: 26px; display: block; }
+  @media (max-width: 1080px) { .mega-icon img { width: 22px; height: 22px; } }
   .mega-explore { width: min(980px, calc(100vw - 32px)); padding: 18px 18px 12px; }
   @media (min-width: 1081px) {
     .nav-inner { position: relative; }
@@ -206,13 +210,29 @@
     <li>
       <a href="{{ '/partners/' | relative_url }}">Partners</a>
     </li>    
-    <li>
+    <li class="has-mega">
       <a
         href="{{ '/members/login' | relative_url }}"
         id="memberNavLink"
-      >
-        Member Login
-      </a>
+        aria-haspopup="true"
+      ><span id="memberNavText">Member Login</span><span class="mega-caret" aria-hidden="true"></span></a>
+      {%- comment -%} Choose where to log in: the club's own members area or Rotary's My Rotary. {%- endcomment -%}
+      <div class="mega-panel mega-members">
+        <ul class="mega-list">
+          <li>
+            <a href="{{ '/members/login' | relative_url }}" class="mega-item" id="memberClubLink">
+              <span class="mega-icon" aria-hidden="true">🔐</span>
+              <span class="mega-text"><strong>Club Members Area</strong><small id="memberClubNote">Log in to the club's shared documents and resources</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="https://my.rotary.org/en/login" class="mega-item" target="_blank" rel="noopener noreferrer">
+              <span class="mega-icon" aria-hidden="true"><img src="{{ '/assets/images/icons/rotary-wheel.webp' | relative_url }}" alt="" width="26" height="26"></span>
+              <span class="mega-text"><strong>My Rotary <span class="mega-external" aria-hidden="true">↗</span></strong><small>Rotary International's official member portal (opens in a new tab)</small></span>
+            </a>
+          </li>
+        </ul>
+      </div>
     </li>
     <li>
       <a
@@ -307,11 +327,26 @@
         response.ok &&
         !finalUrl.includes("/members/login")
       ) {
-        memberNavLink.textContent =
-          "Members Area";
+        var memberNavText =
+          document.getElementById("memberNavText");
+        if (memberNavText) {
+          memberNavText.textContent = "Members Area";
+        } else {
+          memberNavLink.textContent = "Members Area";
+        }
 
         memberNavLink.href =
           "/members/";
+
+        // In the menu, the club option goes straight to the members area too.
+        var memberClubLink =
+          document.getElementById("memberClubLink");
+        if (memberClubLink) {
+          memberClubLink.href = "/members/";
+          var memberClubNote =
+            document.getElementById("memberClubNote");
+          if (memberClubNote) memberClubNote.textContent = "You're signed in. Open the club's shared documents and resources";
+        }
       }
 
     })
