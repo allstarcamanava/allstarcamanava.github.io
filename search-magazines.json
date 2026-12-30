@@ -1,0 +1,31 @@
+---
+layout: null
+permalink: /search-magazines.json
+---
+{%- comment -%}
+  The text inside each e-magazine issue, page by page, for the site search.
+  Text comes from _data/magazine_text/<issue>.json (made by
+  scripts/extract_magazine_text.py). Loaded only when someone searches.
+{%- endcomment -%}
+{%- assign issues = site.e_bulletins | sort: "issue_month" | reverse -%}
+[
+{%- assign first = true -%}
+{%- for issue in issues -%}
+  {%- assign text = site.data.magazine_text[issue.slug] -%}
+  {%- if text and text.pages -%}
+    {%- assign label = issue.issue_month | date: "%B %Y" -%}
+    {%- capture auto_title -%}SINAGTALA: The All Star Connection {{ label }}{%- endcapture -%}
+    {%- assign title = issue.custom_title | default: auto_title -%}
+    {%- assign open = "" -%}
+    {%- if issue.flipbook_url and issue.flipbook_url != "" -%}
+      {%- assign open = issue.flipbook_url -%}
+    {%- elsif issue.pdf contains "drive.google.com/file/d/" -%}
+      {%- assign pdf_id = issue.pdf | split: "/file/d/" | last | split: "/" | first | split: "?" | first -%}
+      {%- capture open -%}https://drive.google.com/file/d/{{ pdf_id }}/preview{%- endcapture -%}
+    {%- endif -%}
+    {%- unless first -%},{%- endunless -%}
+    {"title":{{ title | jsonify }},"date":{{ label | jsonify }},"open":{{ open | jsonify }},"pdf":{{ issue.pdf | default: "" | relative_url | jsonify }},"pages":{{ text.pages | jsonify }}}
+    {%- assign first = false -%}
+  {%- endif -%}
+{%- endfor -%}
+]

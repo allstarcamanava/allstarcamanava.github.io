@@ -20,7 +20,7 @@ permalink: /search/
       </h1>
 
       <p>
-        Find bulletins, projects, announcements, history and more.
+        Find bulletins, projects, announcements, history and more, including words inside our e-magazines.
       </p>
 
     </div>
@@ -44,7 +44,7 @@ permalink: /search/
           type="search"
           id="site-search-input"
           class="site-search-input"
-          placeholder="Search bulletins, projects, history..."
+          placeholder="Search bulletins, projects, magazines..."
           autocomplete="off"
         >
 
@@ -73,5 +73,12 @@ permalink: /search/
   </div>
 
 </section>
+
+<style>
+  .site-search-group { font-size: 1.05rem; margin: 28px 0 8px; padding-top: 18px; border-top: 1px solid var(--line); scroll-margin-top: 100px; }
+  .site-search-jump { font-weight: 600; color: var(--tiffany-dark); white-space: nowrap; }
+</style>
+
+{% include flipbook-modal.html %}
 
 <script src="{{ '/assets/js/search.js' | relative_url }}"></script>
