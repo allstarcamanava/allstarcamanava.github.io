@@ -52,7 +52,7 @@
   .mf-sendfail { display: none; color: #c0392b; font-size: .85rem; padding: 0 30px 10px; }
   @media (max-width: 640px) {
     .mf-modal.flipbook-modal { padding: 0; }
-    .mf-modal .flipbook-modal-content { width: 100%; height: 100%; height: 100dvh; max-height: none; border-radius: 0; }
+    .mf-modal .flipbook-modal-content { width: 100%; height: 100%; max-height: none; border-radius: 0; transform: none; transition: none; }
     .mf-head { padding: 22px 20px 16px; }
     .mf-head h2 { font-size: 1.5rem; padding-right: 36px; }
     .mf-body { padding: 18px 20px 6px; }
@@ -60,6 +60,14 @@
     .mf-grid { grid-template-columns: 1fr; }
     .mf-field.is-half { grid-column: 1 / -1; }
   }
+  /* Phones with the keyboard open: a slimmer header leaves room for the questions. */
+  .mf-modal.is-short .mf-head { padding: 12px 20px 10px; }
+  .mf-modal.is-short .mf-head .mf-club, .mf-modal.is-short .mf-head p { display: none; }
+  .mf-modal.is-short .mf-head h2 { font-size: 1.15rem; margin: 0; padding-right: 44px; }
+  .mf-modal.is-short .mf-progress { margin-top: 8px; }
+  .mf-modal.is-short .mf-steplabel { margin-top: 4px; font-size: .8rem; }
+  .mf-modal.is-short .flipbook-modal-close { top: 6px; right: 8px; width: 36px; height: 36px; }
+  .mf-modal.is-short .mf-foot { padding: 8px 20px 10px; }
 </style>
 
 <div id="membership-modal" class="flipbook-modal mf-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="mf-title">
@@ -321,5 +329,77 @@
   }
   openFromLink();
   window.addEventListener('hashchange', openFromLink);
+})();
+</script>
+
+<script>
+/* Phones (iPhone especially): keep the form pop-ups (membership and advertising)
+   steady while typing.
+   1. The page behind is frozen in place while a pop-up is open, so it can't
+      scroll into view or jump when the keyboard opens.
+   2. The pop-up is sized to the part of the screen above the keyboard, so the
+      Next / Submit buttons stay visible and nothing from the page shows below it. */
+(function () {
+  var small = window.matchMedia('(max-width: 640px)');
+  var vv = window.visualViewport;
+  var lockedY = null;
+
+  function openModal() { return document.querySelector('.mf-modal.is-visible'); }
+  // Change the class only when needed, so the watcher below isn't set off again.
+  function setShort(el, on) { if (el.classList.contains('is-short') !== on) el.classList.toggle('is-short', on); }
+
+  function fit() {
+    var m = openModal();
+    document.querySelectorAll('.mf-modal').forEach(function (el) {
+      if (el !== m || !small.matches || !vv) { el.style.top = ''; el.style.height = ''; el.style.bottom = ''; setShort(el, false); }
+    });
+    if (!m || !small.matches || !vv) return;
+    m.style.top = vv.offsetTop + 'px';
+    m.style.height = vv.height + 'px';
+    m.style.bottom = 'auto';
+    // The keyboard usually takes a third or more of the screen.
+    setShort(m, vv.height < window.innerHeight * 0.75 || vv.height < 560);
+  }
+
+  function lock() {
+    if (lockedY !== null) return;
+    lockedY = window.scrollY || window.pageYOffset || 0;
+    var b = document.body.style;
+    b.position = 'fixed'; b.top = -lockedY + 'px'; b.left = '0'; b.right = '0'; b.width = '100%';
+  }
+  function unlock() {
+    if (lockedY === null) return;
+    var y = lockedY; lockedY = null;
+    var b = document.body.style;
+    b.position = ''; b.top = ''; b.left = ''; b.right = ''; b.width = '';
+    window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+  }
+
+  function update() {
+    if (openModal()) { if (small.matches) lock(); } else { unlock(); }
+    fit();
+  }
+
+  function start() {
+    // The advertising pop-up is added to the page after this one, so wait for the whole page.
+    var watch = new MutationObserver(update);
+    document.querySelectorAll('.mf-modal').forEach(function (el) {
+      watch.observe(el, { attributes: true, attributeFilter: ['class'] });
+    });
+    update();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+  window.addEventListener('orientationchange', function () { setTimeout(update, 300); });
+
+  /* Bring the field being typed in into view inside the form, not by moving the page. */
+  document.addEventListener('focusin', function (e) {
+    var m = openModal();
+    if (!m || !small.matches || !m.contains(e.target)) return;
+    setTimeout(function () {
+      var field = e.target.closest('.mf-field') || e.target;
+      if (field.scrollIntoView) field.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }, 300);
+  });
 })();
 </script>
