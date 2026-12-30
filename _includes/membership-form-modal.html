@@ -280,5 +280,17 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && modal.classList.contains('is-visible')) close();
   });
+
+  // A link ending in #join (for example allstarcamanava.org/#join, used by QR codes)
+  // opens the application as soon as the page loads.
+  function openFromLink() {
+    if (location.hash.toLowerCase() === '#join') {
+      window.cameToJoin = true;
+      open();
+      if (history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+    }
+  }
+  openFromLink();
+  window.addEventListener('hashchange', openFromLink);
 })();
 </script>
