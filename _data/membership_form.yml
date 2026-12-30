@@ -1,0 +1,66 @@
+# The website's membership application. It sends answers to the club's Google
+# Form ("Club membership application"), so responses still appear in Google Forms.
+# Each "entry" is the Google Form question ID. If a question is added, removed or
+# renamed in Google Forms, update this file to match.
+title: Club membership application
+intro: >-
+  Thank you for your interest in joining the Rotary E-Club of All Star CAMANAVA!
+  Please fill in this short application and our membership team will get in touch with you.
+thank_you: >-
+  Thank you for applying to join the Rotary E-Club of All Star CAMANAVA!
+  Our membership team will review your details and contact you soon.
+form_id: 1FAIpQLSddnpruc0kB3krlGXrCHmed3YEHuzlWeUZyyEooOQ3GrvDnIg
+steps:
+  - title: Personal details
+    page: 0
+    fields:
+      - { entry: "2063717959", label: Title, help: "Mr., Ms., Mrs., Dr., Rev., etc.", type: text, half: true }
+      - { entry: "144283761", label: Suffix, help: "Jr., Sr., III, etc.", type: text, half: true }
+      - { entry: "993820647", label: Family name, type: text, required: true }
+      - { entry: "1382337412", label: First name, type: text, required: true, half: true }
+      - { entry: "52869223", label: Middle name, type: text, half: true }
+      - { entry: "992704823", label: Gender, type: radio, required: true, options: [Male, Female] }
+      - { entry: "986728039", label: Date of birth, type: date, required: true }
+  - title: Rotary background
+    page: 1
+    fields:
+      - entry: "1862239555"
+        label: Were you a former Rotarian or are you a current member of another Rotary club?
+        help: "If you are a member of another Rotary club, please don't end your membership there yet. We'll guide you through the transfer."
+        type: radio
+        required: true
+        options: ["No", "Yes"]
+  - title: Former or current Rotary club
+    page: 2
+    show_if: { entry: "1862239555", value: "Yes" }
+    fields:
+      - { entry: "927225694", label: RI membership ID number, type: text }
+      - { entry: "1159621546", label: Name of former/current club, type: text, required: true }
+  - title: Rotary alumni
+    page: 3
+    fields:
+      - entry: "261048869"
+        label: Are you a Rotary alumnus/alumna?
+        help: "Alumni are former participants in Interact, Rotaract, Youth Exchange, RYLA, Rotary Peace Fellowships, Scholarships, vocational training teams, and Group Study Exchange."
+        type: radio
+        required: true
+        options: ["No", "Yes"]
+  - title: Work and contact details
+    page: 4
+    fields:
+      - { entry: "627545198", label: Your job title, type: text }
+      - { entry: "183757505", label: Name of your business or organization, type: text }
+      - { entry: "412137252", label: Email, type: email, required: true }
+      - { entry: "701096646", label: Preferred phone, help: "Include country/city/area codes.", type: tel, required: true, half: true }
+      - { entry: "1967081970", label: Alternate phone, type: tel, half: true }
+  - title: Mailing address
+    page: 5
+    fields:
+      - { entry: "1127584210", label: Preferred mailing address type, type: radio, required: true, options: [Residence, Business, Other] }
+      - { entry: "1081806585", label: Preferred mailing address, help: "If this is a post office box, please provide an alternate address below for courier delivery.", type: textarea, required: true }
+      - { entry: "6284286", label: Alternate address type, help: "Complete only if your mailing address is a PO box.", type: radio, options: [Residence, Business, Other] }
+      - { entry: "392188995", label: Alternate address, help: "Complete only if your mailing address is a PO box.", type: textarea }
+  - title: Magazine
+    page: 6
+    fields:
+      - { entry: "1313204575", label: Magazine — select one, type: radio, required: true, options: ["The Rotarian (print)", "The Rotarian (digital)", "Rotary regional magazine"] }

@@ -550,6 +550,12 @@ collections:
             required: false
             hint: "Optional. Where the highlight opens when clicked, for example /about/#milestones-ry-2026-2027"
 
+          - label: "Membership Application Form Link"
+            name: "membership_form_url"
+            widget: "string"
+            required: false
+            hint: "The Google Form behind the homepage's Become a member pop-up (the pop-up's questions are in _data/membership_form.yml). Ctrl/Cmd-click on the button opens this link directly. Leave empty to open an email instead."
+
       - name: "featured_post"
         label: "Featured Post Card"
         file: "_data/featured_post.yml"

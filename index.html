@@ -333,14 +333,20 @@ permalink: /
     <div>
       <span class="eyebrow">Get Involved</span>
       <h2>Serve with us</h2>
-      <p>Whether you want to become a member, partner on a project or volunteer for a day, we would love to hear from you. Each button opens an email to the club, ready to send.</p>
+      <p>Whether you want to become a member, partner on a project or volunteer for a day, we would love to hear from you.{% if site.data.site.membership_form_url %} Apply for membership with a short form, or email us about a partnership.{% else %} Each button opens an email to the club, ready to send.{% endif %}</p>
     </div>
     <div class="home-join-buttons">
-      <a href="mailto:recallstarcamanava@gmail.com?subject=Membership%20inquiry" class="btn btn-solid">Become a member <span aria-hidden="true">→</span></a>
+      {% if site.data.site.membership_form_url %}
+        <a href="{{ site.data.site.membership_form_url }}" class="btn btn-solid" target="_blank" rel="noopener noreferrer" data-membership-open>Become a member <span aria-hidden="true">→</span></a>
+      {% else %}
+        <a href="mailto:recallstarcamanava@gmail.com?subject=Membership%20inquiry" class="btn btn-solid">Become a member <span aria-hidden="true">→</span></a>
+      {% endif %}
       <a href="mailto:recallstarcamanava@gmail.com?subject=Partnership%20inquiry" class="btn btn-outline">Partner with us <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>
+
+{% if site.data.site.membership_form_url %}{% include membership-form-modal.html %}{% endif %}
 
 <style>
   .home-action-strip { background: #fff; border-bottom: 1px solid var(--line); padding: 26px 0 22px; }
