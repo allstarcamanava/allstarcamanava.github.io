@@ -60,7 +60,3 @@ steps:
       - { entry: "1081806585", label: Preferred mailing address, help: "If this is a post office box, please provide an alternate address below for courier delivery.", type: textarea, required: true }
       - { entry: "6284286", label: Alternate address type, help: "Complete only if your mailing address is a PO box.", type: radio, options: [Residence, Business, Other] }
       - { entry: "392188995", label: Alternate address, help: "Complete only if your mailing address is a PO box.", type: textarea }
-  - title: Magazine
-    page: 6
-    fields:
-      - { entry: "1313204575", label: Magazine — select one, type: radio, required: true, options: ["The Rotarian (print)", "The Rotarian (digital)", "Rotary regional magazine"] }
