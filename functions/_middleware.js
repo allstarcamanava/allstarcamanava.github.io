@@ -70,7 +70,63 @@ export async function onRequest(context) {
     return redirectToLogin(url);
   }
 
+  /* ========================================
+     Members Area Home
+     Members signed in with Google go straight to
+     the Responses dashboard (officers listed in
+     DASHBOARD_EMAILS) or the Members Drive.
+     Username-and-password sign-ins keep the
+     Members Area page.
+     ======================================== */
+
+  if (url.pathname === "/members/" || url.pathname === "/members") {
+    const email = sessionEmail(session);
+
+    if (email) {
+      const officers = String(context.env.DASHBOARD_EMAILS || "")
+        .split(",")
+        .map((e) => e.trim().toLowerCase())
+        .filter(Boolean);
+
+      const target = officers.includes(email)
+        ? "/members/dashboard"
+        : "/members/google/drive";
+
+      return new Response(null, {
+        status: 302,
+        headers: {
+          Location: target,
+          "Cache-Control": "private, no-store",
+        },
+      });
+    }
+  }
+
   return context.next();
+}
+
+
+/* ========================================
+   Google Email From A (Verified) Session
+   ======================================== */
+
+function sessionEmail(session) {
+  try {
+    const payload = session.split(".")[0];
+    const decoded = JSON.parse(
+      new TextDecoder().decode(
+        Uint8Array.from(
+          atob(payload.replace(/-/g, "+").replace(/_/g, "/")),
+          (c) => c.charCodeAt(0)
+        )
+      )
+    );
+    return decoded && decoded.google_email
+      ? String(decoded.google_email).trim().toLowerCase()
+      : "";
+  } catch {
+    return "";
+  }
 }
 
 
