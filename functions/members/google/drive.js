@@ -695,14 +695,14 @@ async function loadMembers(
  */
 
 async function clubDrive(env, payload) {
-  const missing = ["CLUB_DRIVE_URL", "CLUB_DRIVE_KEY"].filter((name) => !String(env[name] || "").trim());
+  const missing = ["CLUB_DRIVE_KEY"].filter((name) => !String(env[name] || "").trim());
   if (missing.length) {
     return { ok: false, error: "notConfigured", missing };
   }
 
   try {
     const response =
-      await fetch(String(env.CLUB_DRIVE_URL).trim(), {
+      await fetch(clubDriveUrl(env), {
         method: "POST",
         headers: {
           "Content-Type": "text/plain;charset=utf-8",
@@ -1733,4 +1733,12 @@ function escapeHtml(
       "'",
       "&#039;"
     );
+}
+
+/* The club's "Members Drive reader (website)" web app. A CLUB_DRIVE_URL
+   setting in Cloudflare overrides it; the address itself is not secret
+   (every request still needs CLUB_DRIVE_KEY). */
+function clubDriveUrl(env) {
+  return String(env.CLUB_DRIVE_URL || "").trim() ||
+    "https://script.google.com/macros/s/AKfycbwXntYuD4sdywema76u6XFOZDYdz-ly7sCDw0Bruk18MiHlwJDt6ezy04ipF7XnYzEr/exec";
 }
