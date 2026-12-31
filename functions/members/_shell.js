@@ -15,22 +15,28 @@
 
 const MARKER = "<!--MEMBERS_APP-->";
 
+/*
+ * Change this whenever members-app.css or members-tree.js changes,
+ * so browsers load the new copy instead of one they saved earlier
+ * (the website lets browsers keep these files for up to 4 hours).
+ */
+const ASSET_VERSION = "2027-01-01-2";
+
 const STYLES = `<link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600;1,9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/members-app.css">`;
+  <link rel="stylesheet" href="/assets/css/members-app.css?v=${ASSET_VERSION}">`;
 
 /*
  * The navigation pane, organized like Google Drive:
  *
- *   Home
  *   ▸ Members Drive         (opens into the member's folders,
  *                             which open into their subfolders)
  *   ▸ Responses dashboard   (officers; opens into the forms)
  *   ───────────────
  *   Club website · Log out
  *
- * active:  "home", "drive" or "dashboard"
+ * active:  "drive" or "dashboard"
  * officer: show the Responses dashboard
  * roots:   the member's folders [{id, name}] (Members Drive pages);
  *          left out, they load when Members Drive is opened
@@ -72,19 +78,13 @@ export function navPane({
     : "";
 
   return `<p class="db-nav-head">Members Area</p>
-      <div class="ma-sect is-plain" data-sect="home">
-        <div class="ma-sect-row${active === "home" ? " is-current" : ""}">
-          <span class="ma-caret-space"></span>
-          <a href="/members/"><span class="ico" aria-hidden="true">⌂</span>Home</a>
-        </div>
-      </div>
       ${driveSect}
       ${dashSect}
       <div class="ma-nav-foot">
         <a class="db-navlink ma-site" href="/"><span class="ico" aria-hidden="true">🌐</span>Club website</a>
         <a class="db-navlink is-logout" href="/members/logout"><span class="ico" aria-hidden="true">⎋</span>Log out</a>
       </div>
-      <script src="/assets/js/members-tree.js" defer></script>`;
+      <script src="/assets/js/members-tree.js?v=${ASSET_VERSION}" defer></script>`;
 }
 
 /* The full screen, from menu bar to status bar. */
