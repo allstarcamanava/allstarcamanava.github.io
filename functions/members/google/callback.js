@@ -215,14 +215,17 @@ export async function onRequest(context) {
     "HttpOnly; Secure; SameSite=Lax";
 
   /* ========================================
-     Step 1: Approved Member Signed In
+     Approved Member Signed In
      (name and email only)
 
-     Create the member session, then ask for
-     Google Drive access in step 2.
+     Create the member session and go to the
+     Members Area. Member folders are read on the
+     club's behalf, so no Drive access is asked for.
+     (A sign-in begun with the old two-step flow
+     is treated the same way.)
      ======================================== */
 
-  if (step === "basic") {
+  {
     const memberSession =
       await createMemberSession(
         googleEmail,
@@ -233,7 +236,7 @@ export async function onRequest(context) {
 
     headers.set(
       "Location",
-      "/members/google/login"
+      "/members/"
     );
 
     headers.append(
@@ -246,111 +249,17 @@ export async function onRequest(context) {
       clearStateCookie
     );
 
+    // Remove the member Drive access saved by the old sign-in.
+    headers.append(
+      "Set-Cookie",
+      "google_access_token=; Path=/members; Max-Age=0; HttpOnly; Secure; SameSite=Lax"
+    );
+
     return new Response(null, {
       status: 302,
       headers,
     });
   }
-
-  /* ========================================
-     Step 2: Google Drive Access
-
-     It must be the same Google account that
-     signed in during step 1.
-     ======================================== */
-
-  const existingSession =
-    await verifyMemberSession(
-      getCookie(request, "member_session"),
-      env
-    );
-
-  if (
-    !existingSession ||
-    String(existingSession.google_email || "")
-      .toLowerCase() !== googleEmail
-  ) {
-    return htmlPage(
-      "Different Google Account",
-      `<h1>Different Google Account</h1>
-       <p>
-         Google Drive access was given with a different Google account
-         from the one you signed in with.
-       </p>
-       <p>
-         <a href="/members/logout">Sign out</a> and sign in again,
-         choosing the same account both times.
-       </p>`,
-      403,
-      [clearStateCookie]
-    );
-  }
-
-  const grantedScopes =
-    String(tokens.scope || "").split(" ");
-
-  if (
-    !grantedScopes.includes(
-      "https://www.googleapis.com/auth/drive.readonly"
-    )
-  ) {
-    return htmlPage(
-      "Google Drive Permission Needed",
-      `<h1>Google Drive Permission Needed</h1>
-       <p>
-         You're signed in, but Google Drive access wasn't allowed,
-         so your member folders can't be shown.
-       </p>
-       <p>
-         <a href="/members/google/login">Try again</a>
-         and tick the <strong>Google Drive</strong> box on Google's screen.
-       </p>
-       <p>
-         <a href="/members/">Go to the Members Area without Drive</a>
-       </p>`,
-      403,
-      [clearStateCookie]
-    );
-  }
-
-  /* ========================================
-     Store Google Access Token
-     ======================================== */
-
-  const maxAge = Math.min(
-    Number(tokens.expires_in || 3600),
-    3600
-  );
-
-  const googleAccessCookie =
-    `google_access_token=${encodeURIComponent(
-      tokens.access_token
-    )}; ` +
-    `Path=/members; ` +
-    `Max-Age=${maxAge}; ` +
-    "HttpOnly; Secure; SameSite=Lax";
-
-  const headers = new Headers();
-
-  headers.set(
-    "Location",
-    "/members/"
-  );
-
-  headers.append(
-    "Set-Cookie",
-    googleAccessCookie
-  );
-
-  headers.append(
-    "Set-Cookie",
-    clearStateCookie
-  );
-
-  return new Response(null, {
-    status: 302,
-    headers,
-  });
 }
 
 /* ========================================
