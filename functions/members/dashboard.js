@@ -148,13 +148,13 @@ export async function onRequest(context) {
    ======================================== */
 
 async function clubReader(env, payload) {
-  const missing = ["CLUB_DRIVE_URL", "CLUB_DRIVE_KEY"].filter((name) => !String(env[name] || "").trim());
+  const missing = ["CLUB_DRIVE_KEY"].filter((name) => !String(env[name] || "").trim());
   if (missing.length) {
     return { ok: false, error: "notConfigured: missing " + missing.join(" and ") };
   }
 
   try {
-    const response = await fetch(String(env.CLUB_DRIVE_URL).trim(), {
+    const response = await fetch(clubDriveUrl(env), {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ ...payload, key: String(env.CLUB_DRIVE_KEY).trim() }),
@@ -197,6 +197,7 @@ const DASHBOARD_HTML = `
     <button type="button" role="tab" class="db-tab" data-tab="partners" aria-selected="false">
       Partners &amp; ads <span class="db-count">–</span>
     </button>
+    <button type="button" class="db-tab db-tab-add" id="dbAddOpen">+ Add a form</button>
   </nav>
 
   <form class="db-add" id="dbAdd" hidden>
@@ -641,4 +642,12 @@ function base64UrlDecode(value) {
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
   return bytes;
+}
+
+/* The club's "Members Drive reader (website)" web app. A CLUB_DRIVE_URL
+   setting in Cloudflare overrides it; the address itself is not secret
+   (every request still needs CLUB_DRIVE_KEY). */
+function clubDriveUrl(env) {
+  return String(env.CLUB_DRIVE_URL || "").trim() ||
+    "https://script.google.com/macros/s/AKfycbwXntYuD4sdywema76u6XFOZDYdz-ly7sCDw0Bruk18MiHlwJDt6ezy04ipF7XnYzEr/exec";
 }
