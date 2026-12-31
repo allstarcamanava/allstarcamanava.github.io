@@ -20,7 +20,7 @@ const MARKER = "<!--MEMBERS_APP-->";
  * so browsers load the new copy instead of one they saved earlier
  * (the website lets browsers keep these files for up to 4 hours).
  */
-const ASSET_VERSION = "2027-01-01-3";
+const ASSET_VERSION = "2027-01-01-4";
 
 const STYLES = `<link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
