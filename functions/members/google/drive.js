@@ -1,4 +1,32 @@
+import { appFrame, sitePage } from "../_shell.js";
+
+/*
+ * Pages are drawn by htmlResponse() as a plain description,
+ * then shown inside the website's own header and footer here.
+ */
 export async function onRequest(context) {
+  const result = await handleDrive(context);
+
+  if (result && result.membersPage) {
+    const { title, content, status, email } = result.membersPage;
+    return sitePage(context.env, context.request, {
+      title,
+      status,
+      body: appFrame({
+        heading: "Members Drive",
+        active: "drive",
+        email,
+        status: status >= 400 ? "Something needs attention" : "Ready",
+        ok: status < 400,
+        content,
+      }),
+    });
+  }
+
+  return result;
+}
+
+async function handleDrive(context) {
   const { request, env } = context;
   const url = new URL(request.url);
 
@@ -324,27 +352,6 @@ export async function onRequest(context) {
       `
         <div class="drive-page">
 
-          <div class="drive-header">
-
-            <div>
-              <p class="eyebrow">
-                Members Area
-              </p>
-
-              <h1>
-                Google Drive
-              </h1>
-            </div>
-
-            <a
-              class="members-link"
-              href="/members/"
-            >
-              Members Area
-            </a>
-
-          </div>
-
           <p class="drive-welcome">
             Welcome, ${escapeHtml(
               assignedMember.first_name || "Member"
@@ -382,7 +389,9 @@ export async function onRequest(context) {
           </p>
 
         </div>
-      `
+      `,
+      200,
+      session.google_email
     );
   }
 
@@ -542,27 +551,6 @@ export async function onRequest(context) {
     `
       <div class="drive-page">
 
-        <div class="drive-header">
-
-          <div>
-            <p class="eyebrow">
-              Members Area
-            </p>
-
-            <h1>
-              Google Drive
-            </h1>
-          </div>
-
-          <a
-            class="members-link"
-            href="/members/"
-          >
-            Members Area
-          </a>
-
-        </div>
-
         <p class="drive-welcome">
           Welcome, ${escapeHtml(
             assignedMember.first_name || "Member"
@@ -630,7 +618,9 @@ export async function onRequest(context) {
         </p>
 
       </div>
-    `
+    `,
+    200,
+    session.google_email
   );
 }
 
@@ -1149,556 +1139,25 @@ function base64UrlDecode(
 function htmlResponse(
   title,
   content,
-  status = 200
+  status = 200,
+  email = ""
 ) {
-  return new Response(
-    `<!DOCTYPE html>
-<html lang="en">
-
-<head>
-
-  <meta charset="UTF-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
-
-  <meta
-    name="theme-color"
-    content="#00cccc"
-  >
-
-  <link
-    rel="icon"
-    type="image/png"
-    href="/assets/Club_logo.png"
-  >
-
-  <title>
-    ${escapeHtml(title)}
-  </title>
-
-  <!-- Google Analytics -->
-  <script
-    async
-    src="https://www.googletagmanager.com/gtag/js?id=G-HPTE0Z5MEC"
-  ></script>
-
-  <script>
-    window.dataLayer = window.dataLayer || [];
-
-    function gtag() {
-      dataLayer.push(arguments);
-    }
-
-    gtag("js", new Date());
-
-    gtag(
-      "config",
-      "G-HPTE0Z5MEC"
-    );
-  </script>
-
-  <!-- Google Fonts -->
-  <link
-    rel="preconnect"
-    href="https://fonts.googleapis.com"
-  >
-
-  <link
-    rel="preconnect"
-    href="https://fonts.gstatic.com"
-    crossorigin
-  >
-
-  <link
-    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
-  >
-
-  <!-- Main Site Styles -->
-  <link
-    rel="stylesheet"
-    href="/assets/css/style.css"
-  >
-
-  <style>
-
-    /*
-     * ========================================
-     * Drive Page Specific Styles
-     * ========================================
-     */
-
-    .drive-problems {
-      margin: 0 0 20px;
-      padding-left: 20px;
-      line-height: 1.6;
-    }
-
-    .drive-problems li {
-      margin-bottom: 8px;
-    }
-
-    .drive-code {
-      color: #607577;
-      font-size: 13px;
-    }
-
-    .drive-page {
-      width: min(
-        100% - 32px,
-        1160px
-      );
-
-      margin: 40px auto;
-    }
-
-    .drive-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      margin-bottom: 24px;
-    }
-
-    .eyebrow {
-      margin: 0 0 6px;
-      color: var(--dark, #049393);
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-    }
-
-    .drive-page h1 {
-      margin: 0;
-      font-family: "Fraunces", Georgia, serif;
-      font-size: 36px;
-      line-height: 1.1;
-    }
-
-    .members-link {
-      padding: 10px 15px;
-      border: 1px solid var(--line, #cfeaea);
-      border-radius: 9px;
-      background: white;
-      color: var(--dark, #049393);
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .members-link:hover {
-      background: var(--paper-alt, #eaf6f6);
-    }
-
-    .drive-welcome {
-      margin: -8px 0 20px;
-      color: #607577;
-    }
-
-    .back-link {
-      display: inline-block;
-      margin-bottom: 20px;
-      color: var(--dark, #049393);
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .back-link:hover {
-      text-decoration: underline;
-    }
-
-    .folder-heading {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 20px;
-    }
-
-    .folder-icon {
-      font-size: 36px;
-      line-height: 1;
-    }
-
-    .folder-heading h2 {
-      margin: 0 0 4px;
-      font-family: "Fraunces", Georgia, serif;
-      font-size: 24px;
-    }
-
-    .folder-heading p {
-      margin: 0;
-      color: #607577;
-    }
-
-    .drive-list {
-      overflow: hidden;
-      background: white;
-      border: 1px solid var(--line, #cfeaea);
-      border-radius: 14px;
-    }
-
-    .drive-item {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      min-height: 64px;
-      padding: 12px 18px;
-      color: inherit;
-      text-decoration: none;
-      border-bottom: 1px solid var(--paper-alt, #eaf6f6);
-    }
-
-    .drive-item:last-child {
-      border-bottom: 0;
-    }
-
-    .drive-item:hover {
-      background: var(--paper, #f6fbfb);
-    }
-
-    .icon {
-      width: 28px;
-      flex: 0 0 28px;
-      text-align: center;
-      font-size: 22px;
-    }
-
-    .item-name {
-      flex: 1;
-      overflow-wrap: anywhere;
-    }
-
-    .arrow,
-    .external {
-      color: var(--dark, #049393);
-      font-size: 22px;
-    }
-
-    .empty {
-      padding: 40px 20px;
-      text-align: center;
-      color: #607577;
-    }
-
-    .drive-note {
-      margin-top: 16px;
-      color: #607577;
-      font-size: 13px;
-    }
-
-    .button {
-      display: inline-block;
-      padding: 11px 18px;
-      background: var(--dark, #049393);
-      color: white;
-      border-radius: 9px;
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .button:hover {
-      background: var(--tiffany, #00cccc);
-      color: var(--ink, #0b2b2e);
-    }
-
-    /*
-     * ========================================
-     * Site Navigation
-     * ========================================
-     */
-
-    .drive-site-nav {
-      width: 100%;
-    }
-
-    .drive-site-nav .nav-inner {
-      width: min(
-        100% - 32px,
-        1160px
-      );
-
-      margin: 0 auto;
-    }
-
-    .drive-site-nav .brand {
-      text-decoration: none;
-      color: inherit;
-    }
-
-    .drive-site-nav .brand span {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .drive-site-nav .brand small {
-      margin-top: 2px;
-    }
-
-    .drive-site-nav .nav-links {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-
-    .drive-site-nav .nav-links a {
-      text-decoration: none;
-    }
-
-    /*
-     * ========================================
-     * Mobile Navigation
-     * ========================================
-     */
-
-    @media (max-width: 600px) {
-
-      .drive-page {
-        width: min(
-          100% - 24px,
-          1160px
-        );
-
-        margin: 24px auto;
-      }
-
-      .drive-header {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
-      .drive-page h1 {
-        font-size: 28px;
-      }
-
-      .folder-heading {
-        align-items: flex-start;
-      }
-
-    }
-
-  </style>
-
-</head>
-
-<body>
-
-  <!--
-   * ========================================
-   * Site Header
-   * ========================================
-   -->
-
-  <header class="site-nav drive-site-nav">
-
-    <div class="nav-inner">
-
-      <a
-        href="/"
-        class="brand"
-      >
-        <span>
-          Rotary E-Club of All Star CAMANAVA
-          <small>
-            Service Above Self
-          </small>
-        </span>
-      </a>
-
-      <nav aria-label="Main navigation">
-
-        <ul
-          class="nav-links"
-          id="navLinks"
-        >
-
-          <li>
-            <a href="/">
-              Home
-            </a>
-          </li>
-
-          <li>
-            <a href="/about/">
-              About
-            </a>
-          </li>
-
-          <li>
-            <a href="/explore/">
-              Explore
-            </a>
-          </li>
-
-          <li>
-            <a href="/partners/">
-              Partners
-            </a>
-          </li>
-
-          <li>
-            <a href="/contact/">
-              Contact
-            </a>
-          </li>
-
-          <li>
-            <a href="/members/">
-              Members Area
-            </a>
-          </li>
-
-          <li>
-            <a href="/members/logout">
-              Logout
-            </a>
-          </li>
-
-          <li>
-            <a
-              href="/search/"
-              class="nav-search"
-              aria-label="Search"
-            >
-              <span>
-                Search
-              </span>
-
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <circle
-                  cx="11"
-                  cy="11"
-                  r="7"
-                ></circle>
-
-                <line
-                  x1="16.65"
-                  y1="16.65"
-                  x2="21"
-                  y2="21"
-                ></line>
-              </svg>
-
-            </a>
-          </li>
-
-        </ul>
-
-      </nav>
-
-      <button
-        class="nav-toggle"
-        id="navToggle"
-        type="button"
-        aria-label="Toggle navigation"
-        aria-expanded="false"
-        aria-controls="navLinks"
-      >
-        <span></span>
-      </button>
-
-    </div>
-
-  </header>
-
-  <!--
-   * ========================================
-   * Main Content
-   * ========================================
-   -->
-
-  <main id="app">
-
-    ${content}
-
-  </main>
-
-  <!--
-   * ========================================
-   * Site Footer
-   * ========================================
-   -->
-
-  <!--
-   * ========================================
-   * Mobile Navigation + Footer Year
-   * ========================================
-   -->
-
-  <script>
-    (function() {
-      "use strict";
-
-      var navLinks =
-        document.getElementById(
-          "navLinks"
-        );
-
-      var navToggle =
-        document.getElementById(
-          "navToggle"
-        );
-
-      if (
-        navToggle &&
-        navLinks
-      ) {
-        navToggle.addEventListener(
-          "click",
-          function() {
-
-            var isOpen =
-              navLinks.classList.toggle(
-                "open"
-              );
-
-            navToggle.classList.toggle(
-              "open",
-              isOpen
-            );
-
-            navToggle.setAttribute(
-              "aria-expanded",
-              isOpen
-                ? "true"
-                : "false"
-            );
-
-          }
-        );
-      }
-
-    })();
-  </script>
-
-  <script src="/assets/js/youtube-lightbox.js"></script>
-
-</body>
-
-</html>`,
-    {
-      status,
-      headers: {
-        "Content-Type":
-          "text/html; charset=UTF-8",
-
-        "Cache-Control":
-          "private, no-store",
-      },
-    }
-  );
+  /*
+   * Every Members Drive page uses the shared Members Area
+   * screen (see functions/members/_shell.js), drawn by
+   * onRequest(). Short messages (errors, setup notes) are
+   * shown in a group box.
+   */
+  const body = content.includes('class="drive-page"')
+    ? content
+    : `<section class="db-group ma-page">
+        <h2 class="db-group-head">Members Drive</h2>
+        <div class="db-group-body">${content}</div>
+      </section>`;
+
+  return {
+    membersPage: { title, content: body, status, email },
+  };
 }
 
 /*
