@@ -140,7 +140,7 @@ export async function onRequest(context) {
 
   /* ---------- The page ---------- */
 
-  return page("Responses dashboard", DASHBOARD_HTML, 200, noStore);
+  return page("Responses dashboard", DASHBOARD_HTML.replace("{{EMAIL}}", escapeHtml(email)), 200, noStore);
 }
 
 /* ========================================
@@ -178,60 +178,107 @@ async function clubReader(env, payload) {
 const DASHBOARD_HTML = `
 <div class="db">
 
-  <header class="db-top">
-    <div>
-      <p class="db-eyebrow">Members Area · Officers only</p>
-      <h1>Responses dashboard</h1>
-      <p class="db-sub">Responses from the club's Google Forms. <span id="dbUpdated"></span></p>
+  <!-- Menu bar -->
+  <div class="db-menubar">
+    <span class="db-brand"><img src="/assets/Club_logo.png" alt="" width="18" height="18"> All Star CAMANAVA</span>
+    <nav class="db-menu" aria-label="Dashboard menu">
+      <a href="/members/">Members Area</a>
+      <a href="/members/google/drive">Members Drive</a>
+      <a href="/">Website</a>
+    </nav>
+    <span class="db-user" title="Signed in">👤 {{EMAIL}}</span>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="db-toolbar" role="toolbar" aria-label="Dashboard tools">
+    <button type="button" class="db-tool db-tool-ok" id="dbRefresh" title="Refresh responses">✔</button>
+    <div class="db-command">
+      <input type="search" id="dbSearch" placeholder="Search name, email, phone…" aria-label="Search responses">
     </div>
-    <div class="db-top-actions">
-      <button type="button" class="db-btn db-btn-ghost" id="dbRefresh">↻ Refresh</button>
-      <a class="db-btn db-btn-ghost" href="/members/">Members Area</a>
-    </div>
-  </header>
-
-  <nav class="db-tabs" role="tablist" id="dbTabs">
-    <button type="button" role="tab" class="db-tab is-active" data-tab="membership" aria-selected="true">
-      Membership applications <span class="db-count">–</span>
-    </button>
-    <button type="button" role="tab" class="db-tab" data-tab="partners" aria-selected="false">
-      Partners &amp; ads <span class="db-count">–</span>
-    </button>
-    <button type="button" class="db-tab db-tab-add" id="dbAddOpen">+ Add a form</button>
-  </nav>
-
-  <form class="db-add" id="dbAdd" hidden>
-    <h2>Add a Google Form</h2>
-    <p>Open the form in Google Forms (signed in as the club account), copy the link from your browser's address bar (it ends in <strong>/edit</strong>) and paste it here. The form must belong to the club account, recallstarcamanava@gmail.com, or be shared with it as an editor.</p>
-    <label>Form edit link
-      <input type="url" id="dbAddUrl" placeholder="https://docs.google.com/forms/d/…/edit" required>
-    </label>
-    <label>Tab name <span class="db-small">(optional; the form's title is used if blank)</span>
-      <input type="text" id="dbAddLabel" maxlength="60" placeholder="e.g. Spanish lessons">
-    </label>
-    <p class="db-add-msg" id="dbAddMsg" role="alert"></p>
-    <div class="db-add-actions">
-      <button type="button" class="db-btn db-btn-ghost" id="dbAddCancel">Cancel</button>
-      <button type="submit" class="db-btn" id="dbAddGo">Add tab</button>
-    </div>
-  </form>
-
-  <section class="db-stats" id="dbStats" aria-live="polite"></section>
-
-  <div class="db-tools">
-    <input type="search" id="dbSearch" placeholder="Search name, email, phone…" aria-label="Search responses">
-    <select id="dbFilter" aria-label="Filter"></select>
+    <span class="db-sep"></span>
+    <button type="button" class="db-tool" id="dbRefresh2" title="Refresh">↻ <span>Refresh</span></button>
+    <button type="button" class="db-tool" id="dbAddOpen" title="Add a Google Form">＋ <span>Add a form</span></button>
+    <span class="db-sep"></span>
     <span class="db-links" id="dbLinks"></span>
   </div>
 
-  <div class="db-body">
-    <div class="db-list" id="dbList">
-      <div class="db-loading"><span class="db-spin"></span> Loading responses from Google Forms…</div>
-    </div>
-    <aside class="db-detail" id="dbDetail" aria-live="polite">
-      <div class="db-empty-detail">Select a response to see all its answers.</div>
-    </aside>
+  <!-- Title bar -->
+  <div class="db-titlebar">
+    <h1>Responses Dashboard <span id="dbTitleForm"></span></h1>
+    <span class="db-titlebar-note">Officers only</span>
   </div>
+
+  <div class="db-frame">
+
+    <!-- Navigation -->
+    <aside class="db-nav" aria-label="Forms">
+      <p class="db-nav-head">Forms</p>
+      <nav class="db-tabs" role="tablist" id="dbTabs">
+        <button type="button" role="tab" class="db-tab is-active" data-tab="membership" aria-selected="true">
+          Membership applications <span class="db-count">–</span>
+        </button>
+        <button type="button" role="tab" class="db-tab" data-tab="partners" aria-selected="false">
+          Partners &amp; ads <span class="db-count">–</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Work area -->
+    <main class="db-work">
+
+      <form class="db-add db-group" id="dbAdd" hidden>
+        <h2 class="db-group-head">Add a Google Form</h2>
+        <div class="db-group-body">
+          <p>Open the form in Google Forms (signed in as the club account), copy the link from your browser's address bar (it ends in <strong>/edit</strong>) and paste it here. The form must belong to the club account, recallstarcamanava@gmail.com, or be shared with it as an editor.</p>
+          <label>Form edit link
+            <input type="url" id="dbAddUrl" placeholder="https://docs.google.com/forms/d/…/edit" required>
+          </label>
+          <label>Tab name <span class="db-small">(optional; the form's title is used if blank)</span>
+            <input type="text" id="dbAddLabel" maxlength="60" placeholder="e.g. Spanish lessons">
+          </label>
+          <p class="db-add-msg" id="dbAddMsg" role="alert"></p>
+          <div class="db-add-actions">
+            <button type="button" class="db-btn db-btn-ghost" id="dbAddCancel">Cancel</button>
+            <button type="submit" class="db-btn" id="dbAddGo">Add tab</button>
+          </div>
+        </div>
+      </form>
+
+      <section class="db-group">
+        <h2 class="db-group-head">Overview</h2>
+        <div class="db-group-body db-stats" id="dbStats" aria-live="polite"></div>
+      </section>
+
+      <section class="db-group">
+        <h2 class="db-group-head">Selection</h2>
+        <div class="db-group-body db-tools">
+          <label class="db-field"><span>Show</span><select id="dbFilter" aria-label="Filter"></select></label>
+          <button type="button" class="db-btn db-btn-ghost db-btn-sm" id="dbClear">Clear</button>
+        </div>
+      </section>
+
+      <div class="db-body">
+        <section class="db-group db-results">
+          <h2 class="db-group-head">Responses <span id="dbShown"></span></h2>
+          <div class="db-grid-head" aria-hidden="true"><span>Name</span><span>Contact</span><span>Details</span><span>Received</span></div>
+          <div class="db-list" id="dbList">
+            <div class="db-loading"><span class="db-spin"></span> Loading responses from Google Forms…</div>
+          </div>
+        </section>
+        <aside class="db-detail db-group" id="dbDetail" aria-live="polite">
+          <div class="db-empty-detail">Select a response to see all its answers.</div>
+        </aside>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Status bar -->
+  <footer class="db-status">
+    <span class="db-status-light" id="dbLight"></span>
+    <span id="dbUpdated">Loading…</span>
+    <span class="db-status-right">allstarcamanava.org · Members Area</span>
+  </footer>
 
 </div>
 
@@ -337,9 +384,9 @@ const DASHBOARD_HTML = `
       return '<option value="' + esc(o[0]) + '"' + (state.filter === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
     }).join('');
     var links = [];
-    if (f && f.editUrl) links.push('<a href="' + esc(f.editUrl.replace(/\\/edit.*$/, '/edit#responses')) + '" target="_blank" rel="noopener">Open in Google Forms ↗</a>');
-    if (f && f.sheetUrl) links.push('<a href="' + esc(f.sheetUrl) + '" target="_blank" rel="noopener">Open spreadsheet ↗</a>');
-    if (f && f.custom) links.push('<button type="button" class="db-linkbtn" id="dbRemove">Remove this tab</button>');
+    if (f && f.editUrl) links.push('<a class="db-tool" href="' + esc(f.editUrl.replace(/\\/edit.*$/, '/edit#responses')) + '" target="_blank" rel="noopener">▤ <span>Google Forms</span></a>');
+    if (f && f.sheetUrl) links.push('<a class="db-tool" href="' + esc(f.sheetUrl) + '" target="_blank" rel="noopener">▦ <span>Spreadsheet</span></a>');
+    if (f && f.custom) links.push('<button type="button" class="db-tool db-tool-danger" id="dbRemove">✕ <span>Remove tab</span></button>');
     $('dbLinks').innerHTML = links.join('');
   }
 
@@ -348,16 +395,17 @@ const DASHBOARD_HTML = `
     if (!f) return;
     if (f.error) { $('dbList').innerHTML = '<div class="db-none">This form can\\'t be read right now. Check that it still exists and that the club account can edit it.</div>'; return; }
     var list = visible();
-    if (!f.responses.length) { $('dbList').innerHTML = '<div class="db-none">No responses yet.</div>'; return; }
-    if (!list.length) { $('dbList').innerHTML = '<div class="db-none">No responses match your search.</div>'; return; }
+    if (!f.responses.length) { $('dbList').innerHTML = '<div class="db-none">No responses yet.</div>'; $('dbShown').textContent = '(0)'; return; }
+    if (!list.length) { $('dbList').innerHTML = '<div class="db-none">No responses match your search.</div>'; $('dbShown').textContent = '(0 of ' + f.responses.length + ')'; return; }
     $('dbList').innerHTML = list.map(function (r) {
       var tag = v.tag(r), hasProof = v.proof && driveId(v.proof(r));
       return '<button type="button" class="db-row' + (state.selected === r.id ? ' is-selected' : '') + '" data-id="' + esc(r.id) + '">' +
-        '<span class="db-row-main"><span class="db-row-title">' + esc(v.title(r)) + (daysAgo(r.time) <= 3 ? ' <span class="db-new">New</span>' : '') + '</span>' +
-        '<span class="db-row-sub">' + esc(v.sub(r)) + '</span></span>' +
-        '<span class="db-row-side">' + (tag ? '<span class="db-tag">' + esc(tag) + '</span>' : '') + (hasProof ? '<span class="db-tag db-tag-proof">Proof ✓</span>' : '') +
-        '<span class="db-row-date">' + esc(fmtDate(r.time)) + '</span></span></button>';
+        '<span class="db-row-title">' + esc(v.title(r)) + (daysAgo(r.time) <= 3 ? ' <span class="db-new">New</span>' : '') + '</span>' +
+        '<span class="db-row-sub">' + esc(v.sub(r) || '—') + '</span>' +
+        '<span class="db-row-side">' + (tag ? '<span class="db-tag">' + esc(tag) + '</span>' : '') + (hasProof ? '<span class="db-tag db-tag-proof">Proof ✓</span>' : '') + '</span>' +
+        '<span class="db-row-date">' + esc(fmtDate(r.time)) + '</span></button>';
     }).join('');
+    $('dbShown').textContent = '(' + list.length + (list.length === f.responses.length ? '' : ' of ' + f.responses.length) + ')';
   }
 
   function renderDetail() {
@@ -391,7 +439,9 @@ const DASHBOARD_HTML = `
       var f = state.forms[k], on = k === state.tab;
       return '<button type="button" role="tab" class="db-tab' + (on ? ' is-active' : '') + '" data-tab="' + esc(k) + '" aria-selected="' + on + '">' +
         esc(NAMES[k] || f.label || f.title || 'Form') + ' <span class="db-count">' + (f.error ? '!' : f.responses.length) + '</span></button>';
-    }).join('') + '<button type="button" class="db-tab db-tab-add" id="dbAddOpen">+ Add a form</button>';
+    }).join('');
+    var f = state.forms[state.tab];
+    $('dbTitleForm').textContent = f ? '— ' + (NAMES[state.tab] || f.label || f.title || 'Form') : '';
   }
   function renderAll() {
     renderTabs(); renderStats(); renderFilter(); renderList(); renderDetail();
@@ -399,18 +449,22 @@ const DASHBOARD_HTML = `
 
   function load() {
     $('dbList').innerHTML = '<div class="db-loading"><span class="db-spin"></span> Loading responses from Google Forms…</div>';
+    $('dbUpdated').textContent = 'Loading…'; $('dbLight').className = 'db-status-light';
     fetch('/members/dashboard?data=1', { credentials: 'same-origin', cache: 'no-store' })
       .then(function (res) { return res.text().then(function (t) { try { return JSON.parse(t); } catch (e) { throw new Error('The website answered with a page instead of data (status ' + res.status + ')'); } }); })
       .then(function (out) {
         if (!out.ok) throw new Error(out.error || 'error');
         state.forms = {}; state.order = [];
         out.forms.forEach(function (f) { state.forms[f.key] = f; state.order.push(f.key); });
-        $('dbUpdated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + '.';
+        $('dbUpdated').textContent = 'Ready · responses updated ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        $('dbLight').className = 'db-status-light is-ok';
         renderAll();
       })
       .catch(function (err) {
         var msg = /^notConfigured/.test(String(err && err.message)) ? 'The dashboard isn\\'t connected to the club\\'s Google account yet.' : 'The responses couldn\\'t be loaded right now. Please try Refresh in a moment.';
         $('dbList').innerHTML = '<div class="db-none">' + esc(msg) + ' <span class="db-small">(' + esc(err && err.message) + ')</span></div>';
+        $('dbUpdated').textContent = 'Couldn\\'t load the responses';
+        $('dbLight').className = 'db-status-light is-bad';
       });
   }
 
@@ -449,7 +503,6 @@ const DASHBOARD_HTML = `
   });
 
   $('dbTabs').addEventListener('click', function (e) {
-    if (e.target.closest('#dbAddOpen')) { openAdd(true); return; }
     var b = e.target.closest('.db-tab'); if (!b) return;
     state.tab = b.getAttribute('data-tab'); state.filter = ''; state.selected = null;
     document.querySelectorAll('.db-tab').forEach(function (t) { var on = t === b; t.classList.toggle('is-active', on); t.setAttribute('aria-selected', on); });
@@ -462,6 +515,9 @@ const DASHBOARD_HTML = `
   $('dbSearch').addEventListener('input', function () { state.q = this.value.trim(); renderList(); });
   $('dbFilter').addEventListener('change', function () { state.filter = this.value; renderList(); });
   $('dbRefresh').addEventListener('click', load);
+  $('dbRefresh2').addEventListener('click', load);
+  $('dbAddOpen').addEventListener('click', function () { openAdd($('dbAdd').hidden); });
+  $('dbClear').addEventListener('click', function () { state.q = ''; state.filter = ''; $('dbSearch').value = ''; renderFilter(); renderList(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && state.selected) { state.selected = null; renderList(); renderDetail(); } });
   load();
 })();
@@ -469,84 +525,156 @@ const DASHBOARD_HTML = `
 `;
 
 const DASHBOARD_CSS = `
-  body { background: #f3f9f9; }
-  .db { max-width: 1240px; margin: 0 auto; padding: 28px 22px 60px; font-family: "Work Sans", system-ui, sans-serif; color: #0b2b2e; }
-  .db-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
-  .db-eyebrow { margin: 0 0 4px; font-size: .74rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #037a7a; }
-  .db h1 { font-family: "Fraunces", Georgia, serif; font-size: clamp(1.7rem, 3vw, 2.3rem); margin: 0; }
-  .db-sub { margin: 6px 0 0; color: #4c6c6e; }
-  .db-top-actions { display: flex; gap: 10px; }
-  .db-btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 999px; border: 0; background: linear-gradient(180deg, #11bfbf, #049393); color: #fff; font: 600 .92rem "Work Sans", sans-serif; text-decoration: none; cursor: pointer; box-shadow: 0 6px 14px -8px rgba(0,100,100,.6); }
-  .db-btn-ghost { background: #fff; color: #037373; border: 1px solid #cfeaea; box-shadow: none; }
-  .db-btn-ghost:hover { background: #eaf6f6; }
-  .db-tabs { display: flex; gap: 8px; border-bottom: 1px solid #d6ecec; margin-bottom: 18px; overflow-x: auto; }
-  .db-tab { border: 0; background: none; padding: 12px 6px; margin-right: 18px; font: 600 1rem "Work Sans", sans-serif; color: #4c6c6e; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; }
-  .db-tab.is-active { color: #037373; border-bottom-color: #049393; }
-  .db-tab-add { color: #037373; margin-left: auto; margin-right: 0; }
-  .db-add { background: #fff; border: 1px solid #d6ecec; border-radius: 16px; padding: 18px 20px; margin-bottom: 18px; max-width: 720px; }
-  .db-add h2 { font-family: "Fraunces", Georgia, serif; margin: 0 0 6px; font-size: 1.25rem; }
-  .db-add p { margin: 0 0 12px; color: #4c6c6e; font-size: .92rem; }
-  .db-add label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 12px; }
-  .db-add input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; font: 16px "Work Sans", sans-serif; padding: 9px 12px; border: 1.5px solid #cfeaea; border-radius: 10px; }
-  .db-add-msg { color: #c0392b !important; font-weight: 600; min-height: 1em; }
-  .db-add-actions { display: flex; gap: 10px; justify-content: flex-end; }
-  .db-linkbtn { border: 0; background: none; padding: 0; font: 600 .9rem "Work Sans", sans-serif; color: #b03a2e; text-decoration: underline; cursor: pointer; }
-  .db-count { display: inline-block; min-width: 26px; padding: 1px 8px; margin-left: 6px; border-radius: 999px; background: #e3f3f3; color: #037373; font-size: .82rem; }
-  .db-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
-  .db-stat { background: #fff; border: 1px solid #d6ecec; border-radius: 16px; padding: 16px 18px; box-shadow: 0 10px 24px -22px rgba(0,80,80,.6); }
-  .db-stat-num { display: block; font-family: "Fraunces", Georgia, serif; font-size: 1.7rem; font-weight: 700; color: #037373; line-height: 1.1; }
-  .db-stat-label { display: block; margin-top: 4px; font-size: .86rem; color: #4c6c6e; }
-  .db-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
-  .db-tools input, .db-tools select { font: 16px "Work Sans", sans-serif; padding: 9px 12px; border: 1.5px solid #cfeaea; border-radius: 10px; background: #fff; color: #0b2b2e; }
-  .db-tools input { flex: 1 1 260px; }
-  .db-links { display: flex; gap: 14px; margin-left: auto; font-size: .9rem; }
-  .db-links a, .db-small { color: #037373; font-weight: 600; }
-  .db-small { font-size: .82rem; font-weight: 500; }
-  .db-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 16px; align-items: start; }
-  .db-list { background: #fff; border: 1px solid #d6ecec; border-radius: 16px; overflow: hidden; }
-  .db-row { display: flex; width: 100%; gap: 12px; justify-content: space-between; align-items: center; text-align: left; padding: 14px 16px; border: 0; border-bottom: 1px solid #e8f3f3; background: #fff; cursor: pointer; font: inherit; color: inherit; }
-  .db-row:hover { background: #f4fbfb; }
-  .db-row.is-selected { background: #e6f6f6; box-shadow: inset 4px 0 0 #049393; }
-  .db-row-main { min-width: 0; }
-  .db-row-title { display: block; font-weight: 700; }
-  .db-row-sub { display: block; font-size: .86rem; color: #4c6c6e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .db-row-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
-  .db-row-date { font-size: .8rem; color: #6a8a8c; }
-  .db-tag { font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #fff4dc; color: #8a5a00; }
-  .db-tag-proof { background: #e3f6ea; color: #1f7a45; }
-  .db-new { font-size: .68rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #049393; color: #fff; vertical-align: 2px; }
-  .db-detail { position: sticky; top: 16px; background: #fff; border: 1px solid #d6ecec; border-radius: 16px; padding: 20px 22px; max-height: calc(100vh - 32px); overflow: auto; }
-  .db-empty-detail, .db-none, .db-loading { color: #4c6c6e; padding: 26px 18px; text-align: center; }
-  .db-detail-head { position: relative; padding-right: 40px; margin-bottom: 8px; }
-  .db-detail-head h2 { font-family: "Fraunces", Georgia, serif; margin: 0; font-size: 1.45rem; }
-  .db-close { position: absolute; top: -6px; right: -8px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: #eaf6f6; color: #037373; font-size: 1.5rem; cursor: pointer; }
-  .db-qas { margin: 0; }
-  .db-qa { padding: 10px 0; border-bottom: 1px solid #eef6f6; }
-  .db-qa dt { font-size: .78rem; font-weight: 700; letter-spacing: .03em; color: #4c6c6e; margin-bottom: 2px; }
-  .db-qa dd { margin: 0; word-break: break-word; }
-  .db-qa dd a { color: #037373; }
-  .db-proof { display: block; margin: 6px 0 6px; border: 1px solid #d6ecec; border-radius: 12px; overflow: hidden; background: #f6fbfb; text-decoration: none; }
+  /* A classic business-application look (menu bar, toolbar, group boxes,
+     grid, status bar) in the club's own teal, gold and type. */
+  :root { --teal: #049393; --teal-d: #037373; --teal-dd: #024f53; --gold: #e8a93b; --ink: #0b2b2e; --muted: #4c6c6e; --line: #b9d6d6; --panel: #eef6f6; --head: #dcecec; }
+  html, body { margin: 0; }
+  body { background: linear-gradient(180deg, #dbeaea, #c9dede); min-height: 100vh; font-family: "Work Sans", system-ui, sans-serif; color: var(--ink); font-size: 15px; }
+  .db { max-width: 1320px; margin: 14px auto; background: #f7fbfb; border: 1px solid #9fc4c4; border-radius: 10px 10px 4px 4px; overflow: hidden; box-shadow: 0 18px 40px -24px rgba(2,60,60,.55); }
+
+  .db-menubar { display: flex; align-items: center; gap: 22px; padding: 6px 14px; background: linear-gradient(180deg, #ffffff, #e7f2f2); border-bottom: 1px solid var(--line); font-size: .85rem; }
+  .db-brand { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--teal-dd); }
+  .db-brand img { border-radius: 50%; }
+  .db-menu { display: flex; gap: 16px; }
+  .db-menu a { color: var(--ink); text-decoration: none; }
+  .db-menu a:hover { color: var(--teal-d); text-decoration: underline; }
+  .db-user { margin-left: auto; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40%; }
+
+  .db-toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 10px; background: linear-gradient(180deg, #f4fafa, #dcecec); border-bottom: 1px solid #a9cccc; }
+  .db-tool { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border: 1px solid transparent; border-radius: 4px; background: none; color: var(--teal-dd); font: 600 .85rem "Work Sans", sans-serif; text-decoration: none; cursor: pointer; white-space: nowrap; }
+  .db-tool:hover { background: #fff; border-color: #a9cccc; }
+  .db-tool-ok { width: 30px; padding: 0; justify-content: center; color: #fff; background: radial-gradient(circle at 35% 30%, #4cd6a0, #1f9a6a); border-radius: 50%; border-color: #17845a; }
+  .db-tool-ok:hover { background: radial-gradient(circle at 35% 30%, #5ee0ac, #1f9a6a); border-color: #17845a; }
+  .db-tool-danger { color: #a33a2e; }
+  .db-command input { width: 300px; max-width: 46vw; height: 28px; box-sizing: border-box; padding: 0 10px; border: 1px solid #8fb8b8; border-radius: 3px; background: #fff; font: 15px "Work Sans", sans-serif; box-shadow: inset 0 1px 2px rgba(0,0,0,.08); }
+  .db-command input:focus { outline: 2px solid var(--gold); outline-offset: 0; }
+  .db-sep { width: 1px; height: 22px; background: #a9cccc; margin: 0 4px; }
+  .db-links { display: inline-flex; gap: 2px; flex-wrap: wrap; }
+
+  .db-titlebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; background: linear-gradient(180deg, #e9f4f4, #d3e7e7); border-bottom: 1px solid var(--line); }
+  .db-titlebar h1 { margin: 0; font-family: "Fraunces", Georgia, serif; font-style: italic; font-size: 1.35rem; color: var(--teal-dd); }
+  .db-titlebar h1 span { font-style: normal; font-family: "Work Sans", sans-serif; font-size: .95rem; font-weight: 600; color: var(--muted); }
+  .db-titlebar-note { font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #8a5a00; background: #fff4dc; border: 1px solid #f0d69a; padding: 3px 8px; border-radius: 3px; }
+
+  .db-frame { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: 70vh; }
+  .db-nav { background: linear-gradient(180deg, var(--teal-dd) 0%, var(--teal-dd) 40%, #013d40 100%); color: #e8f7f7; padding: 10px 0; }
+  .db-nav-head { margin: 4px 14px 8px; font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #9fdede; }
+  .db-tabs { display: flex; flex-direction: column; }
+  .db-tab { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0; border-left: 4px solid transparent; background: none; padding: 9px 12px 9px 10px; color: #e8f7f7; font: 600 .9rem "Work Sans", sans-serif; cursor: pointer; }
+  .db-tab:hover { background: rgba(255,255,255,.08); }
+  .db-tab.is-active { background: linear-gradient(90deg, rgba(255,255,255,.22), rgba(255,255,255,.08)); border-left-color: var(--gold); color: #fff; }
+  .db-count { min-width: 22px; padding: 1px 7px; border-radius: 3px; background: rgba(255,255,255,.16); color: #fff; font-size: .78rem; text-align: center; }
+
+  .db-work { padding: 14px; background: #f7fbfb; min-width: 0; }
+  .db-group { background: #fff; border: 1px solid var(--line); border-radius: 4px; margin-bottom: 12px; }
+  .db-group-head { margin: 0; padding: 6px 12px; font: 700 .85rem "Work Sans", sans-serif; color: var(--teal-dd); background: linear-gradient(180deg, #eef7f7, var(--head)); border-bottom: 1px solid var(--line); border-radius: 4px 4px 0 0; }
+  .db-group-head span { color: var(--muted); font-weight: 600; }
+  .db-group-body { padding: 12px; }
+
+  .db-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .db-stat { border: 1px solid #d3e7e7; border-radius: 3px; padding: 10px 12px; background: linear-gradient(180deg, #ffffff, #f2f9f9); border-left: 4px solid var(--teal); }
+  .db-stat-num { display: block; font-family: "Fraunces", Georgia, serif; font-size: 1.45rem; font-weight: 700; color: var(--teal-d); line-height: 1.1; }
+  .db-stat-label { display: block; margin-top: 3px; font-size: .8rem; color: var(--muted); }
+
+  .db-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .db-field { display: inline-flex; align-items: center; gap: 10px; font-size: .85rem; font-weight: 600; color: var(--muted); }
+  .db-field select { min-width: 240px; height: 30px; border: 1px solid #8fb8b8; border-radius: 3px; background: #fff; font: 15px "Work Sans", sans-serif; padding: 0 8px; color: var(--ink); }
+  .db-field select[hidden] { display: none; }
+  .db-field:has(select[hidden]) { display: none; }
+
+  .db-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; border-radius: 4px; border: 1px solid #c98f22; background: linear-gradient(180deg, #ffe7a8, #f2c25c); color: #3b2a00; font: 600 .88rem "Work Sans", sans-serif; text-decoration: none; cursor: pointer; }
+  .db-btn:hover { background: linear-gradient(180deg, #fff0c6, #f5cb6d); }
+  .db-btn-ghost { background: linear-gradient(180deg, #ffffff, #e9f3f3); border-color: #9fc4c4; color: var(--teal-dd); }
+  .db-btn-ghost:hover { background: #fff; }
+  .db-btn-sm { padding: 5px 12px; }
+  .db-small { font-size: .8rem; color: var(--muted); font-weight: 500; }
+
+  .db-body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+  .db-results { margin-bottom: 0; overflow: hidden; }
+  .db-grid-head, .db-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.25fr) minmax(0, 1.15fr) 104px; gap: 10px; align-items: center; }
+  .db-grid-head { padding: 6px 12px; background: #f1f7f7; border-bottom: 1px solid var(--line); font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .db-list { max-height: 62vh; overflow: auto; }
+  .db-row { width: 100%; text-align: left; padding: 8px 12px; border: 0; border-bottom: 1px solid #e3efef; background: #fff; cursor: pointer; font: inherit; color: inherit; }
+  .db-row:nth-child(even) { background: #f7fbfb; }
+  .db-row:hover { background: #fff8e6; }
+  .db-row.is-selected { background: #fdeec4; box-shadow: inset 3px 0 0 var(--gold); }
+  .db-row-title { font-weight: 700; overflow-wrap: anywhere; }
+  .db-row-sub { font-size: .85rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .db-row-side { display: flex; gap: 4px; flex-wrap: wrap; min-width: 0; }
+  .db-row-date { font-size: .8rem; color: #5f7f81; text-align: right; }
+  .db-tag { font-size: .7rem; font-weight: 700; padding: 1px 6px; border-radius: 3px; background: #fff4dc; color: #8a5a00; border: 1px solid #f0d69a; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box; }
+  .db-tag-proof { background: #e3f6ea; color: #1f7a45; border-color: #b6e2c6; }
+  .db-new { font-size: .64rem; font-weight: 700; padding: 1px 5px; border-radius: 3px; background: var(--teal); color: #fff; vertical-align: 1px; }
+
+  .db-detail { position: sticky; top: 10px; margin-bottom: 0; padding: 0 0 8px; max-height: calc(100vh - 40px); overflow: auto; }
+  .db-empty-detail, .db-none, .db-loading { color: var(--muted); padding: 24px 16px; text-align: center; font-size: .92rem; }
+  .db-detail-head { position: sticky; top: 0; z-index: 1; padding: 8px 48px 8px 14px; background: linear-gradient(180deg, #eef7f7, var(--head)); border-bottom: 1px solid var(--line); }
+  .db-detail-head .db-eyebrow { margin: 0; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--teal-d); }
+  .db-detail-head h2 { font-family: "Fraunces", Georgia, serif; margin: 2px 0 0; font-size: 1.2rem; }
+  .db-close { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 4px; border: 1px solid #9fc4c4; background: #fff; color: var(--teal-dd); font-size: 1.2rem; cursor: pointer; }
+  .db-qas { margin: 0; padding: 0 14px; display: grid; grid-template-columns: minmax(120px, 38%) minmax(0, 1fr); }
+  .db-qa { display: contents; }
+  .db-qa dt, .db-qa dd { padding: 7px 0; border-bottom: 1px solid #edf5f5; }
+  .db-qa dt { font-size: .8rem; font-weight: 600; color: var(--muted); padding-right: 12px; }
+  .db-qa dd { margin: 0; word-break: break-word; font-size: .92rem; }
+  .db-qa dd a { color: var(--teal-d); }
+  .db-qa-proof dt, .db-qa-proof dd { grid-column: 1 / -1; }
+  .db-qa-proof dd { padding-top: 0; }
+  .db-proof { display: block; margin: 4px 0 6px; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: #f6fbfb; text-decoration: none; }
   .db-proof img { display: block; width: 100%; max-height: 520px; object-fit: contain; background: #fff; }
-  .db-proof span { display: block; padding: 8px 12px; font-size: .85rem; font-weight: 600; color: #037373; }
+  .db-proof span { display: block; padding: 6px 10px; font-size: .82rem; font-weight: 600; color: var(--teal-d); border-top: 1px solid var(--line); }
   .db-proof.is-file img { display: none; }
-  .db-spin { display: inline-block; width: 16px; height: 16px; border: 2px solid #bfe3e3; border-top-color: #049393; border-radius: 50%; animation: dbspin .8s linear infinite; vertical-align: -3px; margin-right: 6px; }
+
+  .db-add .db-group-body p { margin: 0 0 10px; color: var(--muted); font-size: .88rem; }
+  .db-add label { display: block; font-weight: 600; font-size: .85rem; margin-bottom: 10px; }
+  .db-add input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; font: 16px "Work Sans", sans-serif; height: 32px; padding: 0 10px; border: 1px solid #8fb8b8; border-radius: 3px; }
+  .db-add-msg { color: #b03a2e !important; font-weight: 600; min-height: 1em; }
+  .db-add-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+  .db-status { display: flex; align-items: center; gap: 8px; padding: 5px 12px; background: linear-gradient(180deg, #e3efef, #cfe3e3); border-top: 1px solid #a9cccc; font-size: .8rem; color: var(--muted); }
+  .db-status-light { width: 10px; height: 10px; border-radius: 50%; background: #c9d6d6; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+  .db-status-light.is-ok { background: #2fbf7a; }
+  .db-status-light.is-bad { background: #d9534f; }
+  .db-status-right { margin-left: auto; }
+
+  .db-spin { display: inline-block; width: 14px; height: 14px; border: 2px solid #bfe3e3; border-top-color: var(--teal); border-radius: 50%; animation: dbspin .8s linear infinite; vertical-align: -2px; margin-right: 6px; }
   @keyframes dbspin { to { transform: rotate(360deg); } }
-  .db-msg { max-width: 560px; margin: 80px auto; padding: 0 22px; font-family: "Work Sans", sans-serif; color: #0b2b2e; }
-  .db-msg h1 { font-family: "Fraunces", Georgia, serif; }
-  .db-msg a { color: #037373; font-weight: 600; }
-  .db-msg .db-btn { color: #fff; }
-  @media (max-width: 900px) {
-    .db-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .db-body { grid-template-columns: 1fr; }
+
+  .db-msg { max-width: 560px; margin: 80px auto; padding: 24px 26px; background: #fff; border: 1px solid #9fc4c4; border-radius: 6px; font-family: "Work Sans", sans-serif; color: var(--ink); }
+  .db-msg h1 { font-family: "Fraunces", Georgia, serif; margin-top: 0; }
+  .db-msg a { color: var(--teal-d); font-weight: 600; }
+
+  @media (max-width: 1000px) {
+    .db { margin: 0; border-radius: 0; border-left: 0; border-right: 0; }
+    .db-frame { grid-template-columns: minmax(0, 1fr); }
+    .db-nav { min-width: 0; }
+    .db-nav { padding: 6px 8px; }
+    .db-nav-head { display: none; }
+    .db-tabs { flex-direction: row; overflow-x: auto; gap: 4px; }
+    .db-tab { width: auto; white-space: nowrap; border-left: 0; border-bottom: 3px solid transparent; border-radius: 4px 4px 0 0; }
+    .db-tab.is-active { border-bottom-color: var(--gold); }
+    .db-body { grid-template-columns: minmax(0, 1fr); }
     .db-detail { display: none; position: fixed; inset: 0; z-index: 50; border-radius: 0; max-height: none; top: 0; }
     .db-detail.is-open { display: block; }
-    .db-links { margin-left: 0; }
+    .db-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  @media (max-width: 520px) {
-    .db { padding: 18px 14px 48px; }
-    .db-stat { padding: 12px 14px; }
-    .db-stat-num { font-size: 1.35rem; }
-    .db-row-side .db-tag { display: none; }
+  @media (max-width: 640px) {
+    .db-menu, .db-titlebar-note, .db-status-right { display: none; }
+    .db-titlebar h1 span { display: block; margin-top: 2px; }
+    .db-user { max-width: 70%; }
+    .db-tool span { display: none; }
+    .db-command { flex: 1 1 160px; }
+    .db-command input { width: 100%; max-width: none; }
+    .db-work { padding: 10px; }
+    .db-grid-head { display: none; }
+    .db-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "t d" "s s" "x x"; row-gap: 2px; }
+    .db-row-title { grid-area: t; } .db-row-date { grid-area: d; } .db-row-sub { grid-area: s; } .db-row-side { grid-area: x; }
+    .db-row-side:empty { display: none; }
+    .db-field select { min-width: 0; width: 100%; }
+    .db-field { flex: 1; }
+    .db-qas { grid-template-columns: 1fr; }
+    .db-qa dt { border-bottom: 0; padding-bottom: 0; }
+    .db-qa dd { padding-top: 2px; }
   }
 `;
 
