@@ -219,7 +219,8 @@ export async function onRequest(context) {
      (name and email only)
 
      Create the member session and go to the
-     Members Area. Member folders are read on the
+     Responses dashboard (officers) or the
+     Members Drive. Member folders are read on the
      club's behalf, so no Drive access is asked for.
      (A sign-in begun with the old two-step flow
      is treated the same way.)
@@ -234,9 +235,25 @@ export async function onRequest(context) {
 
     const headers = new Headers();
 
+    /*
+     * Go straight to the new Members Area screens:
+     * officers (DASHBOARD_EMAILS) to the Responses
+     * dashboard, other members to the Members Drive.
+     */
+    const officers = String(env.DASHBOARD_EMAILS || "")
+      .split(",")
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean);
+
+    const isOfficer = officers.includes(
+      String(googleEmail).trim().toLowerCase()
+    );
+
     headers.set(
       "Location",
-      "/members/"
+      isOfficer
+        ? "/members/dashboard"
+        : "/members/google/drive"
     );
 
     headers.append(

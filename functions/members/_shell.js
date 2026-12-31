@@ -13,14 +13,6 @@
  * ========================================
  */
 
-const NAV = [
-  { key: "home", href: "/members/", icon: "⌂", label: "Home" },
-  { key: "drive", href: "/members/google/drive", icon: "🗂", label: "Members Drive" },
-  { key: "dashboard", href: "/members/dashboard", icon: "▤", label: "Responses dashboard" },
-  { key: "site", href: "/", icon: "🌐", label: "Club website" },
-  { key: "logout", href: "/members/logout", icon: "⎋", label: "Log out" },
-];
-
 const MARKER = "<!--MEMBERS_APP-->";
 
 const STYLES = `<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,12 +20,71 @@ const STYLES = `<link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600;1,9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/members-app.css">`;
 
-/* The navigation pane's area links. */
-export function navLinks(active) {
-  return NAV.map(
-    (item) =>
-      `<a class="db-navlink${item.key === active ? " is-active" : ""}${item.key === "logout" ? " is-logout" : ""}" href="${item.href}"${item.key === active ? ' aria-current="page"' : ""}><span class="ico" aria-hidden="true">${item.icon}</span>${item.label}</a>`
-  ).join("");
+/*
+ * The navigation pane, organized like Google Drive:
+ *
+ *   Home
+ *   ▸ Members Drive         (opens into the member's folders,
+ *                             which open into their subfolders)
+ *   ▸ Responses dashboard   (officers; opens into the forms)
+ *   ───────────────
+ *   Club website · Log out
+ *
+ * active:  "home", "drive" or "dashboard"
+ * officer: show the Responses dashboard
+ * roots:   the member's folders [{id, name}] (Members Drive pages);
+ *          left out, they load when Members Drive is opened
+ * current: the folder being shown; parent: its parent folder
+ * open:    folder ids to show open
+ * tabs:    the dashboard's form tabs (Responses dashboard page)
+ * Opening and closing is done by /assets/js/members-tree.js.
+ */
+export function navPane({
+  active = "",
+  officer = false,
+  roots = null,
+  current = "",
+  parent = "",
+  open = [],
+  tabs = "",
+}) {
+  const node = (f) =>
+    `<li class="ma-node" data-id="${escapeHtml(f.id)}"><div class="ma-node-row${String(f.id) === String(current) ? " is-current" : ""}"><button type="button" class="ma-caret" aria-expanded="false" aria-label="Show subfolders"></button><a href="/members/google/drive?folder=${encodeURIComponent(f.id)}" title="${escapeHtml(f.name)}"><span class="ma-fold" aria-hidden="true">📁</span><span class="ma-name">${escapeHtml(f.name)}</span></a></div><ul class="ma-children" hidden></ul></li>`;
+
+  const tree = `<ul class="ma-tree" id="maTree" data-current="${escapeHtml(current)}" data-parent="${escapeHtml(parent)}" data-open="${escapeHtml(open.filter(Boolean).join(","))}"${roots ? "" : ' data-lazy="1"'}>${roots ? roots.map(node).join("") : ""}</ul>`;
+
+  const driveSect = `<div class="ma-sect${active === "drive" ? " is-open is-active" : ""}" data-sect="drive">
+        <div class="ma-sect-row${active === "drive" ? (current ? " is-here" : " is-current") : ""}">
+          <button type="button" class="ma-caret" aria-expanded="${active === "drive"}" aria-label="Show folders"></button>
+          <a href="/members/google/drive"${active === "drive" ? ' aria-current="page"' : ""}><span class="ico" aria-hidden="true">🗂</span>Members Drive</a>
+        </div>
+        ${tree}
+      </div>`;
+
+  const dashSect = officer
+    ? `<div class="ma-sect${active === "dashboard" ? " is-open is-active" : ""}${tabs ? "" : " is-plain"}" data-sect="dashboard">
+        <div class="ma-sect-row${active === "dashboard" ? (tabs ? " is-here" : " is-current") : ""}">
+          ${tabs ? `<button type="button" class="ma-caret" aria-expanded="${active === "dashboard"}" aria-label="Show forms"></button>` : '<span class="ma-caret-space"></span>'}
+          <a href="/members/dashboard"${active === "dashboard" ? ' aria-current="page"' : ""}><span class="ico" aria-hidden="true">▤</span>Responses dashboard</a>
+        </div>
+        ${tabs}
+      </div>`
+    : "";
+
+  return `<p class="db-nav-head">Members Area</p>
+      <div class="ma-sect is-plain" data-sect="home">
+        <div class="ma-sect-row${active === "home" ? " is-current" : ""}">
+          <span class="ma-caret-space"></span>
+          <a href="/members/"><span class="ico" aria-hidden="true">⌂</span>Home</a>
+        </div>
+      </div>
+      ${driveSect}
+      ${dashSect}
+      <div class="ma-nav-foot">
+        <a class="db-navlink ma-site" href="/"><span class="ico" aria-hidden="true">🌐</span>Club website</a>
+        <a class="db-navlink is-logout" href="/members/logout"><span class="ico" aria-hidden="true">⎋</span>Log out</a>
+      </div>
+      <script src="/assets/js/members-tree.js" defer></script>`;
 }
 
 /* The full screen, from menu bar to status bar. */
@@ -43,10 +94,11 @@ export function appFrame({
   active = "",
   email = "",
   toolbar = "",
-  navExtra = "",
+  nav = "",
   content = "",
   status = "Ready",
   ok = true,
+  officer = false,
 }) {
   return `<div class="db">
 
@@ -72,9 +124,7 @@ export function appFrame({
 
   <div class="db-frame">
     <aside class="db-nav" aria-label="Members Area">
-      <p class="db-nav-head">Members Area</p>
-      <nav class="db-navlinks">${navLinks(active)}</nav>
-      ${navExtra}
+      ${nav || navPane({ active, officer })}
     </aside>
     <main class="db-work">
       ${content}

@@ -1,4 +1,4 @@
-import { appFrame, sitePage } from "../_shell.js";
+import { appFrame, navPane, sitePage } from "../_shell.js";
 
 /*
  * Pages are drawn by htmlResponse() as a plain description,
@@ -8,7 +8,13 @@ export async function onRequest(context) {
   const result = await handleDrive(context);
 
   if (result && result.membersPage) {
-    const { title, content, status, email } = result.membersPage;
+    const { title, content, status, email, tree } = result.membersPage;
+
+    const officer = String(context.env.DASHBOARD_EMAILS || "")
+      .split(",")
+      .map((e) => e.trim().toLowerCase())
+      .includes(String(email || "").trim().toLowerCase()) && !!email;
+
     return sitePage(context.env, context.request, {
       title,
       status,
@@ -19,6 +25,14 @@ export async function onRequest(context) {
         status: status >= 400 ? "Something needs attention" : "Ready",
         ok: status < 400,
         content,
+        nav: navPane({
+          active: "drive",
+          officer,
+          roots: tree ? tree.roots : null,
+          current: tree ? tree.current : "",
+          parent: tree ? tree.parent || "" : "",
+          open: tree ? tree.open : [],
+        }),
       }),
     });
   }
@@ -313,6 +327,75 @@ async function handleDrive(context) {
   const requestedFolderId =
     url.searchParams.get("folder");
 
+  /* The member's folders, for the navigation pane. */
+  const treeRoots =
+    assignedFolders.map((item) => ({
+      id: String(item.configured.id),
+      name: item.configured.name || item.folder.name || "Folder",
+    }));
+
+  /*
+   * ========================================
+   * Folder Tree (navigation pane)
+   *
+   *   ?tree=roots     the member's folders
+   *   ?tree=FOLDERID  the subfolders of a folder
+   *                   (inside the member's folders)
+   * ========================================
+   */
+
+  const treeFolderId =
+    url.searchParams.get("tree");
+
+  if (treeFolderId) {
+    const treeHeaders = {
+      "Content-Type": "application/json; charset=UTF-8",
+      "Cache-Control": "private, no-store",
+      "X-Robots-Tag": "noindex, nofollow",
+    };
+
+    if (treeFolderId === "roots") {
+      return new Response(
+        JSON.stringify({ ok: true, folders: treeRoots }),
+        { headers: treeHeaders }
+      );
+    }
+
+    const treeResult =
+      await clubDrive(env, {
+        action: "folder",
+        roots: assignedRootFolderIds.map(String),
+        folder: treeFolderId,
+      });
+
+    if (!treeResult.ok) {
+      return new Response(
+        JSON.stringify({ ok: false, error: treeResult.error || "error" }),
+        { headers: treeHeaders }
+      );
+    }
+
+    const subfolders =
+      (Array.isArray(treeResult.items) ? treeResult.items : [])
+        .filter(
+          (item) =>
+            item &&
+            item.mimeType === "application/vnd.google-apps.folder"
+        )
+        .map((item) => ({
+          id: String(item.id),
+          name: String(item.name || "Folder"),
+        }))
+        .sort((a, b) =>
+          a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
+        );
+
+    return new Response(
+      JSON.stringify({ ok: true, folders: subfolders }),
+      { headers: treeHeaders }
+    );
+  }
+
   /*
    * ========================================
    * Members Drive Landing Page
@@ -391,7 +474,8 @@ async function handleDrive(context) {
         </div>
       `,
       200,
-      session.google_email
+      session.google_email,
+      { roots: treeRoots, current: "", open: [] }
     );
   }
 
@@ -620,7 +704,17 @@ async function handleDrive(context) {
       </div>
     `,
     200,
-    session.google_email
+    session.google_email,
+    {
+      roots: treeRoots,
+      current: String(folder.id || requestedFolderId),
+      parent: parentFolder && parentFolder.id ? String(parentFolder.id) : "",
+      open: [
+        folderResult.root,
+        parentFolder && parentFolder.id,
+        folder.id || requestedFolderId,
+      ].filter(Boolean).map(String),
+    }
   );
 }
 
@@ -1140,7 +1234,8 @@ function htmlResponse(
   title,
   content,
   status = 200,
-  email = ""
+  email = "",
+  tree = null
 ) {
   /*
    * Every Members Drive page uses the shared Members Area
@@ -1156,7 +1251,7 @@ function htmlResponse(
       </section>`;
 
   return {
-    membersPage: { title, content: body, status, email },
+    membersPage: { title, content: body, status, email, tree },
   };
 }
 
