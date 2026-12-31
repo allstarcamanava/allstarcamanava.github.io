@@ -69,6 +69,30 @@ export async function onRequest(context) {
     "X-Robots-Tag": "noindex, nofollow",
   };
 
+  /* ---------- Add or remove a dashboard tab ---------- */
+
+  if (request.method === "POST") {
+    const origin = request.headers.get("Origin");
+    if (origin && origin !== url.origin) {
+      return new Response("Not allowed.", { status: 403, headers: noStore });
+    }
+
+    let body = {};
+    try { body = await request.json(); } catch {}
+
+    const result =
+      body.action === "add"
+        ? await clubReader(env, { action: "addForm", url: String(body.url || ""), label: String(body.label || "") })
+        : body.action === "remove"
+          ? await clubReader(env, { action: "removeForm", formKey: String(body.key || "") })
+          : { ok: false, error: "action" };
+
+    return new Response(JSON.stringify(result), {
+      status: 200,
+      headers: { ...noStore, "Content-Type": "application/json; charset=utf-8" },
+    });
+  }
+
   /* ---------- Proof-of-payment picture ---------- */
 
   const proofId = url.searchParams.get("proof");
@@ -157,7 +181,7 @@ const DASHBOARD_HTML = `
     <div>
       <p class="db-eyebrow">Members Area · Officers only</p>
       <h1>Responses dashboard</h1>
-      <p class="db-sub">Applications and ads sent through the website forms. <span id="dbUpdated"></span></p>
+      <p class="db-sub">Responses from the club's Google Forms. <span id="dbUpdated"></span></p>
     </div>
     <div class="db-top-actions">
       <button type="button" class="db-btn db-btn-ghost" id="dbRefresh">↻ Refresh</button>
@@ -165,14 +189,30 @@ const DASHBOARD_HTML = `
     </div>
   </header>
 
-  <nav class="db-tabs" role="tablist">
+  <nav class="db-tabs" role="tablist" id="dbTabs">
     <button type="button" role="tab" class="db-tab is-active" data-tab="membership" aria-selected="true">
-      Membership applications <span class="db-count" data-count="membership">–</span>
+      Membership applications <span class="db-count">–</span>
     </button>
     <button type="button" role="tab" class="db-tab" data-tab="partners" aria-selected="false">
-      Partners &amp; ads <span class="db-count" data-count="partners">–</span>
+      Partners &amp; ads <span class="db-count">–</span>
     </button>
   </nav>
+
+  <form class="db-add" id="dbAdd" hidden>
+    <h2>Add a Google Form</h2>
+    <p>Open the form in Google Forms (signed in as the club account), copy the link from your browser's address bar (it ends in <strong>/edit</strong>) and paste it here. The form must belong to the club account, recallstarcamanava@gmail.com, or be shared with it as an editor.</p>
+    <label>Form edit link
+      <input type="url" id="dbAddUrl" placeholder="https://docs.google.com/forms/d/…/edit" required>
+    </label>
+    <label>Tab name <span class="db-small">(optional; the form's title is used if blank)</span>
+      <input type="text" id="dbAddLabel" maxlength="60" placeholder="e.g. Spanish lessons">
+    </label>
+    <p class="db-add-msg" id="dbAddMsg" role="alert"></p>
+    <div class="db-add-actions">
+      <button type="button" class="db-btn db-btn-ghost" id="dbAddCancel">Cancel</button>
+      <button type="submit" class="db-btn" id="dbAddGo">Add tab</button>
+    </div>
+  </form>
 
   <section class="db-stats" id="dbStats" aria-live="polite"></section>
 
@@ -195,7 +235,7 @@ const DASHBOARD_HTML = `
 
 <script>
 (function () {
-  var state = { forms: {}, tab: 'membership', q: '', filter: '', selected: null };
+  var state = { forms: {}, order: [], tab: 'membership', q: '', filter: '', selected: null };
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function ans(r, title) { return (r.answers && r.answers[title]) || ''; }
@@ -238,10 +278,37 @@ const DASHBOARD_HTML = `
     }
   };
 
+  /* Forms added from the dashboard: a simple view that fits any form. */
+  function pick(f, r, re) {
+    for (var i = 0; i < f.questions.length; i++) { var q = f.questions[i]; if (re.test(q) && r.answers[q]) return r.answers[q]; }
+    return '';
+  }
+  function genericView(f) {
+    return {
+      title: function (r) {
+        var full = pick(f, r, /full name|complete name|^name$|your name/i);
+        if (full) return full;
+        var first = pick(f, r, /first name|given name/i), last = pick(f, r, /last name|family name|surname/i);
+        if (first || last) return [first, last].filter(Boolean).join(' ');
+        var any = pick(f, r, /name/i);
+        return any || r.answers[f.questions.filter(function (q) { return r.answers[q]; })[0]] || 'Response';
+      },
+      sub: function (r) { return [pick(f, r, /e-?mail/i), pick(f, r, /phone|mobile|contact number|cell/i)].filter(Boolean).join(' · '); },
+      tag: function () { return ''; },
+      filterLabel: '',
+      filters: [],
+      match: function () { return true; },
+      stats: function (list) {
+        return [['Total responses', list.length], ['Last 7 days', list.filter(function (r) { return daysAgo(r.time) <= 7; }).length], ['Last 30 days', list.filter(function (r) { return daysAgo(r.time) <= 30; }).length], ['Latest response', list[0] ? fmtDate(list[0].time) : '—']];
+      }
+    };
+  }
+  function viewFor(key) { return VIEWS[key] || (state.forms[key] ? genericView(state.forms[key]) : VIEWS.membership); }
+
   function current() { return state.forms[state.tab]; }
   function visible() {
     var f = current(); if (!f) return [];
-    var v = VIEWS[state.tab], q = state.q.toLowerCase();
+    var v = viewFor(state.tab), q = state.q.toLowerCase();
     return f.responses.filter(function (r) {
       if (!v.match(r, state.filter)) return false;
       if (!q) return true;
@@ -250,31 +317,34 @@ const DASHBOARD_HTML = `
   }
 
   function renderStats() {
-    var f = current(), v = VIEWS[state.tab];
+    var f = current(), v = viewFor(state.tab);
     $('dbStats').innerHTML = f ? v.stats(f.responses).map(function (s) {
       return '<div class="db-stat"><span class="db-stat-num">' + esc(s[1]) + '</span><span class="db-stat-label">' + esc(s[0]) + '</span></div>';
     }).join('') : '';
   }
 
   function renderFilter() {
-    var f = current(), v = VIEWS[state.tab], opts = v.filters;
+    var f = current(), v = viewFor(state.tab), opts = v.filters;
     if (!opts && f) {
       var seen = {};
       f.responses.forEach(function (r) { var a = ans(r, 'Ad size and placement'); if (a) seen[a] = 1; });
       opts = Object.keys(seen).sort().map(function (a) { return [a, a.split(' – ')[0]]; });
     }
+    $('dbFilter').hidden = !(opts && opts.length);
     $('dbFilter').innerHTML = '<option value="">' + esc(v.filterLabel) + '</option>' + (opts || []).map(function (o) {
       return '<option value="' + esc(o[0]) + '"' + (state.filter === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
     }).join('');
     var links = [];
     if (f && f.editUrl) links.push('<a href="' + esc(f.editUrl.replace(/\\/edit.*$/, '/edit#responses')) + '" target="_blank" rel="noopener">Open in Google Forms ↗</a>');
     if (f && f.sheetUrl) links.push('<a href="' + esc(f.sheetUrl) + '" target="_blank" rel="noopener">Open spreadsheet ↗</a>');
+    if (f && f.custom) links.push('<button type="button" class="db-linkbtn" id="dbRemove">Remove this tab</button>');
     $('dbLinks').innerHTML = links.join('');
   }
 
   function renderList() {
-    var f = current(), v = VIEWS[state.tab];
+    var f = current(), v = viewFor(state.tab);
     if (!f) return;
+    if (f.error) { $('dbList').innerHTML = '<div class="db-none">This form can\\'t be read right now. Check that it still exists and that the club account can edit it.</div>'; return; }
     var list = visible();
     if (!f.responses.length) { $('dbList').innerHTML = '<div class="db-none">No responses yet.</div>'; return; }
     if (!list.length) { $('dbList').innerHTML = '<div class="db-none">No responses match your search.</div>'; return; }
@@ -289,7 +359,7 @@ const DASHBOARD_HTML = `
   }
 
   function renderDetail() {
-    var f = current(), v = VIEWS[state.tab];
+    var f = current(), v = viewFor(state.tab);
     var r = f && f.responses.filter(function (x) { return x.id === state.selected; })[0];
     var box = $('dbDetail');
     if (!r) { box.classList.remove('is-open'); box.innerHTML = '<div class="db-empty-detail">Select a response to see all its answers.</div>'; return; }
@@ -311,9 +381,17 @@ const DASHBOARD_HTML = `
     $('dbClose').addEventListener('click', function () { state.selected = null; renderList(); renderDetail(); });
   }
 
+  var NAMES = { membership: 'Membership applications', partners: 'Partners & ads' };
+  function renderTabs() {
+    if (!state.forms[state.tab]) state.tab = 'membership';
+    $('dbTabs').innerHTML = state.order.map(function (k) {
+      var f = state.forms[k], on = k === state.tab;
+      return '<button type="button" role="tab" class="db-tab' + (on ? ' is-active' : '') + '" data-tab="' + esc(k) + '" aria-selected="' + on + '">' +
+        esc(NAMES[k] || f.label || f.title || 'Form') + ' <span class="db-count">' + (f.error ? '!' : f.responses.length) + '</span></button>';
+    }).join('') + '<button type="button" class="db-tab db-tab-add" id="dbAddOpen">+ Add a form</button>';
+  }
   function renderAll() {
-    ['membership', 'partners'].forEach(function (k) { var c = document.querySelector('[data-count="' + k + '"]'); if (c) c.textContent = state.forms[k] ? state.forms[k].responses.length : '–'; });
-    renderStats(); renderFilter(); renderList(); renderDetail();
+    renderTabs(); renderStats(); renderFilter(); renderList(); renderDetail();
   }
 
   function load() {
@@ -322,8 +400,8 @@ const DASHBOARD_HTML = `
       .then(function (res) { return res.json(); })
       .then(function (out) {
         if (!out.ok) throw new Error(out.error || 'error');
-        state.forms = {};
-        out.forms.forEach(function (f) { state.forms[f.key] = f; });
+        state.forms = {}; state.order = [];
+        out.forms.forEach(function (f) { state.forms[f.key] = f; state.order.push(f.key); });
         $('dbUpdated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + '.';
         renderAll();
       })
@@ -333,7 +411,42 @@ const DASHBOARD_HTML = `
       });
   }
 
-  document.querySelector('.db-tabs').addEventListener('click', function (e) {
+  /* Add / remove a tab */
+  function post(body) {
+    return fetch('/members/dashboard', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (res) { return res.json(); });
+  }
+  var ADD_ERRORS = {
+    link: 'That doesn\\'t look like a form edit link. Open the form in Google Forms and copy the address that ends in /edit.',
+    noAccess: 'The club account can\\'t open that form. Add recallstarcamanava@gmail.com as an editor of the form, then try again.',
+    exists: 'That form already has a tab.',
+    tooMany: 'You can add up to 10 forms. Remove one first.'
+  };
+  function openAdd(show) {
+    $('dbAdd').hidden = !show; $('dbAddMsg').textContent = '';
+    if (show) { $('dbAddUrl').value = ''; $('dbAddLabel').value = ''; $('dbAddUrl').focus(); }
+  }
+  $('dbAddCancel').addEventListener('click', function () { openAdd(false); });
+  $('dbAdd').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = $('dbAddGo'); btn.disabled = true; btn.textContent = 'Adding…'; $('dbAddMsg').textContent = '';
+    post({ action: 'add', url: $('dbAddUrl').value.trim(), label: $('dbAddLabel').value.trim() })
+      .then(function (out) {
+        if (!out.ok) throw new Error(out.error || 'error');
+        openAdd(false); state.tab = out.key; load();
+      })
+      .catch(function (err) { $('dbAddMsg').textContent = ADD_ERRORS[err.message] || 'The form couldn\\'t be added right now. Please try again.'; })
+      .then(function () { btn.disabled = false; btn.textContent = 'Add tab'; });
+  });
+  $('dbLinks').addEventListener('click', function (e) {
+    if (!e.target.closest('#dbRemove')) return;
+    var f = current();
+    if (!f || !window.confirm('Remove the "' + (f.label || f.title) + '" tab from the dashboard? The Google Form and its responses are not changed.')) return;
+    post({ action: 'remove', key: state.tab }).then(function () { state.tab = 'membership'; load(); });
+  });
+
+  $('dbTabs').addEventListener('click', function (e) {
+    if (e.target.closest('#dbAddOpen')) { openAdd(true); return; }
     var b = e.target.closest('.db-tab'); if (!b) return;
     state.tab = b.getAttribute('data-tab'); state.filter = ''; state.selected = null;
     document.querySelectorAll('.db-tab').forEach(function (t) { var on = t === b; t.classList.toggle('is-active', on); t.setAttribute('aria-selected', on); });
@@ -366,6 +479,15 @@ const DASHBOARD_CSS = `
   .db-tabs { display: flex; gap: 8px; border-bottom: 1px solid #d6ecec; margin-bottom: 18px; overflow-x: auto; }
   .db-tab { border: 0; background: none; padding: 12px 6px; margin-right: 18px; font: 600 1rem "Work Sans", sans-serif; color: #4c6c6e; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; }
   .db-tab.is-active { color: #037373; border-bottom-color: #049393; }
+  .db-tab-add { color: #037373; margin-left: auto; margin-right: 0; }
+  .db-add { background: #fff; border: 1px solid #d6ecec; border-radius: 16px; padding: 18px 20px; margin-bottom: 18px; max-width: 720px; }
+  .db-add h2 { font-family: "Fraunces", Georgia, serif; margin: 0 0 6px; font-size: 1.25rem; }
+  .db-add p { margin: 0 0 12px; color: #4c6c6e; font-size: .92rem; }
+  .db-add label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 12px; }
+  .db-add input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; font: 16px "Work Sans", sans-serif; padding: 9px 12px; border: 1.5px solid #cfeaea; border-radius: 10px; }
+  .db-add-msg { color: #c0392b !important; font-weight: 600; min-height: 1em; }
+  .db-add-actions { display: flex; gap: 10px; justify-content: flex-end; }
+  .db-linkbtn { border: 0; background: none; padding: 0; font: 600 .9rem "Work Sans", sans-serif; color: #b03a2e; text-decoration: underline; cursor: pointer; }
   .db-count { display: inline-block; min-width: 26px; padding: 1px 8px; margin-left: 6px; border-radius: 999px; background: #e3f3f3; color: #037373; font-size: .82rem; }
   .db-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
   .db-stat { background: #fff; border: 1px solid #d6ecec; border-radius: 16px; padding: 16px 18px; box-shadow: 0 10px 24px -22px rgba(0,80,80,.6); }
