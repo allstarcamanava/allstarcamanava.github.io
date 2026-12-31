@@ -345,3 +345,41 @@ a.db-user { text-decoration: none; color: var(--teal-d); font-weight: 600; }
   .ph-msg { flex-basis: 100%; }
 }
 .ph-actions [hidden], .db-toolbar [hidden] { display: none !important; }
+
+/* ---------- Copy emails (Responses dashboard) ---------- */
+.db-mailbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 7px 12px; background: #fbfdf6; border-bottom: 1px solid #e3efef; }
+.db-mailbar[hidden] { display: none; }
+.db-mailbar-ico { color: var(--teal-d); font-size: 1rem; }
+.db-mailbar-msg { flex-basis: 100%; font-size: .82rem; font-weight: 600; color: #1f7a52; }
+.db-mailbar-msg:empty { display: none; }
+.db-linkbtn { border: 0; background: none; padding: 2px 4px; color: var(--teal-d); font: 600 .82rem "Work Sans", sans-serif; text-decoration: underline; cursor: pointer; }
+.db-linkbtn[hidden] { display: none; }
+.db-btn-sm:disabled { opacity: .5; cursor: default; filter: grayscale(.3); }
+.db-rowwrap { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: stretch; border-bottom: 1px solid #e3efef; background: #fff; }
+.db-rowwrap:nth-child(even) { background: #f7fbfb; }
+.db-rowwrap .db-row { border-bottom: 0; background: transparent; padding-left: 4px; }
+.db-rowwrap:hover { background: #fff8e6; }
+.db-rowwrap.is-checked { background: #eaf6ee; }
+.db-check { display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.db-check input { width: 16px; height: 16px; accent-color: var(--teal-d); cursor: pointer; margin: 0; }
+.db-check input:disabled { cursor: not-allowed; opacity: .35; }
+.db-grid-head { grid-template-columns: 22px minmax(0, 1.1fr) minmax(0, 1.25fr) minmax(0, 1.15fr) 104px; padding-left: 6px; }
+@media (max-width: 640px) {
+  .db-grid-head { display: flex; gap: 8px; }
+  .db-grid-head span { display: none; }
+  .db-grid-head::after { content: "Select all shown"; font-size: .74rem; }
+  .db-mailbar .db-btn-sm { flex: 1 1 auto; }
+}
+
+/* ---------- Albums and forms under their sections ---------- */
+.ma-sect > .ma-sublist { display: none; list-style: none; margin: 0; padding: 0 0 6px; flex-direction: column; }
+.ma-sect.is-open > .ma-sublist { display: flex; }
+.ma-subitem { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px 7px 40px; border-left: 4px solid transparent; color: #d6f1f1; text-decoration: none; font: 500 .86rem "Work Sans", sans-serif; }
+.ma-subitem:hover { background: rgba(255,255,255,.08); }
+.ma-subitem.is-current { background: linear-gradient(90deg, rgba(255,255,255,.22), rgba(255,255,255,.08)); border-left-color: var(--gold); color: #fff; }
+.ma-subname { min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ma-subitem .db-count { flex: 0 0 auto; }
+.ma-sublist .ma-tree-note { padding-left: 44px; }
+@media (max-width: 1000px) {
+  .ma-sect > .ma-sublist, .ma-sect.is-open > .ma-sublist { display: none !important; }
+}

@@ -20,7 +20,7 @@ const MARKER = "<!--MEMBERS_APP-->";
  * so browsers load the new copy instead of one they saved earlier
  * (the website lets browsers keep these files for up to 4 hours).
  */
-const ASSET_VERSION = "2027-01-01-3";
+const ASSET_VERSION = "2027-01-01-5";
 
 const STYLES = `<link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,7 +32,7 @@ const STYLES = `<link rel="preconnect" href="https://fonts.googleapis.com">
  *
  *   ▸ Members Drive         (opens into the member's folders,
  *                             which open into their subfolders)
- *     Share photos          (every member: drop pictures for the club)
+ *   ▸ Share photos          (every member; opens into the albums)
  *   ▸ Responses dashboard   (officers; opens into the forms)
  *   ───────────────
  *   Club website · Log out
@@ -69,20 +69,21 @@ export function navPane({
       </div>`;
 
   const dashSect = officer
-    ? `<div class="ma-sect${active === "dashboard" ? " is-open is-active" : ""}${tabs ? "" : " is-plain"}" data-sect="dashboard">
+    ? `<div class="ma-sect${active === "dashboard" ? " is-open is-active" : ""}" data-sect="dashboard">
         <div class="ma-sect-row${active === "dashboard" ? (tabs ? " is-here" : " is-current") : ""}">
-          ${tabs ? `<button type="button" class="ma-caret" aria-expanded="${active === "dashboard"}" aria-label="Show forms"></button>` : '<span class="ma-caret-space"></span>'}
+          <button type="button" class="ma-caret" aria-expanded="${active === "dashboard"}" aria-label="Show forms"></button>
           <a href="/members/dashboard"${active === "dashboard" ? ' aria-current="page"' : ""}><span class="ico" aria-hidden="true">▤</span>Responses dashboard</a>
         </div>
-        ${tabs}
+        ${tabs || '<ul class="ma-sublist" data-src="/members/dashboard?data=1" data-kind="forms"></ul>'}
       </div>`
     : "";
 
-  const photosSect = `<div class="ma-sect is-plain" data-sect="photos">
-        <div class="ma-sect-row${active === "photos" ? " is-current" : ""}">
-          <span class="ma-caret-space"></span>
+  const photosSect = `<div class="ma-sect${active === "photos" ? " is-open is-active" : ""}" data-sect="photos">
+        <div class="ma-sect-row${active === "photos" ? " is-here" : ""}">
+          <button type="button" class="ma-caret" aria-expanded="${active === "photos"}" aria-label="Show albums"></button>
           <a href="/members/photos"${active === "photos" ? ' aria-current="page"' : ""}><span class="ico" aria-hidden="true">📷</span>Share photos</a>
         </div>
+        <ul class="ma-sublist" data-src="/members/photos?data=1" data-kind="photos"></ul>
       </div>`;
 
   return `<p class="db-nav-head">Members Area</p>

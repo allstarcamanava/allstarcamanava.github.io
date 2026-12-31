@@ -286,7 +286,14 @@ const DASHBOARD_HTML = `
       <div class="db-body">
         <section class="db-group db-results">
           <h2 class="db-group-head">Responses <span id="dbShown"></span></h2>
-          <div class="db-grid-head" aria-hidden="true"><span>Name</span><span>Contact</span><span>Details</span><span>Received</span></div>
+          <div class="db-mailbar" id="dbMailbar">
+            <span class="db-mailbar-ico" aria-hidden="true">✉</span>
+            <button type="button" class="db-btn db-btn-sm" id="dbCopySome" disabled>Copy selected emails</button>
+            <button type="button" class="db-btn db-btn-ghost db-btn-sm" id="dbCopyAll">Copy all emails</button>
+            <button type="button" class="db-linkbtn" id="dbUncheck" hidden>Clear selection</button>
+            <span class="db-mailbar-msg" id="dbMailMsg" role="status"></span>
+          </div>
+          <div class="db-grid-head"><label class="db-check" title="Select all shown"><input type="checkbox" id="dbCheckAll" aria-label="Select all shown responses"></label><span>Name</span><span>Contact</span><span>Details</span><span>Received</span></div>
           <div class="db-list" id="dbList">
             <div class="db-loading"><span class="db-spin"></span> Loading responses from Google Forms…</div>
           </div>
@@ -310,7 +317,7 @@ const DASHBOARD_HTML = `
 
 <script>
 (function () {
-  var state = { forms: {}, order: [], tab: 'membership', q: '', filter: '', selected: null };
+  var state = { forms: {}, order: [], tab: 'membership', q: '', filter: '', selected: null, checked: {} };
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function ans(r, title) { return (r.answers && r.answers[title]) || ''; }
@@ -391,6 +398,65 @@ const DASHBOARD_HTML = `
     });
   }
 
+  /* ---------- Copy emails (to paste as recipients) ---------- */
+
+  var EMAIL_RE = /[A-Z0-9._%+'-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i;
+  function emailOf(r) {
+    var keys = Object.keys(r.answers || {});
+    var ordered = keys.filter(function (k) { return /e-?mail/i.test(k); }).concat(keys);
+    for (var i = 0; i < ordered.length; i++) {
+      var m = String(r.answers[ordered[i]] || '').match(EMAIL_RE);
+      if (m) return m[0].toLowerCase();
+    }
+    return '';
+  }
+  function uniqueEmails(list) {
+    var seen = {}, out = [];
+    list.forEach(function (r) { var e = emailOf(r); if (e && !seen[e]) { seen[e] = true; out.push(e); } });
+    return out;
+  }
+  function checkedResponses() {
+    var f = current(); if (!f || !f.responses) return [];
+    return f.responses.filter(function (r) { return state.checked[r.id]; });
+  }
+  function renderMailbar() {
+    var f = current();
+    var shown = visible(), all = uniqueEmails(shown), some = uniqueEmails(checkedResponses());
+    var n = checkedResponses().length;
+    $('dbMailbar').hidden = !f || !!f.error || !(f.responses && f.responses.length);
+    $('dbCopySome').disabled = !some.length;
+    $('dbCopySome').textContent = some.length ? 'Copy ' + some.length + ' selected ' + (some.length === 1 ? 'email' : 'emails') : 'Copy selected emails';
+    $('dbCopyAll').disabled = !all.length;
+    $('dbCopyAll').textContent = 'Copy all ' + all.length + ' ' + (all.length === 1 ? 'email' : 'emails') + (shown.length !== ((f && f.responses) || []).length ? ' shown' : '');
+    $('dbUncheck').hidden = !n;
+    var pickable = shown.filter(function (r) { return emailOf(r); });
+    var on = pickable.filter(function (r) { return state.checked[r.id]; }).length;
+    $('dbCheckAll').checked = !!pickable.length && on === pickable.length;
+    $('dbCheckAll').indeterminate = on > 0 && on < pickable.length;
+    $('dbCheckAll').disabled = !pickable.length;
+  }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      var t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy') ? resolve() : reject(); } catch (e) { reject(e); } finally { document.body.removeChild(t); }
+    });
+  }
+  var mailMsgTimer = null;
+  function copyEmails(list) {
+    if (!list.length) return;
+    var text = list.join(', ');
+    copyText(text).then(function () {
+      $('dbMailMsg').textContent = 'Copied ' + list.length + (list.length === 1 ? ' email' : ' emails') + '. Paste into the To or Bcc field of your email (Bcc keeps addresses private).';
+    }, function () {
+      window.prompt('Copy these emails (Cmd+C or Ctrl+C):', text);
+      $('dbMailMsg').textContent = '';
+    });
+    clearTimeout(mailMsgTimer);
+    mailMsgTimer = setTimeout(function () { $('dbMailMsg').textContent = ''; }, 9000);
+  }
+
   function renderStats() {
     var f = current(), v = viewFor(state.tab);
     $('dbStats').innerHTML = f ? v.stats(f.responses).map(function (s) {
@@ -417,6 +483,7 @@ const DASHBOARD_HTML = `
   }
 
   function renderList() {
+    renderMailbar();
     var f = current(), v = viewFor(state.tab);
     if (!f) return;
     if (f.error) { $('dbList').innerHTML = '<div class="db-none">This form can\\'t be read right now. Check that it still exists and that the club account can edit it.</div>'; return; }
@@ -424,12 +491,15 @@ const DASHBOARD_HTML = `
     if (!f.responses.length) { $('dbList').innerHTML = '<div class="db-none">No responses yet.</div>'; $('dbShown').textContent = '(0)'; return; }
     if (!list.length) { $('dbList').innerHTML = '<div class="db-none">No responses match your search.</div>'; $('dbShown').textContent = '(0 of ' + f.responses.length + ')'; return; }
     $('dbList').innerHTML = list.map(function (r) {
+      var mail = emailOf(r);
       var tag = v.tag(r), hasProof = v.proof && driveId(v.proof(r));
-      return '<button type="button" class="db-row' + (state.selected === r.id ? ' is-selected' : '') + '" data-id="' + esc(r.id) + '">' +
+      return '<div class="db-rowwrap' + (state.checked[r.id] ? ' is-checked' : '') + '">' +
+        '<label class="db-check" title="' + (mail ? esc(mail) : 'No email in this response') + '"><input type="checkbox" class="db-pick" data-id="' + esc(r.id) + '"' + (state.checked[r.id] ? ' checked' : '') + (mail ? '' : ' disabled') + ' aria-label="Select ' + esc(v.title(r)) + '"></label>' +
+        '<button type="button" class="db-row' + (state.selected === r.id ? ' is-selected' : '') + '" data-id="' + esc(r.id) + '">' +
         '<span class="db-row-title">' + esc(v.title(r)) + (daysAgo(r.time) <= 3 ? ' <span class="db-new">New</span>' : '') + '</span>' +
         '<span class="db-row-sub">' + esc(v.sub(r) || '—') + '</span>' +
         '<span class="db-row-side">' + (tag ? '<span class="db-tag">' + esc(tag) + '</span>' : '') + (hasProof ? '<span class="db-tag db-tag-proof">Proof ✓</span>' : '') + '</span>' +
-        '<span class="db-row-date">' + esc(fmtDate(r.time)) + '</span></button>';
+        '<span class="db-row-date">' + esc(fmtDate(r.time)) + '</span></button></div>';
     }).join('');
     $('dbShown').textContent = '(' + list.length + (list.length === f.responses.length ? '' : ' of ' + f.responses.length) + ')';
   }
@@ -483,6 +553,9 @@ const DASHBOARD_HTML = `
         if (!out.ok) throw new Error(out.error || 'error');
         state.forms = {}; state.order = [];
         out.forms.forEach(function (f) { state.forms[f.key] = f; state.order.push(f.key); });
+        // A form picked in the navigation pane on another page (#tab=KEY)
+        var wanted = (location.hash.match(/tab=([A-Za-z0-9_-]+)/) || [])[1];
+        if (wanted && state.forms[wanted] && !state.openedFromHash) { state.tab = wanted; state.openedFromHash = true; }
         $('dbUpdated').textContent = 'Ready · responses updated ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
         $('dbLight').className = 'db-status-light is-ok';
         renderAll();
@@ -531,7 +604,7 @@ const DASHBOARD_HTML = `
 
   $('dbTabs').addEventListener('click', function (e) {
     var b = e.target.closest('.db-tab'); if (!b) return;
-    state.tab = b.getAttribute('data-tab'); state.filter = ''; state.selected = null;
+    state.tab = b.getAttribute('data-tab'); state.filter = ''; state.selected = null; state.checked = {};
     document.querySelectorAll('.db-tab').forEach(function (t) { var on = t === b; t.classList.toggle('is-active', on); t.setAttribute('aria-selected', on); });
     renderAll();
   });
@@ -539,6 +612,21 @@ const DASHBOARD_HTML = `
     var row = e.target.closest('.db-row'); if (!row) return;
     state.selected = row.getAttribute('data-id'); renderList(); renderDetail();
   });
+  $('dbList').addEventListener('change', function (e) {
+    var c = e.target.closest('.db-pick'); if (!c) return;
+    var id = c.getAttribute('data-id');
+    if (c.checked) state.checked[id] = true; else delete state.checked[id];
+    c.closest('.db-rowwrap').classList.toggle('is-checked', c.checked);
+    renderMailbar();
+  });
+  $('dbCheckAll').addEventListener('change', function () {
+    var on = this.checked;
+    visible().forEach(function (r) { if (!emailOf(r)) return; if (on) state.checked[r.id] = true; else delete state.checked[r.id]; });
+    renderList();
+  });
+  $('dbCopySome').addEventListener('click', function () { copyEmails(uniqueEmails(checkedResponses())); });
+  $('dbCopyAll').addEventListener('click', function () { copyEmails(uniqueEmails(visible())); });
+  $('dbUncheck').addEventListener('click', function () { state.checked = {}; renderList(); });
   $('dbSearch').addEventListener('input', function () { state.q = this.value.trim(); renderList(); });
   $('dbFilter').addEventListener('change', function () { state.filter = this.value; renderList(); });
   $('dbRefresh').addEventListener('click', load);

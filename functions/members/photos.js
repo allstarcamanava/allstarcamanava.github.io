@@ -334,7 +334,13 @@ const PHOTOS_SCRIPT = `
       if (!list.length) { $("phAlbumList").innerHTML = '<div class="db-none">No photos yet. Be the first to share!</div>'; $("phGrid").innerHTML = ""; status("Ready"); return; }
       var open = null;
       if (openName) list.forEach(function (a) { if (a.name.toLowerCase() === String(openName).toLowerCase()) open = a.id; });
+      if (!open && !state.current) {
+        // An album picked in the navigation pane (?open=ID)
+        var wanted = new URLSearchParams(location.search).get("open");
+        if (wanted && list.some(function (a) { return a.id === wanted; })) open = wanted;
+      }
       if (!open) open = state.current && list.some(function (a) { return a.id === state.current; }) ? state.current : list[0].id;
+      syncNav(list);
       $("phAlbumList").innerHTML = list.map(function (a) {
         return '<button type="button" class="ph-album' + (a.id === open ? ' is-active' : '') + '" data-id="' + esc(a.id) + '">' +
           '<span class="ph-album-ico" aria-hidden="true">🗀</span><span class="ph-album-name">' + esc(a.name) + '</span><span class="db-count">' + (a.count || 0) + '</span></button>';
@@ -343,8 +349,24 @@ const PHOTOS_SCRIPT = `
     });
   }
 
+  /* The album list under "Share photos" in the navigation pane */
+  function syncNav(list) {
+    var nav = document.querySelector('.ma-sect[data-sect="photos"] > .ma-sublist');
+    var items = list.map(function (a) { return { id: a.id, name: a.name, count: a.count || 0, href: location.pathname + "?open=" + encodeURIComponent(a.id) }; });
+    try { sessionStorage.setItem("maSub:photos", JSON.stringify({ t: Date.now(), items: items })); } catch (e) {}
+    if (!nav) return;
+    nav.setAttribute("data-state", "done");
+    nav.innerHTML = items.map(function (it) {
+      return '<li><a class="ma-subitem" data-id="' + esc(it.id) + '" href="' + esc(it.href) + '" title="' + esc(it.name) + '"><span class="ma-subname">' + esc(it.name) + '</span><span class="db-count">' + it.count + '</span></a></li>';
+    }).join("");
+  }
+
   function showAlbum(id) {
     state.current = id;
+    Array.prototype.forEach.call(document.querySelectorAll('.ma-sect[data-sect="photos"] .ma-subitem'), function (a) {
+      a.classList.toggle("is-current", a.getAttribute("href").split("open=")[1] === encodeURIComponent(id));
+    });
+    try { history.replaceState(null, "", location.pathname + "?open=" + encodeURIComponent(id)); } catch (e) {}
     Array.prototype.forEach.call(document.querySelectorAll(".ph-album"), function (b) { b.classList.toggle("is-active", b.getAttribute("data-id") === id); });
     $("phGrid").innerHTML = '<div class="db-loading"><span class="db-spin"></span> Loading pictures…</div>';
     getJSON(location.pathname + "?album=" + encodeURIComponent(id)).then(function (d) {
