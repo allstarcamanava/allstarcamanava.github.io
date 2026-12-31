@@ -18,6 +18,8 @@
  * ========================================
  */
 
+import { appFrame, sitePage } from "./_shell.js";
+
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -40,28 +42,45 @@ export async function onRequest(context) {
     .filter(Boolean);
 
   if (!email) {
-    return page(
-      "Sign in with Google",
-      `<div class="db-msg">
-         <h1>Responses dashboard</h1>
-         <p>Please sign in with your Google account to open the dashboard.</p>
-         <p><a class="db-btn" href="/members/google/login">Sign in with Google</a></p>
-       </div>`,
-      401
-    );
+    return sitePage(env, request, {
+      title: "Sign in with Google",
+      status: 401,
+      body: appFrame({
+        heading: "Responses Dashboard",
+        active: "dashboard",
+        status: "Google sign-in needed",
+        ok: false,
+        content: `<section class="db-group">
+          <h2 class="db-group-head">Sign in with Google</h2>
+          <div class="db-group-body">
+            <p class="ma-text">Please sign in with your Google account to open the dashboard.</p>
+            <p><a class="db-btn" href="/members/google/login">Sign in with Google</a></p>
+          </div>
+        </section>`,
+      }),
+    });
   }
 
   if (!admins.includes(email)) {
-    return page(
-      "Officers only",
-      `<div class="db-msg">
-         <h1>Officers only</h1>
-         <p>The responses dashboard is only for the club officers who look after
-            membership and partners. If you need access, please ask the club administrator.</p>
-         <p><a href="/members/">Back to Members Area</a></p>
-       </div>`,
-      403
-    );
+    return sitePage(env, request, {
+      title: "Officers only",
+      status: 403,
+      body: appFrame({
+        heading: "Responses Dashboard",
+        active: "dashboard",
+        email,
+        status: "No access",
+        ok: false,
+        content: `<section class="db-group">
+          <h2 class="db-group-head">Officers only</h2>
+          <div class="db-group-body">
+            <p class="ma-text">The responses dashboard is only for the club officers who look after
+              membership and partners. If you need access, please ask the club administrator.</p>
+            <p><a class="db-btn db-btn-ghost" href="/members/">Back to Members Area</a></p>
+          </div>
+        </section>`,
+      }),
+    });
   }
 
   const noStore = {
@@ -140,7 +159,11 @@ export async function onRequest(context) {
 
   /* ---------- The page ---------- */
 
-  return page("Responses dashboard", DASHBOARD_HTML.replace("{{EMAIL}}", escapeHtml(email)), 200, noStore);
+  return sitePage(env, request, {
+    title: "Responses dashboard",
+    body: DASHBOARD_HTML.replace("{{EMAIL}}", escapeHtml(email)),
+    headers: noStore,
+  });
 }
 
 /* ========================================
@@ -180,11 +203,11 @@ const DASHBOARD_HTML = `
 
   <!-- Menu bar -->
   <div class="db-menubar">
-    <span class="db-brand"><img src="/assets/Club_logo.png" alt="" width="18" height="18"> All Star CAMANAVA</span>
-    <nav class="db-menu" aria-label="Dashboard menu">
+    <a class="db-brand" href="/members/"><img src="/assets/Club_logo.png" alt="" width="18" height="18"> All Star CAMANAVA</a>
+    <nav class="db-menu" aria-label="Members Area menu">
       <a href="/members/">Members Area</a>
-      <a href="/members/google/drive">Members Drive</a>
       <a href="/">Website</a>
+      <a href="/members/logout" class="is-logout">Log out</a>
     </nav>
     <span class="db-user" title="Signed in">👤 {{EMAIL}}</span>
   </div>
@@ -211,7 +234,15 @@ const DASHBOARD_HTML = `
   <div class="db-frame">
 
     <!-- Navigation -->
-    <aside class="db-nav" aria-label="Forms">
+    <aside class="db-nav" aria-label="Members Area">
+      <p class="db-nav-head">Members Area</p>
+      <nav class="db-navlinks">
+        <a class="db-navlink" href="/members/"><span class="ico" aria-hidden="true">⌂</span>Home</a>
+        <a class="db-navlink" href="/members/google/drive"><span class="ico" aria-hidden="true">🗂</span>Members Drive</a>
+        <a class="db-navlink is-active" href="/members/dashboard" aria-current="page"><span class="ico" aria-hidden="true">▤</span>Responses dashboard</a>
+        <a class="db-navlink" href="/"><span class="ico" aria-hidden="true">🌐</span>Club website</a>
+        <a class="db-navlink is-logout" href="/members/logout"><span class="ico" aria-hidden="true">⎋</span>Log out</a>
+      </nav>
       <p class="db-nav-head">Forms</p>
       <nav class="db-tabs" role="tablist" id="dbTabs">
         <button type="button" role="tab" class="db-tab is-active" data-tab="membership" aria-selected="true">
@@ -524,189 +555,6 @@ const DASHBOARD_HTML = `
 </script>
 `;
 
-const DASHBOARD_CSS = `
-  /* A classic business-application look (menu bar, toolbar, group boxes,
-     grid, status bar) in the club's own teal, gold and type. */
-  :root { --teal: #049393; --teal-d: #037373; --teal-dd: #024f53; --gold: #e8a93b; --ink: #0b2b2e; --muted: #4c6c6e; --line: #b9d6d6; --panel: #eef6f6; --head: #dcecec; }
-  html, body { margin: 0; }
-  body { background: linear-gradient(180deg, #dbeaea, #c9dede); min-height: 100vh; font-family: "Work Sans", system-ui, sans-serif; color: var(--ink); font-size: 15px; }
-  .db { max-width: 1320px; margin: 14px auto; background: #f7fbfb; border: 1px solid #9fc4c4; border-radius: 10px 10px 4px 4px; overflow: hidden; box-shadow: 0 18px 40px -24px rgba(2,60,60,.55); }
-
-  .db-menubar { display: flex; align-items: center; gap: 22px; padding: 6px 14px; background: linear-gradient(180deg, #ffffff, #e7f2f2); border-bottom: 1px solid var(--line); font-size: .85rem; }
-  .db-brand { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--teal-dd); }
-  .db-brand img { border-radius: 50%; }
-  .db-menu { display: flex; gap: 16px; }
-  .db-menu a { color: var(--ink); text-decoration: none; }
-  .db-menu a:hover { color: var(--teal-d); text-decoration: underline; }
-  .db-user { margin-left: auto; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40%; }
-
-  .db-toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 10px; background: linear-gradient(180deg, #f4fafa, #dcecec); border-bottom: 1px solid #a9cccc; }
-  .db-tool { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border: 1px solid transparent; border-radius: 4px; background: none; color: var(--teal-dd); font: 600 .85rem "Work Sans", sans-serif; text-decoration: none; cursor: pointer; white-space: nowrap; }
-  .db-tool:hover { background: #fff; border-color: #a9cccc; }
-  .db-tool-ok { width: 30px; padding: 0; justify-content: center; color: #fff; background: radial-gradient(circle at 35% 30%, #4cd6a0, #1f9a6a); border-radius: 50%; border-color: #17845a; }
-  .db-tool-ok:hover { background: radial-gradient(circle at 35% 30%, #5ee0ac, #1f9a6a); border-color: #17845a; }
-  .db-tool-danger { color: #a33a2e; }
-  .db-command input { width: 300px; max-width: 46vw; height: 28px; box-sizing: border-box; padding: 0 10px; border: 1px solid #8fb8b8; border-radius: 3px; background: #fff; font: 15px "Work Sans", sans-serif; box-shadow: inset 0 1px 2px rgba(0,0,0,.08); }
-  .db-command input:focus { outline: 2px solid var(--gold); outline-offset: 0; }
-  .db-sep { width: 1px; height: 22px; background: #a9cccc; margin: 0 4px; }
-  .db-links { display: inline-flex; gap: 2px; flex-wrap: wrap; }
-
-  .db-titlebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; background: linear-gradient(180deg, #e9f4f4, #d3e7e7); border-bottom: 1px solid var(--line); }
-  .db-titlebar h1 { margin: 0; font-family: "Fraunces", Georgia, serif; font-style: italic; font-size: 1.35rem; color: var(--teal-dd); }
-  .db-titlebar h1 span { font-style: normal; font-family: "Work Sans", sans-serif; font-size: .95rem; font-weight: 600; color: var(--muted); }
-  .db-titlebar-note { font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #8a5a00; background: #fff4dc; border: 1px solid #f0d69a; padding: 3px 8px; border-radius: 3px; }
-
-  .db-frame { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: 70vh; }
-  .db-nav { background: linear-gradient(180deg, var(--teal-dd) 0%, var(--teal-dd) 40%, #013d40 100%); color: #e8f7f7; padding: 10px 0; }
-  .db-nav-head { margin: 4px 14px 8px; font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #9fdede; }
-  .db-tabs { display: flex; flex-direction: column; }
-  .db-tab { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0; border-left: 4px solid transparent; background: none; padding: 9px 12px 9px 10px; color: #e8f7f7; font: 600 .9rem "Work Sans", sans-serif; cursor: pointer; }
-  .db-tab:hover { background: rgba(255,255,255,.08); }
-  .db-tab.is-active { background: linear-gradient(90deg, rgba(255,255,255,.22), rgba(255,255,255,.08)); border-left-color: var(--gold); color: #fff; }
-  .db-count { min-width: 22px; padding: 1px 7px; border-radius: 3px; background: rgba(255,255,255,.16); color: #fff; font-size: .78rem; text-align: center; }
-
-  .db-work { padding: 14px; background: #f7fbfb; min-width: 0; }
-  .db-group { background: #fff; border: 1px solid var(--line); border-radius: 4px; margin-bottom: 12px; }
-  .db-group-head { margin: 0; padding: 6px 12px; font: 700 .85rem "Work Sans", sans-serif; color: var(--teal-dd); background: linear-gradient(180deg, #eef7f7, var(--head)); border-bottom: 1px solid var(--line); border-radius: 4px 4px 0 0; }
-  .db-group-head span { color: var(--muted); font-weight: 600; }
-  .db-group-body { padding: 12px; }
-
-  .db-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-  .db-stat { border: 1px solid #d3e7e7; border-radius: 3px; padding: 10px 12px; background: linear-gradient(180deg, #ffffff, #f2f9f9); border-left: 4px solid var(--teal); }
-  .db-stat-num { display: block; font-family: "Fraunces", Georgia, serif; font-size: 1.45rem; font-weight: 700; color: var(--teal-d); line-height: 1.1; }
-  .db-stat-label { display: block; margin-top: 3px; font-size: .8rem; color: var(--muted); }
-
-  .db-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .db-field { display: inline-flex; align-items: center; gap: 10px; font-size: .85rem; font-weight: 600; color: var(--muted); }
-  .db-field select { min-width: 240px; height: 30px; border: 1px solid #8fb8b8; border-radius: 3px; background: #fff; font: 15px "Work Sans", sans-serif; padding: 0 8px; color: var(--ink); }
-  .db-field select[hidden] { display: none; }
-  .db-field:has(select[hidden]) { display: none; }
-
-  .db-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; border-radius: 4px; border: 1px solid #c98f22; background: linear-gradient(180deg, #ffe7a8, #f2c25c); color: #3b2a00; font: 600 .88rem "Work Sans", sans-serif; text-decoration: none; cursor: pointer; }
-  .db-btn:hover { background: linear-gradient(180deg, #fff0c6, #f5cb6d); }
-  .db-btn-ghost { background: linear-gradient(180deg, #ffffff, #e9f3f3); border-color: #9fc4c4; color: var(--teal-dd); }
-  .db-btn-ghost:hover { background: #fff; }
-  .db-btn-sm { padding: 5px 12px; }
-  .db-small { font-size: .8rem; color: var(--muted); font-weight: 500; }
-
-  .db-body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; align-items: start; }
-  .db-results { margin-bottom: 0; overflow: hidden; }
-  .db-grid-head, .db-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.25fr) minmax(0, 1.15fr) 104px; gap: 10px; align-items: center; }
-  .db-grid-head { padding: 6px 12px; background: #f1f7f7; border-bottom: 1px solid var(--line); font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-  .db-list { max-height: 62vh; overflow: auto; }
-  .db-row { width: 100%; text-align: left; padding: 8px 12px; border: 0; border-bottom: 1px solid #e3efef; background: #fff; cursor: pointer; font: inherit; color: inherit; }
-  .db-row:nth-child(even) { background: #f7fbfb; }
-  .db-row:hover { background: #fff8e6; }
-  .db-row.is-selected { background: #fdeec4; box-shadow: inset 3px 0 0 var(--gold); }
-  .db-row-title { font-weight: 700; overflow-wrap: anywhere; }
-  .db-row-sub { font-size: .85rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .db-row-side { display: flex; gap: 4px; flex-wrap: wrap; min-width: 0; }
-  .db-row-date { font-size: .8rem; color: #5f7f81; text-align: right; }
-  .db-tag { font-size: .7rem; font-weight: 700; padding: 1px 6px; border-radius: 3px; background: #fff4dc; color: #8a5a00; border: 1px solid #f0d69a; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box; }
-  .db-tag-proof { background: #e3f6ea; color: #1f7a45; border-color: #b6e2c6; }
-  .db-new { font-size: .64rem; font-weight: 700; padding: 1px 5px; border-radius: 3px; background: var(--teal); color: #fff; vertical-align: 1px; }
-
-  .db-detail { position: sticky; top: 10px; margin-bottom: 0; padding: 0 0 8px; max-height: calc(100vh - 40px); overflow: auto; }
-  .db-empty-detail, .db-none, .db-loading { color: var(--muted); padding: 24px 16px; text-align: center; font-size: .92rem; }
-  .db-detail-head { position: sticky; top: 0; z-index: 1; padding: 8px 48px 8px 14px; background: linear-gradient(180deg, #eef7f7, var(--head)); border-bottom: 1px solid var(--line); }
-  .db-detail-head .db-eyebrow { margin: 0; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--teal-d); }
-  .db-detail-head h2 { font-family: "Fraunces", Georgia, serif; margin: 2px 0 0; font-size: 1.2rem; }
-  .db-close { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 4px; border: 1px solid #9fc4c4; background: #fff; color: var(--teal-dd); font-size: 1.2rem; cursor: pointer; }
-  .db-qas { margin: 0; padding: 0 14px; display: grid; grid-template-columns: minmax(120px, 38%) minmax(0, 1fr); }
-  .db-qa { display: contents; }
-  .db-qa dt, .db-qa dd { padding: 7px 0; border-bottom: 1px solid #edf5f5; }
-  .db-qa dt { font-size: .8rem; font-weight: 600; color: var(--muted); padding-right: 12px; }
-  .db-qa dd { margin: 0; word-break: break-word; font-size: .92rem; }
-  .db-qa dd a { color: var(--teal-d); }
-  .db-qa-proof dt, .db-qa-proof dd { grid-column: 1 / -1; }
-  .db-qa-proof dd { padding-top: 0; }
-  .db-proof { display: block; margin: 4px 0 6px; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: #f6fbfb; text-decoration: none; }
-  .db-proof img { display: block; width: 100%; max-height: 520px; object-fit: contain; background: #fff; }
-  .db-proof span { display: block; padding: 6px 10px; font-size: .82rem; font-weight: 600; color: var(--teal-d); border-top: 1px solid var(--line); }
-  .db-proof.is-file img { display: none; }
-
-  .db-add .db-group-body p { margin: 0 0 10px; color: var(--muted); font-size: .88rem; }
-  .db-add label { display: block; font-weight: 600; font-size: .85rem; margin-bottom: 10px; }
-  .db-add input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; font: 16px "Work Sans", sans-serif; height: 32px; padding: 0 10px; border: 1px solid #8fb8b8; border-radius: 3px; }
-  .db-add-msg { color: #b03a2e !important; font-weight: 600; min-height: 1em; }
-  .db-add-actions { display: flex; gap: 8px; justify-content: flex-end; }
-
-  .db-status { display: flex; align-items: center; gap: 8px; padding: 5px 12px; background: linear-gradient(180deg, #e3efef, #cfe3e3); border-top: 1px solid #a9cccc; font-size: .8rem; color: var(--muted); }
-  .db-status-light { width: 10px; height: 10px; border-radius: 50%; background: #c9d6d6; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
-  .db-status-light.is-ok { background: #2fbf7a; }
-  .db-status-light.is-bad { background: #d9534f; }
-  .db-status-right { margin-left: auto; }
-
-  .db-spin { display: inline-block; width: 14px; height: 14px; border: 2px solid #bfe3e3; border-top-color: var(--teal); border-radius: 50%; animation: dbspin .8s linear infinite; vertical-align: -2px; margin-right: 6px; }
-  @keyframes dbspin { to { transform: rotate(360deg); } }
-
-  .db-msg { max-width: 560px; margin: 80px auto; padding: 24px 26px; background: #fff; border: 1px solid #9fc4c4; border-radius: 6px; font-family: "Work Sans", sans-serif; color: var(--ink); }
-  .db-msg h1 { font-family: "Fraunces", Georgia, serif; margin-top: 0; }
-  .db-msg a { color: var(--teal-d); font-weight: 600; }
-
-  @media (max-width: 1000px) {
-    .db { margin: 0; border-radius: 0; border-left: 0; border-right: 0; }
-    .db-frame { grid-template-columns: minmax(0, 1fr); }
-    .db-nav { min-width: 0; }
-    .db-nav { padding: 6px 8px; }
-    .db-nav-head { display: none; }
-    .db-tabs { flex-direction: row; overflow-x: auto; gap: 4px; }
-    .db-tab { width: auto; white-space: nowrap; border-left: 0; border-bottom: 3px solid transparent; border-radius: 4px 4px 0 0; }
-    .db-tab.is-active { border-bottom-color: var(--gold); }
-    .db-body { grid-template-columns: minmax(0, 1fr); }
-    .db-detail { display: none; position: fixed; inset: 0; z-index: 50; border-radius: 0; max-height: none; top: 0; }
-    .db-detail.is-open { display: block; }
-    .db-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (max-width: 640px) {
-    .db-menu, .db-titlebar-note, .db-status-right { display: none; }
-    .db-titlebar h1 span { display: block; margin-top: 2px; }
-    .db-user { max-width: 70%; }
-    .db-tool span { display: none; }
-    .db-command { flex: 1 1 160px; }
-    .db-command input { width: 100%; max-width: none; }
-    .db-work { padding: 10px; }
-    .db-grid-head { display: none; }
-    .db-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "t d" "s s" "x x"; row-gap: 2px; }
-    .db-row-title { grid-area: t; } .db-row-date { grid-area: d; } .db-row-sub { grid-area: s; } .db-row-side { grid-area: x; }
-    .db-row-side:empty { display: none; }
-    .db-field select { min-width: 0; width: 100%; }
-    .db-field { flex: 1; }
-    .db-qas { grid-template-columns: 1fr; }
-    .db-qa dt { border-bottom: 0; padding-bottom: 0; }
-    .db-qa dd { padding-top: 2px; }
-  }
-`;
-
-function page(title, body, status = 200, headers = {}) {
-  return new Response(
-    `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#00cccc">
-  <link rel="icon" type="image/png" href="/assets/Club_logo.png">
-  <title>${escapeHtml(title)} — All Star CAMANAVA</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>${DASHBOARD_CSS}</style>
-</head>
-<body>
-${body}
-</body>
-</html>`,
-    {
-      status,
-      headers: {
-        "Content-Type": "text/html; charset=UTF-8",
-        ...headers,
-      },
-    }
-  );
-}
 
 function escapeHtml(value) {
   return String(value)
