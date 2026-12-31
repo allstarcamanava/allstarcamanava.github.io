@@ -18,7 +18,7 @@
  * ========================================
  */
 
-import { appFrame, sitePage } from "./_shell.js";
+import { appFrame, navPane, sitePage } from "./_shell.js";
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -235,23 +235,18 @@ const DASHBOARD_HTML = `
 
     <!-- Navigation -->
     <aside class="db-nav" aria-label="Members Area">
-      <p class="db-nav-head">Members Area</p>
-      <nav class="db-navlinks">
-        <a class="db-navlink" href="/members/"><span class="ico" aria-hidden="true">⌂</span>Home</a>
-        <a class="db-navlink" href="/members/google/drive"><span class="ico" aria-hidden="true">🗂</span>Members Drive</a>
-        <a class="db-navlink is-active" href="/members/dashboard" aria-current="page"><span class="ico" aria-hidden="true">▤</span>Responses dashboard</a>
-        <a class="db-navlink" href="/"><span class="ico" aria-hidden="true">🌐</span>Club website</a>
-        <a class="db-navlink is-logout" href="/members/logout"><span class="ico" aria-hidden="true">⎋</span>Log out</a>
-      </nav>
-      <p class="db-nav-head">Forms</p>
-      <nav class="db-tabs" role="tablist" id="dbTabs">
+      ${navPane({
+        active: "dashboard",
+        officer: true,
+        tabs: `<nav class="db-tabs" role="tablist" id="dbTabs">
         <button type="button" role="tab" class="db-tab is-active" data-tab="membership" aria-selected="true">
-          Membership applications <span class="db-count">–</span>
+          <span class="db-tab-name">Membership applications</span> <span class="db-count">–</span>
         </button>
         <button type="button" role="tab" class="db-tab" data-tab="partners" aria-selected="false">
-          Partners &amp; ads <span class="db-count">–</span>
+          <span class="db-tab-name">Partners &amp; ads</span> <span class="db-count">–</span>
         </button>
-      </nav>
+      </nav>`,
+      })}
     </aside>
 
     <!-- Work area -->
@@ -468,8 +463,9 @@ const DASHBOARD_HTML = `
     if (!state.forms[state.tab]) state.tab = 'membership';
     $('dbTabs').innerHTML = state.order.map(function (k) {
       var f = state.forms[k], on = k === state.tab;
-      return '<button type="button" role="tab" class="db-tab' + (on ? ' is-active' : '') + '" data-tab="' + esc(k) + '" aria-selected="' + on + '">' +
-        esc(NAMES[k] || f.label || f.title || 'Form') + ' <span class="db-count">' + (f.error ? '!' : f.responses.length) + '</span></button>';
+      var name = NAMES[k] || f.label || f.title || 'Form';
+      return '<button type="button" role="tab" class="db-tab' + (on ? ' is-active' : '') + '" data-tab="' + esc(k) + '" aria-selected="' + on + '" title="' + esc(name) + '">' +
+        '<span class="db-tab-name">' + esc(name) + '</span> <span class="db-count">' + (f.error ? '!' : f.responses.length) + '</span></button>';
     }).join('');
     var f = state.forms[state.tab];
     $('dbTitleForm').textContent = f ? '— ' + (NAMES[state.tab] || f.label || f.title || 'Form') : '';
