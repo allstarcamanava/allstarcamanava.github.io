@@ -695,20 +695,21 @@ async function loadMembers(
  */
 
 async function clubDrive(env, payload) {
-  if (!env.CLUB_DRIVE_URL || !env.CLUB_DRIVE_KEY) {
-    return { ok: false, error: "notConfigured" };
+  const missing = ["CLUB_DRIVE_URL", "CLUB_DRIVE_KEY"].filter((name) => !String(env[name] || "").trim());
+  if (missing.length) {
+    return { ok: false, error: "notConfigured", missing };
   }
 
   try {
     const response =
-      await fetch(env.CLUB_DRIVE_URL, {
+      await fetch(String(env.CLUB_DRIVE_URL).trim(), {
         method: "POST",
         headers: {
           "Content-Type": "text/plain;charset=utf-8",
         },
         body: JSON.stringify({
           ...payload,
-          key: env.CLUB_DRIVE_KEY,
+          key: String(env.CLUB_DRIVE_KEY).trim(),
         }),
         redirect: "follow",
       });
@@ -745,7 +746,7 @@ function clubDriveUnavailable(result) {
 
       <p>
         If this continues, send this message to the club administrator.
-        <span class="drive-code">(${escapeHtml(reason || "error")})</span>
+        <span class="drive-code">(${escapeHtml(reason || "error")}${result && result.missing ? ": missing " + escapeHtml(result.missing.join(" and ")) : ""})</span>
       </p>
 
       <p>

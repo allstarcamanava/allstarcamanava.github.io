@@ -132,7 +132,7 @@ export async function onRequest(context) {
           : { ok: false, error: result.error || "error" }
       ),
       {
-        status: result.ok ? 200 : 502,
+        status: 200,
         headers: { ...noStore, "Content-Type": "application/json; charset=utf-8" },
       }
     );
@@ -148,15 +148,16 @@ export async function onRequest(context) {
    ======================================== */
 
 async function clubReader(env, payload) {
-  if (!env.CLUB_DRIVE_URL || !env.CLUB_DRIVE_KEY) {
-    return { ok: false, error: "notConfigured" };
+  const missing = ["CLUB_DRIVE_URL", "CLUB_DRIVE_KEY"].filter((name) => !String(env[name] || "").trim());
+  if (missing.length) {
+    return { ok: false, error: "notConfigured: missing " + missing.join(" and ") };
   }
 
   try {
-    const response = await fetch(env.CLUB_DRIVE_URL, {
+    const response = await fetch(String(env.CLUB_DRIVE_URL).trim(), {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ ...payload, key: env.CLUB_DRIVE_KEY }),
+      body: JSON.stringify({ ...payload, key: String(env.CLUB_DRIVE_KEY).trim() }),
       redirect: "follow",
     });
 
@@ -383,6 +384,7 @@ const DASHBOARD_HTML = `
 
   var NAMES = { membership: 'Membership applications', partners: 'Partners & ads' };
   function renderTabs() {
+    if (!state.order.length) return; // keep the starting tabs until the responses load
     if (!state.forms[state.tab]) state.tab = 'membership';
     $('dbTabs').innerHTML = state.order.map(function (k) {
       var f = state.forms[k], on = k === state.tab;
@@ -397,7 +399,7 @@ const DASHBOARD_HTML = `
   function load() {
     $('dbList').innerHTML = '<div class="db-loading"><span class="db-spin"></span> Loading responses from Google Forms…</div>';
     fetch('/members/dashboard?data=1', { credentials: 'same-origin', cache: 'no-store' })
-      .then(function (res) { return res.json(); })
+      .then(function (res) { return res.text().then(function (t) { try { return JSON.parse(t); } catch (e) { throw new Error('The website answered with a page instead of data (status ' + res.status + ')'); } }); })
       .then(function (out) {
         if (!out.ok) throw new Error(out.error || 'error');
         state.forms = {}; state.order = [];
@@ -406,7 +408,7 @@ const DASHBOARD_HTML = `
         renderAll();
       })
       .catch(function (err) {
-        var msg = String(err && err.message) === 'notConfigured' ? 'The dashboard isn\\'t connected to the club\\'s Google account yet.' : 'The responses couldn\\'t be loaded right now. Please try Refresh in a moment.';
+        var msg = /^notConfigured/.test(String(err && err.message)) ? 'The dashboard isn\\'t connected to the club\\'s Google account yet.' : 'The responses couldn\\'t be loaded right now. Please try Refresh in a moment.';
         $('dbList').innerHTML = '<div class="db-none">' + esc(msg) + ' <span class="db-small">(' + esc(err && err.message) + ')</span></div>';
       });
   }
