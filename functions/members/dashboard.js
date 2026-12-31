@@ -553,6 +553,9 @@ const DASHBOARD_HTML = `
         if (!out.ok) throw new Error(out.error || 'error');
         state.forms = {}; state.order = [];
         out.forms.forEach(function (f) { state.forms[f.key] = f; state.order.push(f.key); });
+        // A form picked in the navigation pane on another page (#tab=KEY)
+        var wanted = (location.hash.match(/tab=([A-Za-z0-9_-]+)/) || [])[1];
+        if (wanted && state.forms[wanted] && !state.openedFromHash) { state.tab = wanted; state.openedFromHash = true; }
         $('dbUpdated').textContent = 'Ready · responses updated ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
         $('dbLight').className = 'db-status-light is-ok';
         renderAll();

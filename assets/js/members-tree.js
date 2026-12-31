@@ -1,8 +1,9 @@
 /*
  * Members Area navigation pane (Members Drive and Responses dashboard)
  *
- * - The arrows next to "Members Drive" and "Responses dashboard"
- *   open and close those sections.
+ * - The arrows next to "Members Drive", "Share photos" and
+ *   "Responses dashboard" open and close those sections: the
+ *   member's folders, the photo albums, and the forms.
  * - Inside Members Drive, each folder has an arrow that opens it to
  *   show its subfolders, like the folder list in Google Drive.
  *   Subfolders are read when a folder is first opened, from
@@ -187,7 +188,54 @@
     });
   }
 
-  /* ---------- Sections (Members Drive, Responses dashboard) ---------- */
+  /* ---------- Albums (Share photos) and forms (Responses dashboard) ---------- */
+
+  var FORM_NAMES = { membership: "Membership applications", partners: "Partners & ads" };
+
+  function fillSublist(list) {
+    if (!list || list.getAttribute("data-state")) return;
+    var kind = list.getAttribute("data-kind");
+    var src = list.getAttribute("data-src");
+    var key = "maSub:" + kind;
+    list.setAttribute("data-state", "loading");
+
+    function draw(items) {
+      list.setAttribute("data-state", "done");
+      if (!items.length) {
+        list.innerHTML = '<li class="ma-tree-note">' + (kind === "photos" ? "No albums yet." : "No forms yet.") + "</li>";
+        return;
+      }
+      var here = new URLSearchParams(location.search).get("open");
+      list.innerHTML = items.map(function (it) {
+        return '<li><a class="ma-subitem' + (here && it.id === here && location.pathname === "/members/photos" ? " is-current" : "") +
+          '" href="' + esc(it.href) + '" title="' + esc(it.name) + '"><span class="ma-subname">' + esc(it.name) +
+          '</span><span class="db-count">' + esc(it.count) + "</span></a></li>";
+      }).join("");
+    }
+
+    var cached = load(key, null);
+    if (cached && Date.now() - cached.t < CACHE_MS) { draw(cached.items); return; }
+
+    list.innerHTML = '<li class="ma-tree-note">Loading…</li>';
+    fetch(src, { credentials: "same-origin" })
+      .then(function (r) { return r.text(); })
+      .then(function (text) {
+        var d; try { d = JSON.parse(text); } catch (e) { d = null; }
+        if (!d || !d.ok) throw new Error("list");
+        var items = kind === "photos"
+          ? (d.albums || []).map(function (a) { return { id: a.id, name: a.name, count: a.count || 0, href: "/members/photos?open=" + encodeURIComponent(a.id) }; })
+              .concat(d.loose ? [{ id: "root", name: "Not in an album", count: d.loose, href: "/members/photos?open=root" }] : [])
+          : (d.forms || []).map(function (f) { return { id: f.key, name: FORM_NAMES[f.key] || f.label || f.title || "Form", count: f.error ? "!" : (f.responses || []).length, href: "/members/dashboard#tab=" + encodeURIComponent(f.key) }; });
+        save(key, { t: Date.now(), items: items });
+        draw(items);
+      })
+      .catch(function () {
+        list.removeAttribute("data-state");
+        list.innerHTML = '<li class="ma-tree-note">Couldn’t load. Close and open to try again.</li>';
+      });
+  }
+
+  /* ---------- Sections (Members Drive, Share photos, Responses dashboard) ---------- */
 
   var sectState = load("maSections", {});
 
@@ -200,6 +248,7 @@
       sect.classList.toggle("is-open", open);
       caret.setAttribute("aria-expanded", open ? "true" : "false");
       if (open && name === "drive") showRoots();
+      if (open) fillSublist(sect.querySelector(":scope > .ma-sublist"));
     }
 
     // The section you're on starts open; others as you left them.

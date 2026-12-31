@@ -370,3 +370,16 @@ a.db-user { text-decoration: none; color: var(--teal-d); font-weight: 600; }
   .db-grid-head::after { content: "Select all shown"; font-size: .74rem; }
   .db-mailbar .db-btn-sm { flex: 1 1 auto; }
 }
+
+/* ---------- Albums and forms under their sections ---------- */
+.ma-sect > .ma-sublist { display: none; list-style: none; margin: 0; padding: 0 0 6px; flex-direction: column; }
+.ma-sect.is-open > .ma-sublist { display: flex; }
+.ma-subitem { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px 7px 40px; border-left: 4px solid transparent; color: #d6f1f1; text-decoration: none; font: 500 .86rem "Work Sans", sans-serif; }
+.ma-subitem:hover { background: rgba(255,255,255,.08); }
+.ma-subitem.is-current { background: linear-gradient(90deg, rgba(255,255,255,.22), rgba(255,255,255,.08)); border-left-color: var(--gold); color: #fff; }
+.ma-subname { min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ma-subitem .db-count { flex: 0 0 auto; }
+.ma-sublist .ma-tree-note { padding-left: 44px; }
+@media (max-width: 1000px) {
+  .ma-sect > .ma-sublist, .ma-sect.is-open > .ma-sublist { display: none !important; }
+}
