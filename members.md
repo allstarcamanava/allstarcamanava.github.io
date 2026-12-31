@@ -35,6 +35,22 @@ permalink: /members/
 
     </div>
 
+    <div class="members-drive-card">
+
+      <h2>Responses dashboard</h2>
+
+      <p>
+        For officers: see membership applications and partner ads sent through the website, with proof-of-payment screenshots.
+      </p>
+
+      <p>
+        <a href="/members/dashboard">
+          Open the dashboard
+        </a>
+      </p>
+
+    </div>
+
   </div>
 </section>
 
