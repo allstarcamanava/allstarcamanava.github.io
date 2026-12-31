@@ -20,7 +20,7 @@ const MARKER = "<!--MEMBERS_APP-->";
  * so browsers load the new copy instead of one they saved earlier
  * (the website lets browsers keep these files for up to 4 hours).
  */
-const ASSET_VERSION = "2027-01-01-2";
+const ASSET_VERSION = "2027-01-01-3";
 
 const STYLES = `<link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,11 +32,12 @@ const STYLES = `<link rel="preconnect" href="https://fonts.googleapis.com">
  *
  *   ▸ Members Drive         (opens into the member's folders,
  *                             which open into their subfolders)
+ *     Share photos          (every member: drop pictures for the club)
  *   ▸ Responses dashboard   (officers; opens into the forms)
  *   ───────────────
  *   Club website · Log out
  *
- * active:  "drive" or "dashboard"
+ * active:  "drive", "photos" or "dashboard"
  * officer: show the Responses dashboard
  * roots:   the member's folders [{id, name}] (Members Drive pages);
  *          left out, they load when Members Drive is opened
@@ -77,8 +78,16 @@ export function navPane({
       </div>`
     : "";
 
+  const photosSect = `<div class="ma-sect is-plain" data-sect="photos">
+        <div class="ma-sect-row${active === "photos" ? " is-current" : ""}">
+          <span class="ma-caret-space"></span>
+          <a href="/members/photos"${active === "photos" ? ' aria-current="page"' : ""}><span class="ico" aria-hidden="true">📷</span>Share photos</a>
+        </div>
+      </div>`;
+
   return `<p class="db-nav-head">Members Area</p>
       ${driveSect}
+      ${photosSect}
       ${dashSect}
       <div class="ma-nav-foot">
         <a class="db-navlink ma-site" href="/"><span class="ico" aria-hidden="true">🌐</span>Club website</a>
