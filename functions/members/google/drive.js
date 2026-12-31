@@ -2,30 +2,12 @@ export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
 
-  const accessToken = getCookie(
-    request,
-    "google_access_token"
-  );
-
-  if (!accessToken) {
-    return htmlResponse(
-      "Google Drive Not Connected",
-      `
-        <h1>Google Drive</h1>
-
-        <p>
-          Your Google Drive connection has expired or has not been connected yet.
-        </p>
-
-        <p>
-          <a class="button" href="/members/google/login">
-            Connect Google Drive
-          </a>
-        </p>
-      `,
-      401
-    );
-  }
+  /*
+   * Folders are read on the club's behalf by the club's
+   * "Members Drive reader (website)" Apps Script, so members
+   * only sign in with Google (name and email) and never give
+   * the website access to their own Drive.
+   */
 
   /*
    * ========================================
@@ -217,108 +199,72 @@ export async function onRequest(context) {
    * ========================================
    */
 
-  const assignedFolders = [];
-  const folderProblems = [];
+  const configuredFolders =
+    assignedMember.folders.filter(
+      (folder) => folder && folder.id
+    );
 
-  for (
-    const configuredFolder of assignedMember.folders
-  ) {
-    if (
-      !configuredFolder ||
-      !configuredFolder.id
-    ) {
-      continue;
-    }
+  const rootsResult =
+    await clubDrive(env, {
+      action: "roots",
+      roots: configuredFolders.map(
+        (folder) => String(folder.id)
+      ),
+    });
 
-    const folderResult =
-      await getDriveFile(
-        configuredFolder.id,
-        accessToken
-      );
+  if (!rootsResult.ok) {
+    return clubDriveUnavailable(
+      rootsResult
+    );
+  }
 
-    if (
-      folderResult.ok &&
-      folderResult.file &&
-      folderResult.file.mimeType ===
-        "application/vnd.google-apps.folder"
-    ) {
-      assignedFolders.push({
-        configured: configuredFolder,
-        folder: folderResult.file,
-      });
-    } else {
-      folderProblems.push({
-        name:
-          configuredFolder.name ||
-          "Member folder",
-        status: folderResult.status,
-        reason:
-          folderResult.ok
-            ? "notAFolder"
-            : folderResult.reason || "",
-      });
+  const foundRoots = {};
+
+  for (const root of rootsResult.roots || []) {
+    if (root && root.ok) {
+      foundRoots[String(root.id)] = root;
     }
   }
 
+  const assignedFolders =
+    configuredFolders
+      .filter(
+        (folder) =>
+          foundRoots[String(folder.id)]
+      )
+      .map((folder) => ({
+        configured: folder,
+        folder: foundRoots[String(folder.id)],
+      }));
+
   if (!assignedFolders.length) {
-    /*
-     * Show Google's reason for each folder so the cause
-     * (sign-in expired, Drive permission not granted,
-     * folder not shared, Drive API switched off) is clear.
-     */
-    const expired =
-      folderProblems.some(
-        (problem) => problem.status === 401
-      );
-
-    const missingDrivePermission =
-      folderProblems.some(
-        (problem) =>
-          problem.reason === "insufficientPermissions" ||
-          problem.reason === "ACCESS_TOKEN_SCOPE_INSUFFICIENT" ||
-          problem.reason === "PERMISSION_DENIED_SCOPE"
-      );
-
-    const problemRows =
-      folderProblems
+    const missing =
+      configuredFolders
         .map(
-          (problem) => `
+          (folder) => `
             <li>
-              <strong>${escapeHtml(problem.name)}</strong>:
-              ${escapeHtml(explainDriveProblem(problem))}
-              <span class="drive-code">(Google: ${escapeHtml(String(problem.status || ""))}${problem.reason ? ` ${escapeHtml(problem.reason)}` : ""})</span>
+              <strong>${escapeHtml(folder.name || "Member folder")}</strong>:
+              the club account can't open this folder, or it was moved or deleted.
             </li>
           `
         )
         .join("");
 
     return htmlResponse(
-      "Drive Access Not Found",
+      "Folders Not Available",
       `
-        <h1>Drive Access Not Found</h1>
+        <h1>Folders Not Available</h1>
 
         <p>
-          Google Drive did not allow access to your assigned member folders.
+          Your member folders couldn't be opened right now.
         </p>
 
         <ul class="drive-problems">
-          ${problemRows}
+          ${missing}
         </ul>
 
-        ${
-          expired || missingDrivePermission
-            ? `
-              <p>
-                <a class="button" href="/members/google/login">
-                  Reconnect Google Drive
-                </a>
-              </p>
-            `
-            : ""
-        }
-
         <p>
-          If this continues, send this message to the club administrator.
+          Please send this message to the club administrator.
         </p>
 
         <p>
@@ -327,7 +273,7 @@ export async function onRequest(context) {
           </a>
         </p>
       `,
-      expired ? 401 : 403
+      404
     );
   }
 
@@ -432,7 +378,7 @@ export async function onRequest(context) {
           </div>
 
           <p class="drive-note">
-            Files open in Google Drive using your authorized Google account.
+            Files open in Google Drive. If one won't open, make sure you're signed in to Google with the account the club shared it with.
           </p>
 
         </div>
@@ -442,32 +388,23 @@ export async function onRequest(context) {
 
   /*
    * ========================================
-   * Determine Which Assigned Root Contains
-   * The Requested Folder
+   * Read The Requested Folder
+   * (the club reader checks it is inside one
+   * of this member's assigned folders)
    * ========================================
    */
 
-  let matchedRootFolderId = null;
+  const folderResult =
+    await clubDrive(env, {
+      action: "folder",
+      roots: assignedRootFolderIds.map(String),
+      folder: requestedFolderId,
+    });
 
-  for (
-    const rootFolderId of assignedRootFolderIds
+  if (
+    !folderResult.ok &&
+    folderResult.error === "outside"
   ) {
-    const allowed =
-      await isFolderInsideRoot(
-        requestedFolderId,
-        rootFolderId,
-        accessToken
-      );
-
-    if (allowed) {
-      matchedRootFolderId =
-        rootFolderId;
-
-      break;
-    }
-  }
-
-  if (!matchedRootFolderId) {
     return htmlResponse(
       "Folder Not Available",
       `
@@ -488,137 +425,19 @@ export async function onRequest(context) {
     );
   }
 
-  /*
-   * ========================================
-   * Get Current Folder
-   * ========================================
-   */
-
-  const folderResult =
-    await getDriveFile(
-      requestedFolderId,
-      accessToken
-    );
-
-  if (
-    !folderResult.ok ||
-    !folderResult.file ||
-    folderResult.file.mimeType !==
-      "application/vnd.google-apps.folder"
-  ) {
-    if (
-      folderResult.status === 401
-    ) {
-      return htmlResponse(
-        "Google Drive Connection Expired",
-        `
-          <h1>Google Drive Connection Expired</h1>
-
-          <p>
-            Your Google Drive connection has expired.
-          </p>
-
-          <p>
-            <a
-              class="button"
-              href="/members/google/login"
-            >
-              Reconnect Google Drive
-            </a>
-          </p>
-        `,
-        401
-      );
-    }
-
-    return htmlResponse(
-      "Folder Not Found",
-      `
-        <h1>Folder Not Found</h1>
-
-        <p>
-          The requested folder could not be found
-          or is no longer available.
-        </p>
-
-        <p>
-          <a href="/members/google/drive">
-            Back to Members Drive
-          </a>
-        </p>
-      `,
-      404
+  if (!folderResult.ok || !folderResult.folder) {
+    return clubDriveUnavailable(
+      folderResult
     );
   }
 
   const folder =
-    folderResult.file;
-
-  /*
-   * ========================================
-   * List Folder Contents
-   * ========================================
-   */
-
-  const filesResult =
-    await listFolderContents(
-      requestedFolderId,
-      accessToken
-    );
-
-  if (filesResult.error) {
-    if (
-      filesResult.status === 401
-    ) {
-      return htmlResponse(
-        "Google Drive Connection Expired",
-        `
-          <h1>Google Drive Connection Expired</h1>
-
-          <p>
-            Your Google Drive connection has expired.
-          </p>
-
-          <p>
-            <a
-              class="button"
-              href="/members/google/login"
-            >
-              Reconnect Google Drive
-            </a>
-          </p>
-        `,
-        401
-      );
-    }
-
-    return htmlResponse(
-      "Google Drive Error",
-      `
-        <h1>Google Drive Error</h1>
-
-        <p>
-          Google Drive could not be accessed right now.
-        </p>
-
-        <p>
-          <a href="/members/google/drive">
-            Try Again
-          </a>
-        </p>
-      `,
-      502
-    );
-  }
+    folderResult.folder;
 
   const files =
-    filesResult.files || [];
-
-  /*
-   * ========================================
-   * Sort Folders Before Files
-   * ========================================
-   */
+    Array.isArray(folderResult.items)
+      ? folderResult.items
+      : [];
 
   files.sort(
     (a, b) => {
@@ -634,8 +453,8 @@ export async function onRequest(context) {
         return aFolder ? -1 : 1;
       }
 
-      return a.name.localeCompare(
-        b.name,
+      return String(a.name).localeCompare(
+        String(b.name),
         undefined,
         {
           sensitivity: "base",
@@ -644,24 +463,8 @@ export async function onRequest(context) {
     }
   );
 
-  /*
-   * ========================================
-   * Determine Parent
-   * ========================================
-   */
-
-  const isDesignatedRoot =
-    requestedFolderId ===
-    matchedRootFolderId;
-
   const parentFolder =
-    isDesignatedRoot
-      ? null
-      : await getParentFolder(
-          requestedFolderId,
-          matchedRootFolderId,
-          accessToken
-        );
+    folderResult.parent || null;
 
   /*
    * ========================================
@@ -823,7 +626,7 @@ export async function onRequest(context) {
         </div>
 
         <p class="drive-note">
-          Files open in Google Drive using your authorized Google account.
+          Files open in Google Drive. If one won't open, make sure you're signed in to Google with the account the club shared it with.
         </p>
 
       </div>
@@ -882,366 +685,77 @@ async function loadMembers(
 
 /*
  * ========================================
- * Explain A Drive Error In Plain Words
- * ========================================
- */
-
-function explainDriveProblem(
-  problem
-) {
-  const reason =
-    String(problem.reason || "");
-
-  if (problem.status === 401) {
-    return "Your Google sign-in has expired. Reconnect Google Drive.";
-  }
-
-  if (
-    reason === "insufficientPermissions" ||
-    reason === "ACCESS_TOKEN_SCOPE_INSUFFICIENT" ||
-    reason === "PERMISSION_DENIED_SCOPE"
-  ) {
-    return "Google Drive permission was not granted at sign-in. Reconnect and tick the Google Drive box on Google's screen.";
-  }
-
-  if (
-    reason === "accessNotConfigured" ||
-    reason === "SERVICE_DISABLED"
-  ) {
-    return "The Google Drive API is switched off in the club's Google Cloud project.";
-  }
-
-  if (
-    reason === "dailyLimitExceeded" ||
-    reason === "userRateLimitExceeded" ||
-    reason === "rateLimitExceeded" ||
-    problem.status === 429
-  ) {
-    return "Google Drive is busy right now. Try again in a few minutes.";
-  }
-
-  if (reason === "notAFolder") {
-    return "The configured ID points to a file, not a folder.";
-  }
-
-  if (
-    problem.status === 404 ||
-    reason === "notFound"
-  ) {
-    return "This folder is not shared with the Google account you signed in with, or it was moved or deleted.";
-  }
-
-  if (problem.status === 403) {
-    return "Google refused access to this folder.";
-  }
-
-  return "Google Drive could not be reached.";
-}
-
-/*
- * ========================================
- * Get Drive File
- * ========================================
- */
-
-async function getDriveFile(
-  fileId,
-  accessToken
-) {
-  const fields =
-    [
-      "id",
-      "name",
-      "mimeType",
-      "webViewLink",
-      "parents",
-    ].join(",");
-
-  const response =
-    await fetch(
-      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=${encodeURIComponent(fields)}&supportsAllDrives=true`,
-      {
-        headers: {
-          Authorization:
-            `Bearer ${accessToken}`,
-        },
-      }
-    );
-
-  if (!response.ok) {
-    let reason = "";
-
-    try {
-      const body =
-        await response.json();
-
-      reason =
-        (body &&
-          body.error &&
-          Array.isArray(body.error.errors) &&
-          body.error.errors[0] &&
-          body.error.errors[0].reason) ||
-        (body &&
-          body.error &&
-          body.error.status) ||
-        "";
-    } catch {
-      reason = "";
-    }
-
-    return {
-      ok: false,
-      status: response.status,
-      reason,
-      file: null,
-    };
-  }
-
-  try {
-    const file =
-      await response.json();
-
-    return {
-      ok: true,
-      status: response.status,
-      file,
-    };
-  } catch {
-    return {
-      ok: false,
-      status: 502,
-      file: null,
-    };
-  }
-}
-
-/*
- * ========================================
- * Check Folder Access
+ * Club Drive Reader
  *
- * A folder is allowed when it is the
- * configured root itself OR a descendant
- * of that root.
+ * Asks the club's "Members Drive reader (website)"
+ * Apps Script for folder names and links. Needs two
+ * Cloudflare settings: CLUB_DRIVE_URL (the script's
+ * web app address) and CLUB_DRIVE_KEY (its secret key).
  * ========================================
  */
 
-async function isFolderInsideRoot(
-  folderId,
-  rootFolderId,
-  accessToken
-) {
-  if (
-    folderId ===
-    rootFolderId
-  ) {
-    return true;
-  }
-
-  let currentId =
-    folderId;
-
-  const visited =
-    new Set();
-
-  for (
-    let depth = 0;
-    depth < 50;
-    depth++
-  ) {
-    if (
-      visited.has(currentId)
-    ) {
-      return false;
-    }
-
-    visited.add(currentId);
-
-    const result =
-      await getDriveFile(
-        currentId,
-        accessToken
-      );
-
-    if (
-      !result.ok ||
-      !result.file
-    ) {
-      return false;
-    }
-
-    const parents =
-      Array.isArray(
-        result.file.parents
-      )
-        ? result.file.parents
-        : [];
-
-    if (
-      parents.includes(
-        rootFolderId
-      )
-    ) {
-      return true;
-    }
-
-    if (!parents.length) {
-      return false;
-    }
-
-    currentId =
-      parents[0];
-
-    if (
-      currentId ===
-      rootFolderId
-    ) {
-      return true;
-    }
-  }
-
-  return false;
-}
-
-/*
- * ========================================
- * Get Parent Folder
- * ========================================
- */
-
-async function getParentFolder(
-  folderId,
-  rootFolderId,
-  accessToken
-) {
-  const result =
-    await getDriveFile(
-      folderId,
-      accessToken
-    );
-
-  if (
-    !result.ok ||
-    !result.file
-  ) {
-    return null;
-  }
-
-  const parents =
-    Array.isArray(
-      result.file.parents
-    )
-      ? result.file.parents
-      : [];
-
-  for (
-    const parentId of parents
-  ) {
-    if (
-      parentId ===
-      rootFolderId
-    ) {
-      const parentResult =
-        await getDriveFile(
-          parentId,
-          accessToken
-        );
-
-      return parentResult.ok
-        ? parentResult.file
-        : null;
-    }
-
-    const inside =
-      await isFolderInsideRoot(
-        parentId,
-        rootFolderId,
-        accessToken
-      );
-
-    if (inside) {
-      const parentResult =
-        await getDriveFile(
-          parentId,
-          accessToken
-        );
-
-      return parentResult.ok
-        ? parentResult.file
-        : null;
-    }
-  }
-
-  return null;
-}
-
-/*
- * ========================================
- * List Folder Contents
- * ========================================
- */
-
-async function listFolderContents(
-  folderId,
-  accessToken
-) {
-  const query =
-    `'${folderId}' in parents and trashed = false`;
-
-  const params =
-    new URLSearchParams({
-      q: query,
-      fields:
-        "files(id,name,mimeType,webViewLink,modifiedTime,size,parents)",
-      orderBy:
-        "folder,name",
-      pageSize:
-        "1000",
-      includeItemsFromAllDrives:
-        "true",
-      supportsAllDrives:
-        "true",
-    });
-
-  const response =
-    await fetch(
-      `https://www.googleapis.com/drive/v3/files?${params.toString()}`,
-      {
-        headers: {
-          Authorization:
-            `Bearer ${accessToken}`,
-        },
-      }
-    );
-
-  if (!response.ok) {
-    return {
-      error: true,
-      status: response.status,
-      files: [],
-    };
+async function clubDrive(env, payload) {
+  if (!env.CLUB_DRIVE_URL || !env.CLUB_DRIVE_KEY) {
+    return { ok: false, error: "notConfigured" };
   }
 
   try {
-    const data =
-      await response.json();
+    const response =
+      await fetch(env.CLUB_DRIVE_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8",
+        },
+        body: JSON.stringify({
+          ...payload,
+          key: env.CLUB_DRIVE_KEY,
+        }),
+        redirect: "follow",
+      });
 
-    return {
-      error: false,
-      status: response.status,
-      files:
-        Array.isArray(
-          data.files
-        )
-          ? data.files
-          : [],
-    };
+    if (!response.ok) {
+      return { ok: false, error: "http" + response.status };
+    }
+
+    return await response.json();
   } catch {
-    return {
-      error: true,
-      status: 502,
-      files: [],
-    };
+    return { ok: false, error: "unreachable" };
   }
+}
+
+function clubDriveUnavailable(result) {
+  const reason =
+    String((result && result.error) || "");
+
+  const message =
+    reason === "notConfigured"
+      ? "The Members Drive hasn't been connected to the club's Google account yet."
+      : reason === "denied"
+        ? "The website's key for the club's Google Drive doesn't match."
+        : "The club's Google Drive couldn't be reached right now. Please try again in a few minutes.";
+
+  return htmlResponse(
+    "Google Drive Unavailable",
+    `
+      <h1>Google Drive</h1>
+
+      <p>
+        ${escapeHtml(message)}
+      </p>
+
+      <p>
+        If this continues, send this message to the club administrator.
+        <span class="drive-code">(${escapeHtml(reason || "error")})</span>
+      </p>
+
+      <p>
+        <a href="/members/">
+          Back to Members Area
+        </a>
+      </p>
+    `,
+    reason === "notConfigured" ? 503 : 502
+  );
 }
 
 /*

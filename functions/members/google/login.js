@@ -1,19 +1,14 @@
 /*
  * ========================================
- * Google Sign-In — Two Steps
+ * Google Sign-In (name and email only)
  *
- * Step 1 ("basic"): sign in with name and email only.
- *   callback.js checks the email against GOOGLE_ALLOWED_EMAILS.
- *   Non-members are turned away here. Because this step asks
- *   only for basic profile access, it does not count toward
- *   Google's 100-user cap for unverified apps.
- *
- * Step 2 ("drive"): approved members only are then asked for
- *   read-only Google Drive access, for the same Google account.
- *
- * A member who already has a valid Google member session
- * (for example, whose 1-hour Drive access ran out) goes
- * straight to step 2.
+ * callback.js checks the email against GOOGLE_ALLOWED_EMAILS
+ * and turns non-members away. Members are never asked for
+ * access to their own Google Drive: the member folders are
+ * read on the club's behalf by the club's "Members Drive
+ * reader (website)" Apps Script (see drive.js). Asking only
+ * for name and email means Google shows no "unverified app"
+ * warnings.
  * ========================================
  */
 
@@ -23,8 +18,6 @@ const CALLBACK_URL =
 const BASIC_SCOPES =
   "openid email profile";
 
-const DRIVE_SCOPES =
-  "openid email https://www.googleapis.com/auth/drive.readonly";
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -35,19 +28,7 @@ export async function onRequest(context) {
      Which Step?
      ======================================== */
 
-  const session =
-    await verifyMemberSession(
-      getCookie(request, "member_session"),
-      env
-    );
-
-  const memberEmail =
-    session && session.google_email
-      ? String(session.google_email)
-      : "";
-
-  const step =
-    memberEmail ? "drive" : "basic";
+  const step = "basic";
 
   /* ========================================
      Signed State (remembers the step)
@@ -91,36 +72,17 @@ export async function onRequest(context) {
     signedState
   );
 
-  if (step === "drive") {
-    googleUrl.searchParams.set(
-      "scope",
-      DRIVE_SCOPES
-    );
+  googleUrl.searchParams.set(
+    "scope",
+    BASIC_SCOPES
+  );
 
-    // Keep the permissions the member already gave,
-    // and use the same Google account without asking again.
-    googleUrl.searchParams.set(
-      "include_granted_scopes",
-      "true"
-    );
-
-    googleUrl.searchParams.set(
-      "login_hint",
-      memberEmail
-    );
-  } else {
-    googleUrl.searchParams.set(
-      "scope",
-      BASIC_SCOPES
-    );
-
-    // Let people pick the right account when several
-    // Google accounts are signed in to the browser.
-    googleUrl.searchParams.set(
-      "prompt",
-      "select_account"
-    );
-  }
+  // Let people pick the right account when several
+  // Google accounts are signed in to the browser.
+  googleUrl.searchParams.set(
+    "prompt",
+    "select_account"
+  );
 
   return new Response(null, {
     status: 302,
